@@ -11,7 +11,7 @@ export default function Home() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <TextTile
           aria-labelledby="home-title"
-          className="col-span-2 bg-dandelion shadow-none md:row-span-2"
+          className="col-span-2 bg-dandelion shadow-none order-2 md:row-span-2"
         >
           <h1
             id="home-title"
@@ -36,7 +36,7 @@ export default function Home() {
 
         <PatternTile
           style={houseVars(houses[1])}
-          className="relative col-span-2 grid min-h-[260px] place-items-center overflow-hidden px-4 py-6 md:row-span-2"
+          className="relative col-span-2 grid min-h-[260px] place-items-center overflow-hidden px-4 py-6 order-1 md:row-span-2"
         >
           <HeroChibis characters={characters} className="w-[104%] max-w-none" />
         </PatternTile>
