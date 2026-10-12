@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/utils";
+
+/** Round cream button with an ink-blue icon (back, cart). */
+export const roundButton =
+  "grid size-[46px] shrink-0 place-items-center rounded-full bg-cream text-navy press [--depth:3px]";
+
+/** The round back button used at the top of every detail page. */
+export function BackButton({
+  href,
+  label,
+  className,
+}: {
+  href: string;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(roundButton, className)}
+      aria-label={label}
+      title={label}
+    >
+      <ArrowLeftIcon size={20} weight="bold" aria-hidden="true" />
+    </Link>
+  );
+}
+
+/** Small cream chip link on a ledge (filters, "see all"). */
+export function ChipLink({ className, ...props }: ComponentProps<typeof Link>) {
+  return (
+    <Link
+      className={cn(
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-cream pr-3 pl-4 text-body-sm font-semibold whitespace-nowrap text-ink press-card [--depth:3px]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
