@@ -67,6 +67,9 @@ test("skip link is first in the tab order and jumps to the content", async ({ pa
 
 test("keyboard focus is visible on the primary button", async ({ page }) => {
   await page.goto("/design");
+  // A key press first, so the browser treats the focus as keyboard focus
+  // (otherwise whether a scripted focus() shows the ring is not guaranteed).
+  await page.keyboard.press("Shift");
   await page.getByTestId("primary-button").focus();
   await expect(page.getByTestId("primary-button")).toHaveCSS("outline-style", "solid");
 });
