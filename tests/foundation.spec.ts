@@ -108,7 +108,7 @@ test("button labels stay on one line at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ["/", "/design"]) {
     await page.goto(path);
-    const buttons = page.locator("main a").filter({ hasText: /Primary|Secondary|Action|ดูหน้าตัวอย่าง/ });
+    const buttons = page.locator("main a").filter({ hasText: /Primary|Secondary|Action|ค้นหาเพื่อนของคุณ/ });
     const count = await buttons.count();
     expect(count, path).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {

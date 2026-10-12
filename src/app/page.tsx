@@ -1,11 +1,68 @@
+import Image from "next/image";
 import Link from "next/link";
+import { FriendFace } from "@/components/character-ui";
+import { HeroChibis } from "@/components/hero-chibis";
 import { pillButton } from "@/components/pill-button";
-import { TextTile } from "@/components/tiles";
+import { LinkTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
+import { characters, houses, houseSigilSrc } from "@/lib/data";
+
+const destinations = [
+  {
+    href: "/characters",
+    title: "Characters",
+    desc: `ทำความรู้จักเพื่อนทั้ง ${characters.length} ตัว`,
+    tone: "bg-lavender",
+    art: (
+      <span className="grid grid-cols-[repeat(2,44px)] gap-1.5">
+        {["INTJ", "ENFP", "ISFJ", "ESTP"].map((type) => (
+          <FriendFace key={type} type={type} className="w-11" />
+        ))}
+      </span>
+    ),
+  },
+  {
+    href: "/houses",
+    title: "Four Houses",
+    desc: `บ้าน ${houses.length} หลัง ตามนิสัยที่ใกล้กัน`,
+    tone: "bg-clover",
+    art: (
+      <span className="flex">
+        {houses.map((house) => (
+          <Image
+            key={house.id}
+            src={houseSigilSrc(house)}
+            alt=""
+            width={80}
+            height={80}
+            className="-mx-1 size-11"
+          />
+        ))}
+      </span>
+    ),
+  },
+  {
+    href: "/contents",
+    title: "Little Stories",
+    desc: "เรื่องเล็ก ๆ จากบ้านของเพื่อน ๆ",
+    tone: "bg-forget",
+    art: <FriendFace type="INFP" className="w-16" />,
+  },
+  {
+    href: "/shop",
+    title: "Bring a friend home",
+    desc: "ตุ๊กตาและของน่ารักจากเพื่อน ๆ",
+    tone: "bg-dandelion",
+    art: <FriendFace type="ESFP" className="w-16" />,
+  },
+];
 
 export default function Home() {
   return (
-    <div className="wrap pt-6 pb-16 md:pt-10">
-      <TextTile aria-labelledby="home-title">
+    <div className="wrap grid grid-cols-2 gap-3 pt-6 pb-16 md:grid-cols-4 md:gap-4 md:pt-10">
+      <TextTile
+        aria-labelledby="home-title"
+        className="col-span-2 bg-dandelion shadow-none md:row-span-2"
+      >
         <h1
           id="home-title"
           className="text-[clamp(30px,8vw,38px)] leading-[1.1] tracking-[-0.025em] text-balance md:text-[clamp(44px,5vw,64px)]"
@@ -14,13 +71,38 @@ export default function Home() {
           <br />
           to be you.
         </h1>
-        <p className="max-w-[34ch] text-body leading-[1.85] text-ink-soft text-pretty">
-          กำลังสร้างหน้าแรกใหม่ ดูชุดชิ้นส่วนที่ใช้สร้างเว็บได้ที่หน้าตัวอย่าง
+        <p className="max-w-[34ch] text-body text-ink-soft text-pretty">
+          พักเรื่องวุ่นวายไว้สักครู่ แล้วค่อย ๆ รู้จักตัวเอง
+          ผ่านเพื่อนตัวน้อยในโลกของ Pawsons
         </p>
-        <Link href="/design" className={pillButton()}>
-          ดูหน้าตัวอย่าง
+        <Link href="/quiz" className={pillButton()}>
+          ค้นหาเพื่อนของคุณ
         </Link>
       </TextTile>
+
+      <PatternTile
+        style={houseVars(houses[1])}
+        className="col-span-2 grid min-h-[260px] items-end justify-items-center px-4 pt-6 md:row-span-2"
+      >
+        <HeroChibis characters={characters} className="max-w-[420px]" />
+      </PatternTile>
+
+      <nav
+        aria-label="สำรวจหน้าอื่นใน Pawsons"
+        className="col-span-2 grid grid-cols-subgrid gap-3 md:col-span-4 md:gap-4"
+      >
+        {destinations.map((item) => (
+          <LinkTile key={item.href} href={item.href} className={item.tone}>
+            <span aria-hidden="true" className="grid min-h-16 place-items-center">
+              {item.art}
+            </span>
+            <span className="grid gap-1">
+              <span className="text-body font-bold">{item.title}</span>
+              <span className="text-body-sm text-ink-muted">{item.desc}</span>
+            </span>
+          </LinkTile>
+        ))}
+      </nav>
     </div>
   );
 }
