@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import ShareCard from "@/components/share-card";
 import { BackButton } from "@/components/paper-ui";
 import { characters, getCharacter } from "@/lib/data";
+import { getCharacterDetail } from "@/lib/details";
 
 export function generateStaticParams() {
   return characters.map((c) => ({ type: c.type.toLowerCase() }));
@@ -23,7 +24,7 @@ export default async function Page({
   return (
     <div className="wrap page-top pb-16">
       <BackButton href={`/results/${type.toLowerCase()}`} label="กลับไปดูผล" />
-      <ShareCard character={c} />
+      <ShareCard character={c} keywords={getCharacterDetail(c.type).keywords} />
     </div>
   );
 }

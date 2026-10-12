@@ -1,79 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { DownloadSimpleIcon, ShareNetworkIcon } from "@phosphor-icons/react";
 import { characterHref } from "@/components/character-ui";
+import { drawStoryCard } from "@/components/share/draw-story-card";
 import { IconDisc, pillButton, textLink } from "@/components/pill-button";
+import { Bone } from "@/components/states";
 import type { Character } from "@/lib/data";
 import { cn } from "@/lib/utils";
-
-const FONT = '"FC Iconic Rounded"';
-const INK = "#181818";
-
-async function loadImage(src: string) {
-  const img = new window.Image();
-  img.src = src;
-  await img.decode();
-  return img;
-}
-
-/** Draw the 1080x1920 story card and return it as a PNG blob. */
-async function makeCard(c: Character) {
-  await Promise.all([
-    document.fonts.load(`400 32px ${FONT}`),
-    document.fonts.load(`600 90px ${FONT}`),
-  ]);
-  await document.fonts.ready;
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1920;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas unavailable");
-
-  ctx.fillStyle = c.house.color;
-  ctx.fillRect(0, 0, 1080, 1920);
-
-  ctx.fillStyle = INK;
-  ctx.textAlign = "center";
-  ctx.font = `32px ${FONT}`;
-  ctx.fillText("A LITTLE PIECE OF ME", 540, 270);
-  const title = `I feel like ${c.name}.`;
-  ctx.font = `600 90px ${FONT}`;
-  const width = ctx.measureText(title).width;
-  if (width > 940) ctx.font = `600 ${Math.floor((90 * 940) / width)}px ${FONT}`;
-  ctx.fillText(title, 540, 415);
-
-  const art = await loadImage(c.image);
-  const scale = Math.min(740 / art.width, 760 / art.height);
-  ctx.drawImage(
-    art,
-    (1080 - art.width * scale) / 2,
-    580 + (760 - art.height * scale) / 2,
-    art.width * scale,
-    art.height * scale,
-  );
-
-  ctx.fillStyle = c.house.ink;
-  ctx.font = `600 66px ${FONT}`;
-  ctx.fillText(c.type, 540, 1450);
-  ctx.font = `32px ${FONT}`;
-  ctx.fillText(`${c.house.name} House`, 540, 1510);
-  ctx.fillStyle = INK;
-  ctx.font = `36px ${FONT}`;
-  ctx.fillText("A little place to be you.", 540, 1670);
-
-  // The logo is a finishing touch: some browsers cannot decode or draw an SVG,
-  // and the card is still worth keeping without it.
-  try {
-    const logo = await loadImage("/logos/Logo_main.svg");
-    ctx.drawImage(logo, 390, 1760, 300, (300 * 215.37) / 1036.38);
-  } catch {}
-
-  return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Cannot export"))), "image/png"),
-  );
-}
 
 function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -84,34 +19,53 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-export default function ShareCard({ character: c }: { character: Character }) {
+export default function ShareCard({
+  character: c,
+  keywords,
+}: {
+  character: Character;
+  keywords: readonly string[];
+}) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  // The card is drawn as soon as the page opens, so a tap on "share" can call
-  // navigator.share straight away: phones refuse a share that comes after
-  // slow work, once the tap no longer counts as the user's own action.
-  const [card, setCard] = useState<Blob | null>(null);
+  // The card is drawn as soon as the page opens: it is the preview, and a tap
+  // on "share" can call navigator.share straight away. Phones refuse a share
+  // that comes after slow work, once the tap no longer counts as the person's
+  // own action.
+  const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
-    makeCard(c)
-      .then((blob) => live && setCard(blob))
-      .catch(() => {});
+    let url = "";
+    setCard(null);
+    setFailed(false);
+    drawStoryCard(c, keywords)
+      .then((blob) => {
+        if (!live) return;
+        url = URL.createObjectURL(blob);
+        setCard({ blob, url });
+      })
+      .catch(() => live && setFailed(true));
     return () => {
       live = false;
+      if (url) URL.revokeObjectURL(url);
     };
-  }, [c.type]);
+  }, [c, keywords]);
 
   async function save(share: boolean) {
     setBusy(true);
     setMessage("");
     const name = `pawsons-${c.name.toLowerCase()}-story.png`;
     try {
-      const blob = card ?? (await makeCard(c));
+      const blob = card?.blob ?? (await drawStoryCard(c, keywords));
       const file = new File([blob], name, { type: "image/png" });
       if (share && navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: `My Pawson is ${c.name}` });
+          await navigator.share({
+            files: [file],
+            title: `My Pawson is ${c.name}`,
+          });
           setMessage("แชร์การ์ดแล้ว");
           return;
         } catch (error) {
@@ -133,29 +87,24 @@ export default function ShareCard({ character: c }: { character: Character }) {
 
   return (
     <div className="mx-auto mt-6 grid max-w-[920px] items-center gap-8 md:grid-cols-2 md:gap-16">
-      {/* 9:16 preview of the story card */}
-      <div
-        style={{ background: c.house.color }}
-        className="flex aspect-[9/16] w-[min(320px,100%)] flex-col items-center justify-self-center rounded-card px-5 pt-10 pb-6 text-center"
-      >
-        <span className="text-caption font-semibold tracking-[2px]">A LITTLE PIECE OF ME</span>
-        <p lang="en" className="mt-3 text-title font-semibold text-ink">
-          I feel like {c.name}.
-        </p>
-        <Image
-          src={c.image}
-          alt={`${c.name} · ${c.type}`}
-          width={240}
-          height={240}
-          className="mt-6 mb-4 h-[230px] min-h-0 w-full object-contain"
-        />
-        <strong className="text-title" style={{ color: c.house.ink }}>
-          {c.type}
-        </strong>
-        <p lang="en" className="mt-1 text-body-sm text-ink">
-          {c.house.name} House
-        </p>
-        <p className="mt-auto text-body-sm font-semibold text-ink">pawsons</p>
+      <div className="aspect-[9/16] w-[min(340px,100%)] justify-self-center">
+        {card ? (
+          // A plain img: the preview is the exact PNG that gets saved.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={card.url}
+            alt={`การ์ดของ ${c.name} (${c.type}) จาก Pawsons`}
+            width={1080}
+            height={1920}
+            className="size-full rounded-card-sm shadow-card"
+          />
+        ) : failed ? (
+          <p className="grid size-full place-items-center rounded-card-sm bg-paper-soft p-6 text-center text-body-sm text-ink-muted">
+            แสดงตัวอย่างการ์ดไม่ได้ในตอนนี้ กดปุ่มด้านล่างเพื่อลองสร้างอีกครั้ง
+          </p>
+        ) : (
+          <Bone className="size-full rounded-card-sm" />
+        )}
       </div>
 
       <div className="grid justify-items-start gap-3">
@@ -167,18 +116,20 @@ export default function ShareCard({ character: c }: { character: Character }) {
         <p className="text-body">
           เก็บการ์ดของ {c.name} ไว้ หรือส่งให้เพื่อนรู้จักคุณอีกนิด
         </p>
-        <p className="text-body-sm text-ink-muted">
-          ภาพขนาด 1080 × 1920 พร้อมใช้ใน IG Story บันทึกภาพแล้วอัปโหลดผ่านแอป Instagram
-        </p>
         <div className="mt-3 grid w-full gap-3">
           <button
             type="button"
             disabled={busy}
             onClick={() => save(false)}
-            className={cn(pillButton(), "max-md:w-full max-md:whitespace-normal")}
+            className={cn(
+              pillButton(),
+              "max-md:w-full max-md:whitespace-normal",
+            )}
           >
             {busy ? "กำลังสร้างการ์ด…" : "ดาวน์โหลด Story Card"}
-            <IconDisc>↓</IconDisc>
+            <IconDisc>
+              <DownloadSimpleIcon size={18} weight="bold" aria-hidden="true" />
+            </IconDisc>
           </button>
           <button
             type="button"
@@ -191,7 +142,9 @@ export default function ShareCard({ character: c }: { character: Character }) {
             )}
           >
             แชร์การ์ด
-            <IconDisc>↗</IconDisc>
+            <IconDisc>
+              <ShareNetworkIcon size={18} weight="bold" aria-hidden="true" />
+            </IconDisc>
           </button>
         </div>
         <p role="status" className="min-h-6 text-body-sm">
