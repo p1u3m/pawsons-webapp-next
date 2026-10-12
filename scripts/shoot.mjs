@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 
 const label = process.argv[2] ?? "current";
 const base = process.env.BASE_URL ?? "http://localhost:3100";
-const routes = ["/", "/design"];
+const routes = ["/", "/design", "/characters", "/characters/infp", "/houses", "/houses/clover", "/quiz", "/results/infp", "/share/infp"];
 const sizes = [
   { name: "m375", width: 375, height: 812 },
   { name: "d1280", width: 1280, height: 900 },

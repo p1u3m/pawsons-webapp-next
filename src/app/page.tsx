@@ -34,7 +34,7 @@ const destinations = [
             alt=""
             width={80}
             height={80}
-            className="-mx-1 size-11"
+            className="-mx-1 size-8 xs:size-11"
           />
         ))}
       </span>

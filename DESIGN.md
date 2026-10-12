@@ -77,6 +77,15 @@ State changes only: colour, shadow and a small lift, 160ms ease-out
 `prefers-reduced-motion` every transition is instant. The one exception planned is the home
 character swap (GSAP, phase 2).
 
+## Pages
+
+- Home: a text tile (`bg-dandelion`, flat), the one pattern tile with `HeroChibis`, four `LinkTile` destinations.
+- Character profile: `PatternTile` portrait, `TextTile` copy, a flat `HouseTile` for the house and its mates.
+- House profile: `PatternTile` with the house sigil, `TextTile` copy, `CharacterTile` members.
+- Result: one `PatternTile` with the character. Lists (`/characters`, `/houses`) have no pattern tile.
+- Characters shown as cards use `CharacterTile` (flat house tint behind the picture); faces use `FriendFace`; English keywords use `Keywords`.
+- `HeroChibis` is the one place that uses GSAP; under reduced motion it only fades.
+
 ## States
 
 Every page has loading (`Bone`, `LoadingStatus`), empty and error (`EmptyState`) states that are calm
