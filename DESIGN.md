@@ -1,0 +1,90 @@
+# Pawsons design system
+
+Flat pastel tiles, cream cards standing on solid "ledges", soft house colours,
+one yellow button, one house pattern per screen, and almost no motion. Tokens
+live in `src/app/globals.css` (`@theme` and `:root`); this file says how to use
+them. Where the two disagree, `globals.css` wins. A living example of every
+piece is at `/design`.
+
+## Principles
+
+- **Paper, not glass.** Flat colour and solid ledge shadows; no blur or gradients on surfaces.
+- **One of each.** One content width, one main button, one transition speed, one pattern strength, one radius scale. Reuse before inventing.
+- **Quiet.** Pattern at most once per screen; motion is state changes only.
+- **Thai copy, English names.** Visible copy is Thai; character, house and product names stay English (`lang="en"`).
+
+## Colour (28 tokens)
+
+| Role | Tokens |
+| --- | --- |
+| Surface | `bg-paper` (page), `bg-cream` (cards, hover surface), `bg-paper-soft` (fields, chips, picture placeholders) |
+| Text | `text-ink`, `text-ink-soft`, `text-ink-muted`, `text-ink-faint` (not for essential text) |
+| Lines | `border-line`, `border-line-strong` |
+| Accent | `bg-sun` + `text-sun-ink` (the one accent), `bg-navy` (dark button) |
+| Status | success `green` / `green-ink`; warning `amber` / `amber-ink`; info `blue-ink`; danger `danger` / `danger-ink` / `danger-tint` |
+| Houses | tints `lavender`, `clover`, `forget`, `dandelion`; per-house `--band`, `--pattern`, `--house`, `--house-ink` from `houseVars()` |
+| Ledges | `ledge`, `ledge-2` (default), `ledge-warm` (yellow button), `ledge-navy` |
+
+Before adding a token, check that no existing role fits.
+
+## Type
+
+One font for the whole site, Thai and English: FC Iconic Rounded (`public/fonts/fc-iconic-rounded.otf`,
+one weight declared as 100-900 so the browser never fakes a bold). It is the Non-commercial edition:
+get the commercial licence from Fontcraft before the shop goes live. LINE Seed EN/TH is only for `/admin`.
+
+Fixed sizes: `text-caption` 12, `text-body-sm` 14, `text-body` 16, `text-lead` 18, `text-title` 24,
+`text-heading` 32. None sets a line-height. Fluid headlines use `clamp()`; display sizes (48px and up)
+may be arbitrary. A new size token must also be added to `src/lib/utils.ts`.
+
+## Shape and shadow
+
+Radius: `rounded-tile` 14 (pictures, inner tiles), `rounded-card-sm` 22 (cards), `rounded-card` 28
+(tiles, large cards), `rounded-full` (pills, circles). Shadows: `shadow-soft`, `shadow-card`,
+`shadow-ledge` (still cards), `shadow-ledge-sm`, `shadow-ledge-pressed`.
+
+## Buttons
+
+One main button: `pillButton()`, a yellow pill (`bg-sun text-sun-ink`) on a warm ledge. The secondary is
+`pillButton({ variant: "secondary" })` (cream). Every button-like control uses `press` (the ledge rises
+2px on hover and keyboard focus, sinks when pressed); cards that are links use `press-card`. Tune with
+`--depth`, `--ledge`, `--ledge-2`; never write hover/active shadows by hand. Other pieces: `IconDisc`,
+`textLink`, `ChipLink`, `BackButton`.
+
+## Tiles and cards
+
+`TextTile` (cream on a ledge), `PatternTile` (the house pattern), `HouseTile` (a house colour),
+`LinkTile` (a destination in a flat tint), `Card` and `CardLink`. Tiles sit in a grid with `gap-3`
+(phones) and `gap-4` (desktop).
+
+## Pattern
+
+The house pattern (`public/patterns/house-*.svg`) goes on at most one tile per screen, through the
+`pattern-tile` utility (set `--band` and `--pattern` with `houseVars()`). Strength is the single
+`--pattern-opacity`. Never in cards, products, carts, forms or shelves. There are no wavy edges.
+
+## Layout
+
+`wrap` is the page column (`min(1040px, 100% - 40px)`). Breakpoints: `md` 768px is the main split;
+extras `xs` 480px (`max-xs`), `split` 861px, `tiny` (360px and narrower). Any other breakpoint is
+written in rem. Detail pages start with `page-top` and the icon-only `BackButton`.
+z-index: navbar and bottom nav `z-50`, skip link `z-100`.
+
+## Motion
+
+State changes only: colour, shadow and a small lift, 160ms ease-out
+(`--default-transition-duration`). No bounces, springs, parallax, loops or scroll reveals. Under
+`prefers-reduced-motion` every transition is instant. The one exception planned is the home
+character swap (GSAP, phase 2).
+
+## States
+
+Every page has loading (`Bone`, `LoadingStatus`), empty and error (`EmptyState`) states that are calm
+and say what to do next.
+
+## Checks
+
+`npm run check:design` scans `src/` (except `components/ui/` and admin) and fails on: Tailwind default
+text sizes, `text-[Npx]` under 48px, arbitrary radii, hex colours in class strings, Tailwind default
+palette colours with a number (`bg-green-500`), and em dashes. Exceptions go in
+`scripts/check-design.allow.json` with a reason. `npm run test:scripts` runs the rule tests.

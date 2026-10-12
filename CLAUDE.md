@@ -1,0 +1,31 @@
+@AGENTS.md
+
+# Pawsons (rebuild): project conventions
+
+Read `DESIGN.md` for the design system and `docs/superpowers/specs/` for the design of this rebuild.
+
+## Next.js 16
+
+- Read `node_modules/next/dist/docs/` before using an API you are unsure of; this version differs from older training data.
+- `params` / `searchParams` are Promises: `await` them.
+- Mutations are Server Actions that check the user (or `isAdmin()`) first and finish with `revalidatePath`.
+
+## Styling
+
+- Tailwind v4 is the only styling system. `src/app/globals.css` is the one CSS file. Use the tokens in `DESIGN.md`; arbitrary values are for deliberate one-off shapes (and listed in `scripts/check-design.allow.json`).
+- Reuse before writing: `pill-button.tsx`, `paper-ui.tsx`, `tiles.tsx`, `card.tsx`, `states.tsx`. Repeated class strings become a component or a constant beside it; `cn()` resolves overrides.
+- Class-string constants that server components import must not live in a `"use client"` file.
+- shadcn primitives live in `src/components/ui/` (style `base-nova`); add them with the shadcn CLI when a phase needs one.
+- Icons: `@phosphor-icons/react` only. Fonts: FC Iconic Rounded (site), LINE Seed (admin only); do not add others.
+- Motion: state changes only (see DESIGN.md).
+- Copy shown to users is Thai. No em dashes in code or copy.
+
+## Checks before finishing
+
+```sh
+npm run typecheck
+npm run check:design
+npm run test:scripts
+npm run build
+npm test        # starts its own dev server on :3100; needs Microsoft Edge
+```
