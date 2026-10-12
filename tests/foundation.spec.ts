@@ -78,7 +78,7 @@ test("reduced motion: no transitions", async ({ page }) => {
 });
 
 test("links to pages that do not exist yet land on a working not-found page", async ({ page }) => {
-  await page.goto("/characters");
+  await page.goto("/contents");
   await expect(
     page.getByRole("heading", { name: "ดูเหมือนเราจะหลงทางนิดหน่อย" }),
   ).toBeVisible();

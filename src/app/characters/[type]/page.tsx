@@ -1,0 +1,221 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+} from "@phosphor-icons/react/dist/ssr";
+import { characterHref, FriendFace, Keywords } from "@/components/character-ui";
+import { BackButton, ChipLink } from "@/components/paper-ui";
+import { pillButton } from "@/components/pill-button";
+import { HouseTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
+import { characters, getCharacter, houseSigilSrc } from "@/lib/data";
+import { getCharacterDetail, getHouseDetail } from "@/lib/details";
+
+export function generateStaticParams() {
+  return characters.map((c) => ({ type: c.type.toLowerCase() }));
+}
+
+// Unknown types are a real 404 (not a 200 page that says "not found").
+export const dynamicParams = false;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ type: string }>;
+}) {
+  const c = getCharacter((await params).type);
+  return { title: c ? `${c.name} · ${c.type}` : "Characters" };
+}
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ type: string }>;
+}) {
+  const c = getCharacter((await params).type);
+  if (!c) notFound();
+  const detail = getCharacterDetail(c.type);
+  const house = getHouseDetail(c.house.id);
+  const mates = characters.filter((x) => x.house.id === c.house.id);
+  const index = characters.findIndex((x) => x.type === c.type);
+  const previous = characters[(index + characters.length - 1) % characters.length];
+  const next = characters[(index + 1) % characters.length];
+
+  return (
+    <article
+      style={houseVars(c.house)}
+      className="focus-ink [--focus-ring:var(--house-ink)]"
+    >
+      <div className="wrap page-top">
+        <BackButton href="/characters" label="กลับไปหน้าเพื่อนทั้งหมด" />
+        <div className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4">
+          <PatternTile className="grid min-h-[280px] place-items-center p-6 md:min-h-[420px]">
+            <Image
+              src={`/characters/reference/chibis/${c.type}.webp`}
+              alt={`${c.name} · ${c.type}`}
+              width={480}
+              height={480}
+              unoptimized
+              preload
+              className="h-auto w-[80%] max-w-[360px] object-contain"
+            />
+          </PatternTile>
+          <TextTile className="content-center">
+            <h1
+              lang="en"
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[clamp(48px,6vw,72px)] leading-[1.06] text-(--house-ink)"
+            >
+              {c.name}
+              <span className="rounded-tile border border-line-strong px-3 py-2 text-body leading-none font-medium">
+                {c.type}
+              </span>
+            </h1>
+            <p lang="en" className="text-title text-ink">
+              {detail.name_en}
+            </p>
+            <Keywords words={detail.keywords} label="ลักษณะบุคลิก" />
+            <div className="grid gap-1">
+              <p lang="en" className="text-lead text-ink-soft">
+                “{detail.tagline_en}”
+              </p>
+              <p className="text-body">{detail.tagline_th}</p>
+            </div>
+            <Link href="/quiz" className={pillButton()}>
+              ค้นหาเพื่อนของคุณ
+            </Link>
+            <div className="flex flex-wrap gap-3">
+              <ChipLink href={`/contents?character=${c.type}`}>
+                เรื่องเล่าของ {c.name}
+                <ArrowRightIcon size={16} aria-hidden="true" />
+              </ChipLink>
+              <ChipLink href={`/shop?character=${c.type}`}>
+                พา {c.name} กลับบ้าน
+                <ArrowUpRightIcon size={16} aria-hidden="true" />
+              </ChipLink>
+            </div>
+          </TextTile>
+        </div>
+
+        <section
+          aria-labelledby="about-title"
+          className="grid gap-4 py-12 md:grid-cols-[0.65fr_1.35fr] md:gap-12 md:py-16"
+        >
+          <h2 id="about-title" className="text-title md:text-heading">
+            รู้จัก {c.name}
+          </h2>
+          <p className="max-w-[70ch] text-lead text-ink-soft">{detail.desc}</p>
+        </section>
+
+        <figure className="mx-auto mb-12 max-w-[800px] text-center md:mb-16">
+          <blockquote className="grid gap-3">
+            <p
+              lang="en"
+              className="text-[clamp(22px,2.5vw,32px)] leading-[1.5] text-balance text-(--house-ink)"
+            >
+              “{detail.quote_en}”
+            </p>
+            <p className="text-body text-ink-soft">{detail.quote_th}</p>
+          </blockquote>
+          <figcaption className="mt-4 flex flex-wrap justify-center gap-x-3 text-body-sm text-(--house-ink)">
+            <span lang="en">{detail.author_en}</span>
+            <span>{detail.author_th}</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <HouseTile aria-labelledby="house-title">
+        <div className="grid items-center gap-6 md:grid-cols-[0.7fr_1.3fr] md:gap-12">
+          <Image
+            src={houseSigilSrc(c.house)}
+            alt={`ตราประจำบ้าน ${c.house.name}`}
+            width={300}
+            height={300}
+            className="mx-auto h-auto w-[180px] md:w-[min(100%,260px)]"
+          />
+          <div className="grid justify-items-start gap-3">
+            <h2
+              id="house-title"
+              lang="en"
+              className="text-[clamp(28px,3.2vw,44px)] text-(--house-ink)"
+            >
+              {c.house.name} House
+            </h2>
+            <p lang="en" className="text-lead text-(--house-ink)">
+              {house.sub}
+            </p>
+            <p className="text-lead text-(--house-ink)">“{house.motto_th}”</p>
+            <Keywords words={house.keywords} label="บุคลิกของบ้าน" />
+            <ChipLink href={`/houses/${c.house.id}`}>
+              รู้จักบ้าน {c.house.name}
+              <ArrowUpRightIcon size={16} aria-hidden="true" />
+            </ChipLink>
+          </div>
+        </div>
+        <h3 className="mt-8 mb-4 border-t border-line-strong pt-6 text-title">
+          สมาชิกในบ้าน
+        </h3>
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {mates.map((m) => (
+            <li key={m.type}>
+              <Link
+                href={characterHref(m)}
+                aria-current={m.type === c.type ? "page" : undefined}
+                className="flex min-h-11 flex-col gap-2 rounded-tile bg-cream p-3 text-(--house-ink) hover:-translate-y-0.5 aria-[current=page]:outline-2 aria-[current=page]:outline-(--house-ink)"
+              >
+                <span className="relative block aspect-square">
+                  <Image
+                    src={m.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 767px) 40vw, 200px"
+                    className="object-contain"
+                  />
+                </span>
+                <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                  <strong lang="en" className="text-lead">
+                    {m.name}
+                  </strong>
+                  <span className="text-caption">{m.type}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </HouseTile>
+
+      <nav
+        aria-label="ตัวละครก่อนหน้าและถัดไป"
+        className="wrap grid grid-cols-2 gap-4 pt-8 pb-16"
+      >
+        <Link
+          href={characterHref(previous)}
+          className="flex min-h-11 items-center gap-3 py-3"
+        >
+          <ArrowLeftIcon size={20} aria-hidden="true" className="max-md:hidden" />
+          <FriendFace type={previous.type} className="w-11 shrink-0 md:w-[60px]" />
+          <span className="grid min-w-0">
+            <small className="text-caption text-ink-muted">เพื่อนก่อนหน้า</small>
+            <strong lang="en" className="text-lead">
+              {previous.name}
+            </strong>
+          </span>
+        </Link>
+        <Link
+          href={characterHref(next)}
+          className="flex min-h-11 items-center justify-end gap-3 py-3 text-right"
+        >
+          <span className="grid min-w-0">
+            <small className="text-caption text-ink-muted">เพื่อนถัดไป</small>
+            <strong lang="en" className="text-lead">
+              {next.name}
+            </strong>
+          </span>
+          <FriendFace type={next.type} className="w-11 shrink-0 md:w-[60px]" />
+          <ArrowRightIcon size={20} aria-hidden="true" className="max-md:hidden" />
+        </Link>
+      </nav>
+    </article>
+  );
+}
