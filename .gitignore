@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.env*
+!.env.local.example
+.DS_Store
+supabase/.temp/
+.claude/settings.local.json
+*.exe
+.superpowers/
