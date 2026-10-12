@@ -3,8 +3,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { characterHref, FriendFace } from "@/components/character-ui";
 import { ChipLink } from "@/components/paper-ui";
-import { HouseTile, houseTint, houseVars } from "@/components/tiles";
-import { cn } from "@/lib/utils";
+import { HouseTile, houseVars } from "@/components/tiles";
 import { characters, houses, houseSigilSrc } from "@/lib/data";
 
 export const metadata = { title: "Four houses" };
@@ -34,10 +33,7 @@ export default function Page() {
             >
               <span
                 data-sigil-circle
-                className={cn(
-                  "grid size-24 place-items-center rounded-full press-card [--depth:3px]",
-                  houseTint[house.id],
-                )}
+                className="grid size-24 place-items-center rounded-full bg-cream press-card [--depth:3px]"
               >
                 <Image
                   src={houseSigilSrc(house)}

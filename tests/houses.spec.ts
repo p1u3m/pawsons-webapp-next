@@ -96,3 +96,12 @@ test("house picker: just circles, no square card around them", async ({ page }) 
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
 });
+
+test("house picker: every circle has the same white background, whatever the house", async ({ page }) => {
+  await page.goto("/houses");
+  const circles = page.getByRole("navigation", { name: "เลือกบ้าน" }).locator("[data-sigil-circle]");
+  await expect(circles).toHaveCount(4);
+  for (const circle of await circles.all()) {
+    await expect(circle).toHaveCSS("background-color", "rgb(255, 253, 249)");
+  }
+});
