@@ -16,3 +16,5 @@ supabase/.temp/
 .gemini/
 .codex/
 .impeccable/
+.claude/skills/
+.claude/agents/
