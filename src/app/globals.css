@@ -1,0 +1,424 @@
+@import "tailwindcss";
+
+/* Small phones (360px and narrower). */
+@custom-variant tiny (@media (width <= 360px));
+
+/* shadcn colours read these variables (components are added with the shadcn
+   CLI in later phases): :root maps them to the paper palette. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted-bg);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-sans:
+    "FC Iconic Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+}
+
+/* Pawsons design tokens (see DESIGN.md). Use them as utilities: bg-paper,
+   text-ink, border-line, shadow-ledge, rounded-card, text-body... */
+@theme {
+  /* The one transition: short and ease-out. */
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: ease-out;
+
+  /* Extra breakpoints: xs is 480px (use max-xs for phones); split is 861px,
+     where two-column page heroes start. md (768px) is the main split. */
+  --breakpoint-xs: 30rem;
+  --breakpoint-split: 53.8125rem;
+
+  --font-line: "LINE Seed EN", "LINE Seed TH", system-ui, sans-serif;
+
+  /* Surface and text */
+  --color-paper: #f7f5ee;
+  --color-cream: #fffdf9;
+  --color-paper-soft: #f2efe7;
+  --color-ink: #181818;
+  --color-ink-soft: #2a2a2a;
+  --color-ink-muted: rgb(24 24 24 / 0.62);
+  --color-ink-faint: rgb(24 24 24 / 0.42);
+  --color-line: rgb(24 24 24 / 0.08);
+  --color-line-strong: rgb(24 24 24 / 0.16);
+
+  /* Accent: sun is the one accent, navy the dark button. */
+  --color-sun: #ffdf42;
+  --color-sun-ink: #523908;
+  --color-navy: #142d3b;
+
+  /* Status: green = success, amber = warning (stock, pending), blue = info,
+     danger = errors and sign out. */
+  --color-green: #3d7f58;
+  --color-green-ink: #2f5d3e;
+  --color-amber: #e0a52b;
+  --color-amber-ink: #8a600a;
+  --color-blue-ink: #2f5f8a;
+  --color-danger: #b54744;
+  --color-danger-ink: #8e3431;
+  --color-danger-tint: #fbefec;
+
+  /* House tints, the same colours as `color` in src/lib/data.ts. */
+  --color-lavender: #eee9f5;
+  --color-clover: #eaf7e8;
+  --color-forget: #eef6ff;
+  --color-dandelion: #fff7d7;
+
+  /* Ledges: the solid bands under cards and buttons (see `press`). */
+  --color-ledge: #d7d3cc;
+  --color-ledge-2: #e6e1d8;
+  --color-ledge-warm: #e2d3a4;
+  --color-ledge-navy: #0a1a23;
+
+  /* Corner radii: inner tiles and pictures, small and large cards. Pills and
+     circles use rounded-full. */
+  --radius-tile: 14px;
+  --radius-card-sm: 22px;
+  --radius-card: 28px;
+
+  /* Type scale for fixed-size text. None of these set a line-height; the
+     page's inherited one stays. Fluid headlines use clamp(). */
+  --text-caption: 12px;
+  --text-body-sm: 14px;
+  --text-body: 16px;
+  --text-lead: 18px;
+  --text-title: 24px;
+  --text-heading: 32px;
+
+  /* Shadows: soft paper elevation, a card lift, and solid "ledges" under
+     cream cards and buttons. */
+  --shadow-soft: 0 2px 8px -2px rgb(24 24 24 / 0.04);
+  --shadow-card:
+    0 14px 34px -10px rgb(24 24 24 / 0.08), 0 2px 6px -1px rgb(24 24 24 / 0.04);
+  --shadow-ledge: 0 4px 0 var(--color-ledge), 0 8px 0 var(--color-ledge-2);
+  --shadow-ledge-sm: 0 3px 0 var(--color-ledge), 0 5px 0 var(--color-ledge-2);
+  --shadow-ledge-pressed: 0 1px 0 var(--color-ledge), 0 2px 0 var(--color-ledge-2);
+}
+
+/* The site font: one file for Thai and English. It has a single weight, so the
+   range below stops the browser from faking a bold on top of it. */
+@font-face {
+  font-family: "FC Iconic Rounded";
+  src: url("/fonts/fc-iconic-rounded.otf") format("opentype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* LINE Seed is only for /admin (see --font-line). */
+@font-face {
+  font-family: "LINE Seed EN";
+  src: url("/fonts/en-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LINE Seed EN";
+  src: url("/fonts/en-bold.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LINE Seed TH";
+  src: url("/fonts/th-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LINE Seed TH";
+  src: url("/fonts/th-bold.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+:root {
+  /* Strength of the one house pattern (public/patterns/) on a pattern-tile. */
+  --pattern-opacity: 0.6;
+
+  /* shadcn tokens (see @theme inline) on the paper palette */
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: var(--color-cream);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-cream);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-ink);
+  --primary-foreground: var(--color-cream);
+  --secondary: var(--color-paper-soft);
+  --secondary-foreground: var(--color-ink);
+  --muted-bg: var(--color-paper-soft);
+  --muted-foreground: var(--color-ink-muted);
+  --accent: var(--color-clover);
+  --accent-foreground: var(--color-ink);
+  --border: var(--color-line-strong);
+  --input: var(--color-line-strong);
+  --ring: var(--color-green);
+  --destructive: var(--color-danger);
+  --destructive-foreground: var(--color-cream);
+  --radius: 0.75rem;
+
+  color-scheme: light;
+}
+
+@layer base {
+  /* shadcn components draw plain `border` in the theme border colour. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-padding-top: 110px;
+    scrollbar-gutter: stable;
+    @variant max-md {
+      scrollbar-gutter: auto;
+    }
+  }
+
+  body {
+    isolation: isolate;
+    overflow-x: hidden;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 16px;
+    line-height: 1.65;
+    caret-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Links and buttons ease their colour, shadow and small movements; what
+     they contain (icons, pictures, labels) eases its own lift or nudge. */
+  a,
+  button,
+  summary,
+  [role="button"],
+  [role="tab"] {
+    transition-property:
+      color, background-color, border-color, text-decoration-color, opacity,
+      box-shadow, translate, scale, rotate;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--default-transition-timing-function);
+  }
+  :where(a, button) :is(svg, img, span) {
+    transition-property: translate, scale, rotate, color, opacity;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--default-transition-timing-function);
+  }
+  input,
+  textarea,
+  select {
+    transition-property: border-color, box-shadow;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--default-transition-timing-function);
+  }
+  /* Reduced motion: every state change is instant. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0s !important;
+    }
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    caret-color: auto;
+  }
+
+  a,
+  button,
+  input {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  h1 {
+    font-size: clamp(34px, 4.4vw, 56px);
+    line-height: 1.2;
+    letter-spacing: -1.4px;
+  }
+  h2 {
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.28;
+    letter-spacing: -0.8px;
+  }
+  h3 {
+    font-size: 22px;
+    line-height: 1.32;
+    letter-spacing: -0.4px;
+  }
+  p {
+    color: var(--color-ink-muted);
+  }
+
+  input::placeholder {
+    color: rgb(24 24 24 / 0.4);
+  }
+
+  :is(a, button, input):focus-visible {
+    outline: 3px solid var(--color-green);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #dcebd6;
+    color: #122e1c;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(24 24 24 / 0.14);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(24 24 24 / 0.26);
+  }
+}
+
+/* One house pattern on a flat tile. Set --band (colour) and --pattern
+   (url(...)) on the element, as houseVars() does. The tile is veiled by
+   (1 - --pattern-opacity), so --pattern-opacity stays the one strength
+   token. At most one tile per screen. */
+@utility pattern-tile {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--band) calc(100% - var(--pattern-opacity) * 100%), transparent) 0 0
+    ),
+    var(--band) var(--pattern) 0 0 / 756px 504px repeat;
+}
+
+/* Buttons and cards stand on a solid ledge that rises 2px on hover and
+   keyboard focus and sinks when pressed, over a short ease-out transition
+   (none under reduced motion). Tune with --depth, --ledge and --ledge-2
+   (an optional outer band). */
+@utility press {
+  --depth: 4px;
+  box-shadow:
+    0 var(--depth) 0 var(--ledge, var(--color-ledge)),
+    0 calc(var(--depth) * 1.75) 0 var(--ledge-2, transparent);
+  transition:
+    translate var(--default-transition-duration) ease-out,
+    box-shadow var(--default-transition-duration) ease-out,
+    color var(--default-transition-duration) ease-out,
+    background-color var(--default-transition-duration) ease-out,
+    border-color var(--default-transition-duration) ease-out;
+  &:not(:disabled, [aria-disabled="true"]):focus-visible {
+    translate: 0 -2px;
+    box-shadow:
+      0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge)),
+      0 calc(var(--depth) * 1.75 + 2px) 0 var(--ledge-2, transparent);
+  }
+  @media (hover: hover) {
+    &:not(:disabled, [aria-disabled="true"]):hover {
+      translate: 0 -2px;
+      box-shadow:
+        0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge)),
+        0 calc(var(--depth) * 1.75 + 2px) 0 var(--ledge-2, transparent);
+    }
+  }
+  &:not(:disabled, [aria-disabled="true"]):active {
+    translate: 0 var(--depth);
+    box-shadow:
+      0 0 0 var(--ledge, var(--color-ledge)),
+      0 calc(var(--depth) * 0.5) 0 var(--ledge-2, transparent);
+  }
+}
+
+/* `press` with the second, lighter ledge band by default: cards and chips.
+   Keep its body in step with `press` above. */
+@utility press-card {
+  --depth: 4px;
+  box-shadow:
+    0 var(--depth) 0 var(--ledge, var(--color-ledge)),
+    0 calc(var(--depth) * 1.75) 0 var(--ledge-2, var(--color-ledge-2));
+  transition:
+    translate var(--default-transition-duration) ease-out,
+    box-shadow var(--default-transition-duration) ease-out,
+    color var(--default-transition-duration) ease-out,
+    background-color var(--default-transition-duration) ease-out,
+    border-color var(--default-transition-duration) ease-out;
+  &:not(:disabled, [aria-disabled="true"]):focus-visible {
+    translate: 0 -2px;
+    box-shadow:
+      0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge)),
+      0 calc(var(--depth) * 1.75 + 2px) 0 var(--ledge-2, var(--color-ledge-2));
+  }
+  @media (hover: hover) {
+    &:not(:disabled, [aria-disabled="true"]):hover {
+      translate: 0 -2px;
+      box-shadow:
+        0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge)),
+        0 calc(var(--depth) * 1.75 + 2px) 0 var(--ledge-2, var(--color-ledge-2));
+    }
+  }
+  &:not(:disabled, [aria-disabled="true"]):active {
+    translate: 0 var(--depth);
+    box-shadow:
+      0 0 0 var(--ledge, var(--color-ledge)),
+      0 calc(var(--depth) * 0.5) 0 var(--ledge-2, var(--color-ledge-2));
+  }
+}
+
+/* Ink focus ring for links and buttons inside (character, house, shop and
+   contents pages); --focus-ring and --focus-offset tune it. */
+@utility focus-ink {
+  & :is(a, button):focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-ink));
+    outline-offset: var(--focus-offset, 3px);
+  }
+}
+
+/* Space between the navbar and the first thing on a page (usually the back
+   button), the same on every page. */
+@utility page-top {
+  padding-top: 40px;
+  @variant max-md {
+    padding-top: 24px;
+  }
+}
+
+/* Centered page column: the one content width for every page (the navbar
+   matches it at 1040px). */
+@utility wrap {
+  width: min(1040px, calc(100% - 40px));
+  margin-inline: auto;
+  @variant tiny {
+    width: calc(100% - 20px);
+  }
+}
