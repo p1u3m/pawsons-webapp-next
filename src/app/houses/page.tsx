@@ -27,13 +27,18 @@ export default function Page() {
         >
           {houses.map((house) => (
             <LinkTile key={house.id} href={`#${house.id}`} className={houseTint[house.id]}>
-              <Image
-                src={houseSigilSrc(house)}
-                alt=""
-                width={64}
-                height={64}
-                className="h-auto w-14"
-              />
+              <span
+                data-sigil-circle
+                className="grid size-20 place-items-center rounded-full bg-cream"
+              >
+                <Image
+                  src={houseSigilSrc(house)}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="h-auto w-12"
+                />
+              </span>
               <span lang="en" className="text-body font-bold">
                 {house.name}
               </span>
@@ -61,17 +66,22 @@ export default function Page() {
                 className="mx-auto h-auto w-[160px] md:w-[min(100%,240px)]"
               />
               <div className="grid justify-items-start gap-3 text-(--house-ink)">
-                <h2
-                  id={`house-${house.id}`}
-                  lang="en"
-                  className="text-[clamp(30px,4vw,44px)] text-(--house-ink)"
-                >
-                  {house.name}
-                </h2>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <h2
+                    id={`house-${house.id}`}
+                    lang="en"
+                    className="text-[clamp(30px,4vw,44px)] text-(--house-ink)"
+                  >
+                    {house.name}
+                  </h2>
+                  <span
+                    lang="en"
+                    className="rounded-full bg-cream px-3 py-1 text-caption font-semibold tracking-wider text-(--house-ink)"
+                  >
+                    {house.groupTitle}
+                  </span>
+                </div>
                 <p className="text-lead">{house.thai}</p>
-                <p lang="en" className="text-caption">
-                  {house.groupTitle}
-                </p>
                 <p lang="en" className="text-lead">
                   “{house.motto}”
                 </p>

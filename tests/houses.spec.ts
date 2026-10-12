@@ -38,3 +38,44 @@ test("an unknown house lands on the not-found page", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "ดูเหมือนเราจะหลงทางนิดหน่อย" })).toBeVisible();
 });
+
+test("house picker: each sigil sits inside a circle", async ({ page }) => {
+  await page.goto("/houses");
+  const circles = page.getByRole("navigation", { name: "เลือกบ้าน" }).locator("[data-sigil-circle]");
+  await expect(circles).toHaveCount(4);
+  for (const circle of await circles.all()) {
+    await expect(circle.locator("img")).toHaveCount(1);
+    const { w, h, r, sw } = await circle.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const img = el.querySelector("img")!.getBoundingClientRect();
+      return { w: box.width, h: box.height, r: parseFloat(getComputedStyle(el).borderTopLeftRadius), sw: img.width };
+    });
+    expect(Math.abs(w - h)).toBeLessThan(1);
+    expect(r).toBeGreaterThanOrEqual(w / 2);
+    expect(sw).toBeLessThan(w);
+  }
+});
+
+test("each house's group title is a pill to the right of its name", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/houses");
+  const groups: Record<string, string> = {
+    lavender: "THE VISIONARIES",
+    clover: "THE VELVETEENS",
+    "forget-me-not": "THE VIGILS",
+    dandelion: "THE VOYAGEURS",
+  };
+  for (const [id, title] of Object.entries(groups)) {
+    const section = page.locator(`main section#${id}`);
+    const name = section.getByRole("heading", { level: 2 });
+    const pill = section.getByText(title, { exact: true });
+    await expect(pill).toHaveCount(1);
+    const n = (await name.boundingBox())!;
+    const p = (await pill.boundingBox())!;
+    expect(p.x, id).toBeGreaterThanOrEqual(n.x + n.width - 1);
+    expect(Math.abs(p.y + p.height / 2 - (n.y + n.height / 2)), id).toBeLessThan(20);
+    expect(await pill.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)), id).toBeGreaterThanOrEqual(p.height / 2);
+    // The title is not repeated as a loose line under the name.
+    expect(await name.textContent(), id).not.toContain(title);
+  }
+});
