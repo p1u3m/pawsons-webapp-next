@@ -68,7 +68,7 @@ The house pattern (`public/patterns/house-*.svg`) goes on at most one tile per s
 `wrap` is the page column (`min(1040px, 100% - 40px)`). Breakpoints: `md` 768px is the main split;
 extras `xs` 480px (`max-xs`), `split` 861px, `tiny` (360px and narrower). Any other breakpoint is
 written in rem. Detail pages start with `page-top` and the icon-only `BackButton`.
-z-index: navbar and bottom nav `z-50`, skip link `z-100`.
+z-index: navbar and bottom nav `z-50`, skip link `z-100`. Inside one component a local overlap order (`z-1` to `z-3`, as in `HeroChibis`) is fine; it never competes with those layers.
 
 ## Motion
 

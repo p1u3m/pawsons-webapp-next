@@ -139,9 +139,9 @@ export default function ShareCard({ character: c }: { character: Character }) {
         className="flex aspect-[9/16] w-[min(320px,100%)] flex-col items-center justify-self-center rounded-card px-5 pt-10 pb-6 text-center"
       >
         <span className="text-caption font-semibold tracking-[2px]">A LITTLE PIECE OF ME</span>
-        <h2 lang="en" className="mt-3 text-title text-ink">
+        <p lang="en" className="mt-3 text-title font-semibold text-ink">
           I feel like {c.name}.
-        </h2>
+        </p>
         <Image
           src={c.image}
           alt={`${c.name} · ${c.type}`}

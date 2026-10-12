@@ -3,6 +3,14 @@ import type { ComponentProps, CSSProperties } from "react";
 import type { House } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
+/** The flat tint class of each house (the same colours as `color` in data.ts). */
+export const houseTint = {
+  lavender: "bg-lavender",
+  clover: "bg-clover",
+  "forget-me-not": "bg-forget",
+  dandelion: "bg-dandelion",
+} as const satisfies Record<House["id"], string>;
+
 /** Colour, pattern and accents of one house, as CSS variables for HouseTile and PatternTile. */
 export function houseVars(house: House) {
   return {

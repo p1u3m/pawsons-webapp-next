@@ -43,7 +43,10 @@ export default function Quiz() {
   const [answers, setAnswers] = useState<(number | undefined)[]>([]);
   const [vibe, setVibe] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const startHeading = useRef<HTMLHeadingElement>(null);
+  const wasStarted = useRef(false);
 
   // Restore after hydration, so the server and first client render agree.
   useEffect(() => {
@@ -64,14 +67,18 @@ export default function Quiz() {
     } catch {}
   }, [restored, started, step, answers, vibe]);
 
-  // Move focus to the heading when the step changes.
+  // Move focus to the heading when the step changes, and back to the start
+  // heading when the person steps back out of the quiz.
   useEffect(() => {
     if (started) heading.current?.focus();
+    else if (wasStarted.current) startHeading.current?.focus();
+    wasStarted.current = started;
   }, [step, started]);
 
   const current = QUIZ_STEPS[step];
 
   function next() {
+    if (leaving) return;
     if (current.kind === "question" && answers[current.questionIndex] === undefined) return;
     if (current.kind === "special-vibe" && !vibe) return;
     if (step < QUIZ_STEPS.length - 1) {
@@ -80,6 +87,7 @@ export default function Quiz() {
     }
     const full = Array.from({ length: questions.length }, (_, i) => answers[i] ?? 0);
     const query = vibe ? `?vibe=${encodeURIComponent(vibe)}` : "";
+    setLeaving(true);
     router.push(`/results/${calculateType(full).toLowerCase()}${query}`);
   }
 
@@ -97,11 +105,15 @@ export default function Quiz() {
             alt=""
             width={155}
             height={155}
-            priority
+            preload
             className="size-[130px] object-contain"
           />
         </span>
-        <h1 className="text-[clamp(32px,4.2vw,44px)]">
+        <h1
+          ref={startHeading}
+          tabIndex={-1}
+          className="text-[clamp(32px,4.2vw,44px)] outline-none"
+        >
           เพื่อนตัวไหน
           <br />
           คล้ายคุณอยู่บ้างนะ?
@@ -152,7 +164,8 @@ export default function Quiz() {
         >
           ← ย้อนกลับ
         </button>
-        <span aria-live="polite">
+        {/* Not a live region: the focused heading already announces each step. */}
+        <span>
           {current.kind === "question"
             ? `คำถามที่ ${qIndex + 1} / 12`
             : current.kind === "special-vibe"
@@ -193,11 +206,11 @@ export default function Quiz() {
               alt={current.imageAlt}
               width={170}
               height={170}
-              priority
+              preload
               className="size-[150px] object-contain"
             />
           </span>
-          <button type="button" className={pillButton()} onClick={next}>
+          <button type="button" className={pillButton()} onClick={next} disabled={leaving}>
             {current.buttonText}
             <IconDisc>↗</IconDisc>
           </button>

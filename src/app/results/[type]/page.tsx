@@ -51,7 +51,7 @@ export default async function Page({
             alt={`${c.name} · ${c.type}`}
             width={480}
             height={480}
-            priority
+            preload
             className="size-[80%] object-contain"
           />
           <span className="absolute right-3 bottom-3 rounded-full bg-cream px-4 py-1.5 text-lead font-semibold text-(--house-ink) shadow-soft">
@@ -63,7 +63,8 @@ export default async function Page({
           href={`/houses/${c.house.id}`}
           className="inline-flex min-h-11 items-center rounded-full bg-paper-soft px-4 text-body-sm font-medium text-ink"
         >
-          <span lang="en">{c.house.name} House</span>&nbsp;↗
+          <span lang="en">{c.house.name} House</span>
+          <span aria-hidden="true">&nbsp;↗</span>
         </Link>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href={`/share/${c.type.toLowerCase()}`} className={pillButton()}>

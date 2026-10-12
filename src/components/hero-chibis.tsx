@@ -87,19 +87,23 @@ export function HeroChibis({
       };
       const tl = gsap.timeline({ delay: HOLD, onComplete: next });
       tlRef.current = tl;
-      gsap.fromTo(
-        chars,
-        { opacity: 0, yPercent: 40, scaleX: 1.15, scaleY: 0.6 },
-        {
-          opacity: 1,
-          yPercent: 0,
-          scaleX: 1,
-          scaleY: 1,
-          duration: 0.7,
-          ease: "back.out(2.2)",
-          stagger: 0.09,
-        },
-      );
+      // The first four are already on screen from the server, so they do not
+      // pop in again on hydration; later rounds enter with a small bounce.
+      if (round > 0) {
+        gsap.fromTo(
+          chars,
+          { opacity: 0, yPercent: 40, scaleX: 1.15, scaleY: 0.6 },
+          {
+            opacity: 1,
+            yPercent: 0,
+            scaleX: 1,
+            scaleY: 1,
+            duration: 0.7,
+            ease: "back.out(2.2)",
+            stagger: 0.09,
+          },
+        );
+      }
       tl.to(chars, {
         keyframes: [
           {

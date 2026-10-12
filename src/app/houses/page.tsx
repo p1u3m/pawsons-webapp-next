@@ -3,12 +3,10 @@ import Link from "next/link";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { characterHref, FriendFace } from "@/components/character-ui";
 import { ChipLink } from "@/components/paper-ui";
-import { HouseTile, LinkTile, houseVars } from "@/components/tiles";
+import { HouseTile, LinkTile, houseTint, houseVars } from "@/components/tiles";
 import { characters, houses, houseSigilSrc } from "@/lib/data";
 
 export const metadata = { title: "Four houses" };
-
-const tints = ["bg-lavender", "bg-clover", "bg-forget", "bg-dandelion"];
 
 export default function Page() {
   return (
@@ -27,8 +25,8 @@ export default function Page() {
           aria-label="เลือกบ้าน"
           className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4"
         >
-          {houses.map((house, i) => (
-            <LinkTile key={house.id} href={`#${house.id}`} className={tints[i]}>
+          {houses.map((house) => (
+            <LinkTile key={house.id} href={`#${house.id}`} className={houseTint[house.id]}>
               <Image
                 src={houseSigilSrc(house)}
                 alt=""

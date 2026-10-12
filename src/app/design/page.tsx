@@ -4,7 +4,7 @@ import { BackButton, ChipLink } from "@/components/paper-ui";
 import { Card, CardLink } from "@/components/card";
 import { IconDisc, pillButton } from "@/components/pill-button";
 import { Bone, EmptyState, LoadingStatus } from "@/components/states";
-import { HouseTile, LinkTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
+import { HouseTile, LinkTile, PatternTile, TextTile, houseTint, houseVars } from "@/components/tiles";
 import { houseSigilSrc, houses } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ const status = [
   "bg-danger-ink",
   "bg-danger-tint",
 ];
-const tints = ["bg-lavender", "bg-clover", "bg-forget", "bg-dandelion"];
+const tints = Object.values(houseTint);
 const ledges = ["bg-ledge", "bg-ledge-2", "bg-ledge-warm", "bg-ledge-navy"];
 const sizes = [
   ["text-caption", "caption 12"],
@@ -138,8 +138,8 @@ export default function DesignPage() {
           aria-label="Link tiles"
           className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4"
         >
-          {houses.map((house, i) => (
-            <LinkTile key={house.id} href="/" className={tints[i]}>
+          {houses.map((house) => (
+            <LinkTile key={house.id} href="/" className={houseTint[house.id]}>
               <Image
                 src={houseSigilSrc(house)}
                 alt=""

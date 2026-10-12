@@ -5,8 +5,6 @@ export const houses = [
     thai: "บ้านของนักคิด",
     groupTitle: "THE VISIONARIES",
     color: "#EEE9F5",
-    gradientStart: "#FAF8FC",
-    gradientEnd: "#EAE0FC",
     ink: "#674277",
     badgeColor: "#74549E",
     sigil: "sigils/purple.svg",
@@ -19,8 +17,6 @@ export const houses = [
     thai: "บ้านของหัวใจอ่อนโยน",
     groupTitle: "THE VELVETEENS",
     color: "#EAF7E8",
-    gradientStart: "#F9FBF5",
-    gradientEnd: "#DBEED5",
     ink: "#173E2C",
     badgeColor: "#459273",
     sigil: "sigils/green.svg",
@@ -33,8 +29,6 @@ export const houses = [
     thai: "บ้านของความใส่ใจ",
     groupTitle: "THE VIGILS",
     color: "#EEF6FF",
-    gradientStart: "#F8FAFC",
-    gradientEnd: "#DCECFB",
     ink: "#183B64",
     badgeColor: "#447EB9",
     sigil: "sigils/blue.svg",
@@ -47,8 +41,6 @@ export const houses = [
     thai: "บ้านของนักสำรวจ",
     groupTitle: "THE VOYAGEURS",
     color: "#FFF7D7",
-    gradientStart: "#FCFAF3",
-    gradientEnd: "#F9EBBB",
     ink: "#493A0E",
     badgeColor: "#BD7A38",
     sigil: "sigils/yellow.svg",
@@ -61,9 +53,6 @@ export type House = (typeof houses)[number];
 
 export const houseSigilSrc = (house: House) => `/houses/${house.sigil}`;
 
-export function houseBackground(house: House) {
-  return `linear-gradient(145deg, ${house.gradientStart} 0%, ${house.color} 55%, ${house.gradientEnd} 100%)`;
-}
 
 const entries = [
   ["INTJ", "Caine", "นักวางแผนที่มีโลกเล็ก ๆ ของตัวเอง", "แม้จะดูเงียบ ๆ แต่ในหัวมีเรื่องน่าสนใจเกิดขึ้นเสมอ"],
