@@ -1,9 +1,9 @@
 // Rules that keep the code on the design tokens in globals.css (see DESIGN.md).
 
 const utilityPrefix =
-  "bg|text|border|ring|shadow|fill|stroke|from|to|via|outline|divide|decoration|accent|caret";
+  "bg|text|border-[xytrblse]|border|ring-offset|ring|inset-shadow|inset-ring|text-shadow|drop-shadow|shadow|fill|stroke|from|to|via|outline|divide|decoration|accent|caret";
 const palettes =
-  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
+  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|mauve|olive|mist|taupe";
 
 export function buildRules() {
   return [
@@ -13,19 +13,32 @@ export function buildRules() {
     },
     {
       // Display sizes (48px and up) may stay arbitrary.
+      // Also catches rem/em values under 3rem and the `length:` hint.
       id: "arbitrary-text-px",
-      re: /(?<![\w-])text-\[(?:[0-9]|[1-3][0-9]|4[0-7])(?:\.\d+)?px\]/g,
+      re: /(?<![\w-])text-\[(?:length:)?(?:(?:[0-9]|[1-3][0-9]|4[0-7])(?:\.\d+)?px|(?:0?\.\d+|[0-2](?:\.\d+)?)(?:rem|em))\]/g,
     },
     {
       id: "arbitrary-radius",
       re: /(?<![\w-])rounded(?:-[a-z]{1,2})?-\[[^\]]+\]/g,
     },
     {
-      // Only Tailwind arbitrary values (`bg-[...]`, `mask-[...]`). Pure #000 and
-      // #fff in masks and colour mixes are fine, and JS colour arrays such as
-      // ["#ffc3a0"] are not class strings.
+      // Tailwind's own radius sizes and bare `rounded`; ours are tile, card-sm, card.
+      // Object keys such as `rounded: [...]` (the cn config) are not classes.
+      id: "default-radius",
+      re: /(?<![\w-])rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-(?:xs|sm|md|lg|xl|[2-9]xl))?(?![\w-])(?!["']?\s*:)/g,
+    },
+    {
+      // Hex inside Tailwind arbitrary values (`bg-[...]`) and arbitrary
+      // properties (`[color:#123]`). JS colour arrays such as ["#ffc3a0"] are
+      // not class strings. Pure black/white is allowed only in masks and mixes
+      // (see skip below).
       id: "arbitrary-hex",
-      re: /(?<=-)\[[^\]\s]*#(?!(?:000|fff)(?![0-9a-zA-Z]))[0-9a-fA-F]{3,8}(?![0-9a-zA-Z])[^\]]*\]/g,
+      re: /(?<=-)\[[^\]\s"']*#[0-9a-f]{3,8}(?![0-9a-z])[^\]]*\]|(?<![\w-])\[[a-z-]+:[^\]\s"']*#[0-9a-f]{3,8}(?![0-9a-z])[^\]]*\]/gi,
+      skip(match, before) {
+        const hexes = [...match.matchAll(/#([0-9a-f]{3,8})(?![0-9a-z])/gi)].map((m) => m[1].toLowerCase());
+        const pure = hexes.every((h) => ["000", "000000", "fff", "ffffff"].includes(h));
+        return pure && (match.includes("color-mix(") || before.endsWith("mask-"));
+      },
     },
     {
       // Our tokens never end in a number (`green-ink`, `amber`), Tailwind's do.
@@ -57,6 +70,7 @@ export function findViolations(source, file) {
   source.split(/\r?\n/).forEach((line, i) => {
     for (const rule of rules) {
       for (const m of line.matchAll(rule.re)) {
+        if (rule.skip?.(m[0], line.slice(0, m.index))) continue;
         out.push({ file, line: i + 1, rule: rule.id, text: m[0] });
       }
     }

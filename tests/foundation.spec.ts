@@ -92,3 +92,34 @@ test("loading skeleton announces itself to screen readers", async ({ page }) => 
   await page.goto("/design");
   await expect(page.getByTestId("loading-demo").getByRole("status", { name: "กำลังโหลด" })).toBeVisible();
 });
+
+test("touch targets are at least 44px tall", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/design");
+  for (const name of ["Chip link"]) {
+    const box = await page.getByRole("link", { name }).boundingBox();
+    expect(box?.height, name).toBeGreaterThanOrEqual(44);
+  }
+  const logo = await page.getByRole("contentinfo").getByRole("link").boundingBox();
+  expect(logo?.height, "footer logo").toBeGreaterThanOrEqual(44);
+});
+
+test("button labels stay on one line at 360px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const path of ["/", "/design"]) {
+    await page.goto(path);
+    const buttons = page.locator("main a").filter({ hasText: /Primary|Secondary|Action|ดูหน้าตัวอย่าง/ });
+    const count = await buttons.count();
+    expect(count, path).toBeGreaterThan(0);
+    for (let i = 0; i < count; i++) {
+      const box = await buttons.nth(i).boundingBox();
+      // One line of 16px text in a 48px pill is 48px; two lines would be taller.
+      expect(box?.height, `${path} button ${i}`).toBeLessThanOrEqual(52);
+    }
+  }
+});
+
+test("only one h1 on the design page", async ({ page }) => {
+  await page.goto("/design");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});

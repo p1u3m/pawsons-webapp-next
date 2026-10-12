@@ -65,4 +65,4 @@ export function IconDisc({
 
 /** Inline text link; an aria-hidden arrow inside nudges on hover. */
 export const textLink =
-  "inline-flex items-center gap-1.5 py-1 text-body font-medium whitespace-nowrap text-ink hover:[&>[aria-hidden=true]]:translate-x-0.5 hover:[&>[aria-hidden=true]]:-translate-y-0.5";
+  "inline-flex min-h-11 items-center gap-1.5 text-body font-medium whitespace-nowrap text-ink hover:[&>[aria-hidden=true]]:translate-x-0.5 hover:[&>[aria-hidden=true]]:-translate-y-0.5";

@@ -179,7 +179,7 @@ export default function DesignPage() {
           </LoadingStatus>
         </div>
         <div className="rounded-card bg-cream">
-          <EmptyState title="Empty state">A short, calm line that says what to do next.</EmptyState>
+          <EmptyState title="Empty state" headingLevel={2}>A short, calm line that says what to do next.</EmptyState>
         </div>
       </Group>
     </div>

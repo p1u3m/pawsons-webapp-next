@@ -7,7 +7,7 @@ export function SiteFooter() {
     <footer className="wrap flex flex-wrap items-center justify-between gap-8 pt-10 pb-11 max-md:flex-col max-md:gap-5 max-md:pt-9 max-md:pb-[calc(96px+env(safe-area-inset-bottom,16px))] max-md:text-center">
       <Link
         href="/"
-        className="group flex shrink-0 items-center"
+        className="group flex min-h-11 shrink-0 items-center"
         aria-label="Pawsons หน้าแรก"
       >
         <Image

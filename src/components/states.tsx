@@ -32,14 +32,18 @@ export function EmptyState({
   title,
   children,
   action,
+  headingLevel = 1,
 }: {
   title: string;
   children?: ReactNode;
   action?: ReactNode;
+  /** Use 2 when the state sits inside a page that already has its own h1. */
+  headingLevel?: 1 | 2;
 }) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <section className="wrap grid min-h-[60vh] place-content-center justify-items-center gap-4 py-16 text-center">
-      <h1 className="text-heading">{title}</h1>
+      <Heading className="text-heading">{title}</Heading>
       {children ? <p className="max-w-[36ch] text-body">{children}</p> : null}
       {action}
     </section>

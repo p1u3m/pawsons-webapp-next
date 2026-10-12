@@ -3,12 +3,12 @@
 import { pillButton } from "@/components/pill-button";
 import { EmptyState } from "@/components/states";
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
+export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
     <EmptyState
       title="ขอพักสักครู่นะ"
       action={
-        <button type="button" className={pillButton()} onClick={reset}>
+        <button type="button" className={pillButton()} onClick={retry}>
           ลองอีกครั้ง
         </button>
       }

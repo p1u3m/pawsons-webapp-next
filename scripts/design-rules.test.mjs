@@ -65,3 +65,42 @@ test("reports the line number and matched text", () => {
   const v = findViolations('a\n<p className="text-sm">\n', "x.tsx");
   assert.deepEqual(v, [{ file: "x.tsx", line: 2, rule: "off-scale-text", text: "text-sm" }]);
 });
+
+test("flags default radius tokens but allows the site's own", () => {
+  assert.deepEqual(rules('<i className="rounded-lg rounded-md rounded rounded-t-xl">'), [
+    "default-radius",
+    "default-radius",
+    "default-radius",
+    "default-radius",
+  ]);
+  assert.deepEqual(rules('<i className="rounded-card rounded-tile rounded-card-sm rounded-full rounded-t-card rounded-none">'), []);
+});
+
+test("flags default palette in side borders, ring offsets and the newer palettes", () => {
+  assert.deepEqual(rules('<i className="border-b-gray-200 ring-offset-red-500 bg-mauve-500 text-taupe-300">'), [
+    "default-palette",
+    "default-palette",
+    "default-palette",
+    "default-palette",
+  ]);
+});
+
+test("pure black/white is only allowed in masks and colour mixes", () => {
+  assert.deepEqual(rules('<i className="text-[#000] bg-[#FFF]">'), ["arbitrary-hex", "arbitrary-hex"]);
+  assert.deepEqual(rules('<i className="[color:#123456]">'), ["arbitrary-hex"]);
+  assert.deepEqual(rules('<i className="mask-[linear-gradient(#000,transparent)]">'), []);
+});
+
+test("flags small arbitrary text sizes in rem, em and length hints", () => {
+  assert.deepEqual(rules('<p className="text-[0.75rem] text-[0.8em] text-[length:13px]">'), [
+    "arbitrary-text-px",
+    "arbitrary-text-px",
+    "arbitrary-text-px",
+  ]);
+  assert.deepEqual(rules('<p className="text-[3rem] text-[length:var(--x)]">'), []);
+});
+
+test("object keys named rounded are not class names", () => {
+  assert.deepEqual(rules('const g = { rounded: ["x"], "rounded-t": ["y"] };'), []);
+  assert.deepEqual(rules('<i className="rounded">'), ["default-radius"]);
+});
