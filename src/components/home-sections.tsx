@@ -2,15 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr";
 import { FriendFace } from "@/components/character-ui";
-import { pillButton } from "@/components/pill-button";
+import { pillButton, textLink } from "@/components/pill-button";
 import { LinkTile, TextTile, houseVars } from "@/components/tiles";
-import {
-  characters,
-  getCharacter,
-  houseSigilSrc,
-  houses,
-  questions,
-} from "@/lib/data";
+import { characters, getCharacter, houseSigilSrc, houses } from "@/lib/data";
+import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
 
 const sampleType = "INFP";
 
@@ -21,11 +16,11 @@ export function HowItWorks() {
       tone: "bg-lavender",
       art: (
         <span aria-hidden="true" className="text-[64px] leading-none text-ink">
-          {questions.length}
+          {QUIZ_QUESTIONS.length}
         </span>
       ),
       title: "ตอบคำถามสั้น ๆ",
-      desc: `${questions.length} ข้อ เลือกข้อที่ใกล้ใจที่สุด ไม่มีถูกผิด`,
+      desc: `${QUIZ_QUESTIONS.length} ข้อ เลือกข้อที่ใกล้ใจที่สุด ไม่มีถูกผิด`,
     },
     {
       tone: "bg-clover",
@@ -86,9 +81,14 @@ export function HowItWorks() {
 export function HouseStrip() {
   return (
     <section aria-labelledby="houses-title" className="grid gap-5">
-      <h2 id="houses-title" className="text-title md:text-heading">
-        สี่บ้าน สี่แบบของความสบายใจ
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-6">
+        <h2 id="houses-title" className="text-title md:text-heading">
+          สี่บ้าน สี่แบบของความสบายใจ
+        </h2>
+        <Link href="/houses" className={textLink}>
+          ดูทุกบ้าน <span aria-hidden="true">→</span>
+        </Link>
+      </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         {houses.map((house) => (
           <LinkTile
@@ -100,18 +100,18 @@ export function HouseStrip() {
             <Image
               src={houseSigilSrc(house)}
               alt=""
-              width={80}
-              height={80}
-              className="size-16"
+              width={96}
+              height={96}
+              className="size-20 md:size-24"
             />
-            <span className="grid gap-1">
-              <span lang="en" className="text-body font-bold">
+            <span className="grid justify-items-center gap-2">
+              <span
+                lang="en"
+                className="rounded-full bg-cream px-3.5 py-1 text-body-sm font-semibold"
+              >
                 {house.name}
               </span>
               <span className="text-body-sm text-balance">{house.thai}</span>
-              <span lang="en" className="text-body-sm text-balance">
-                {house.motto}
-              </span>
             </span>
           </LinkTile>
         ))}
@@ -120,14 +120,34 @@ export function HouseStrip() {
   );
 }
 
-/** A sample of the result card people share, with a way to see the full result. */
+/** Four result cards stacked as placeholders, one per house, with a way to see a real result. */
 export function ShareTeaser() {
-  const c = getCharacter(sampleType);
-  if (!c) return null;
+  const cards = [
+    {
+      type: "INTJ",
+      tone: "bg-lavender",
+      place: "left-0 bottom-[6%] rotate-[-8deg]",
+    },
+    {
+      type: "INFP",
+      tone: "bg-green/20",
+      place: "left-[20%] bottom-[12%] rotate-[-3deg]",
+    },
+    {
+      type: "ISFJ",
+      tone: "bg-forget",
+      place: "left-[40%] bottom-[12%] rotate-[3deg]",
+    },
+    {
+      type: "ESTP",
+      tone: "bg-dandelion",
+      place: "left-[60%] bottom-[6%] rotate-[8deg]",
+    },
+  ];
   return (
     <section
       aria-labelledby="share-title"
-      style={houseVars(c.house)}
+      style={houseVars(houses[1])}
       className="grid items-center gap-6 rounded-card bg-(--band) p-6 text-(--house-ink) md:grid-cols-2 md:gap-10 md:p-12"
     >
       <div className="grid justify-items-start gap-4">
@@ -138,30 +158,37 @@ export function ShareTeaser() {
           ทุกคนที่ทำควิซจะได้การ์ดของเพื่อนตัวนั้น พร้อมบันทึกเป็นภาพ
           ไว้อวดหรือชวนเพื่อนมาลองด้วยกัน
         </p>
-        <Link href={`/results/${c.type.toLowerCase()}`}
-          className={pillButton({ variant: "secondary" })}>
+        <Link
+          href={`/results/${sampleType.toLowerCase()}`}
+          className={pillButton({ variant: "secondary" })}
+        >
           ดูผลตัวอย่าง
         </Link>
       </div>
-      <div className="mx-auto grid w-full max-w-[300px] gap-3 rounded-card-sm bg-cream p-3 text-ink shadow-ledge md:justify-self-end">
-        <span className="relative block aspect-square overflow-hidden rounded-tile bg-(--band)">
-          <Image
-            src={c.image}
-            alt=""
-            fill
-            sizes="300px"
-            className="object-contain p-[8%]"
-          />
-        </span>
-        <span className="grid gap-1 px-1.5 pb-1.5">
-          <span className="flex items-center justify-between gap-2 text-lead font-bold">
-            <span lang="en">{c.name}</span>
-            <span className="rounded-full bg-(--band) px-2.5 py-0.5 text-caption font-bold text-(--house-ink)">
-              {c.type}
+      <div
+        aria-hidden="true"
+        className="relative mx-auto aspect-[4/3] w-full max-w-[340px] md:justify-self-end"
+      >
+        {cards.map((card) => (
+          <div
+            key={card.tone}
+            className={`absolute grid w-[40%] origin-bottom gap-2 rounded-card-sm bg-cream p-2 shadow-ledge ${card.place}`}
+          >
+            <span
+              className={`relative block aspect-square overflow-hidden rounded-tile ${card.tone}`}
+            >
+              <Image
+                src={getCharacter(card.type)?.image ?? ""}
+                alt=""
+                fill
+                sizes="(max-width: 767px) 40vw, 180px"
+                className="object-contain p-[6%]"
+              />
             </span>
-          </span>
-          <span className="text-body-sm text-ink-muted">{c.tagline}</span>
-        </span>
+            <span className="block h-3.5 w-2/3 rounded-full bg-ink/8" />
+            <span className="mb-1 block h-3 w-1/2 rounded-full bg-ink/5" />
+          </div>
+        ))}
       </div>
     </section>
   );

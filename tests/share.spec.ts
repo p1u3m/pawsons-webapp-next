@@ -12,15 +12,6 @@ test("result page: name, type, house link, share and retry links", async ({ page
   await expect(page.locator(".pattern-tile")).toHaveCount(1);
 });
 
-test("a known vibe word is shown, anything else is ignored", async ({ page }) => {
-  await page.goto("/results/infp?vibe=" + encodeURIComponent("สบาย"));
-  await expect(page.getByText("สิ่งที่ขาดไม่ได้ในที่พักใจ")).toBeVisible();
-  await page.goto("/results/infp?vibe=" + encodeURIComponent("<b>hack</b>"));
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText("สิ่งที่ขาดไม่ได้ในที่พักใจ")).toHaveCount(0);
-  await expect(page.getByText("hack")).toHaveCount(0);
-});
-
 test("results and share for an unknown type land on the not-found page", async ({ page }) => {
   for (const path of ["/results/zzz", "/share/zzz"]) {
     const response = await page.goto(path);

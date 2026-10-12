@@ -79,12 +79,13 @@ character swap (GSAP, `HeroChibis`).
 
 ## Pages
 
-- Home: a text tile (`bg-dandelion`, flat) and the one pattern tile with `HeroChibis`; then three steps, the four houses as `LinkTile`s in their colours, a sample share card on a house tint, a closing quiz invite and four `LinkTile` destinations. Sections live in `home-sections.tsx`. The yellow button appears only in the hero and the closing invite.
+- Home: a text tile (`bg-dandelion`, flat) and the one pattern tile with `HeroChibis`; then three steps, the four houses as `LinkTile`s in their colours, a sample share card on a house tint, and a closing quiz invite. A "see all houses" link sits beside the houses heading. Sections live in `home-sections.tsx`. The yellow button appears only in the hero and the closing invite.
 - Character profile: `PatternTile` portrait, `TextTile` copy, a flat `HouseTile` for the house and its mates.
 - House profile: `PatternTile` with the house sigil, `TextTile` copy, `CharacterTile` members.
 - Result: one `PatternTile` with the character. Lists (`/characters`, `/houses`) have no pattern tile.
+- Quiz: questions live in `src/lib/quiz-config.ts` (add, remove or reorder there; screens and scoring follow). Share: `/share/[type]` previews the exact PNG that `components/share/draw-story-card.ts` draws (house-colour page, one cream card on a ledge, one pattern panel).
 - Characters shown as cards use `CharacterTile` (flat house tint behind the picture); faces use `FriendFace`; English keywords use `Keywords`.
-- `HeroChibis` is the one place that uses GSAP; under reduced motion it only fades.
+- `HeroChibis` is the one place that uses GSAP; under reduced motion the swap is a plain fade with no movement.
 
 ## States
 

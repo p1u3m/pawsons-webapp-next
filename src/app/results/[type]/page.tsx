@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { characterHref } from "@/components/character-ui";
 import { IconDisc, pillButton, textLink } from "@/components/pill-button";
 import { PatternTile, TextTile, houseVars } from "@/components/tiles";
-import { VibeNote } from "@/components/vibe-note";
 import { characters, getCharacter } from "@/lib/data";
 
 export function generateStaticParams() {
@@ -39,9 +37,6 @@ export default async function Page({
           You feel like {c.name}.
         </h1>
         <p className="text-lead">{c.tagline}</p>
-        <Suspense fallback={null}>
-          <VibeNote />
-        </Suspense>
         <PatternTile
           style={houseVars(c.house)}
           className="relative grid aspect-square w-full max-w-[360px] place-items-center"

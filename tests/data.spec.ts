@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
-import { calculateType, characters, getCharacter, houses, questions } from "../src/lib/data";
+import { characters, getCharacter, houses } from "../src/lib/data";
 import { getCharacterDetail, getHouseDetail } from "../src/lib/details";
-import { QUIZ_STEPS, VIBES, isVibe } from "../src/lib/quiz-steps";
+import { DIMENSIONS, QUIZ_QUESTIONS, scoreQuiz } from "../src/lib/quiz-config";
 
 const pub = (p: string) => existsSync(path.join(process.cwd(), "public", p));
 
@@ -38,48 +38,51 @@ test("every character and house has its images and details", () => {
   }
 });
 
-test("12 questions: 3 per dimension, two options each", () => {
-  expect(questions).toHaveLength(12);
-  for (const q of questions) expect(q.options).toHaveLength(2);
-  const dims = ["EI", "SN", "TF", "JP"];
-  for (const dim of dims) {
-    const count = questions.filter((q) => dim.includes(q.values[0])).length;
-    expect(count, dim).toBe(3);
+test("quiz config: 7 questions, two options each, every dimension asked", () => {
+  expect(QUIZ_QUESTIONS).toHaveLength(7);
+  expect(new Set(QUIZ_QUESTIONS.map((q) => q.id)).size).toBe(7);
+  for (const q of QUIZ_QUESTIONS) {
+    expect(q.options).toHaveLength(2);
+    const pair = DIMENSIONS.find((d) => (d as readonly string[]).includes(q.options[0].letter));
+    expect(pair, q.id).toBeTruthy();
+    // The first option votes for the first letter of its pair, the second for the other.
+    expect([q.options[0].letter, q.options[1].letter], q.id).toEqual([...pair!]);
+  }
+  for (const pair of DIMENSIONS) {
+    const asked = QUIZ_QUESTIONS.filter((q) => (pair as readonly string[]).includes(q.options[0].letter));
+    expect(asked.length, pair.join("/")).toBeGreaterThanOrEqual(1);
   }
 });
 
-test("majority scoring reaches every character and rejects bad input", () => {
+test("scoring reaches every character, and a tie goes to the later question", () => {
   for (const c of characters) {
-    const choices = [
-      c.type[0] === "I" ? 1 : 0,
-      c.type[1] === "N" ? 1 : 0,
-      c.type[2] === "F" ? 1 : 0,
-      c.type[3] === "P" ? 1 : 0,
-    ];
-    const answers = choices.flatMap((a) => [a, a]).concat(choices);
-    expect(calculateType(answers)).toBe(c.type);
-    for (let d = 0; d < 4; d++) {
-      // One dissenting answer never flips a dimension, two always do.
-      const one = [...answers];
-      one[d * 2] = 1 - choices[d];
-      expect(calculateType(one)).toBe(c.type);
-      const two = [...one];
-      two[d * 2 + 1] = 1 - choices[d];
-      expect(calculateType(two)).not.toBe(c.type);
-    }
+    const answers = QUIZ_QUESTIONS.map((q) => (q.options[0].letter === c.type[DIMENSIONS.findIndex((d) => (d as readonly string[]).includes(q.options[0].letter))] ? 0 : 1));
+    expect(scoreQuiz(answers), c.type).toBe(c.type);
   }
-  expect(() => calculateType([0, 1])).toThrow();
-  expect(() => calculateType(Array(12).fill(2))).toThrow();
+  const ei = QUIZ_QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => q.options[0].letter === "E");
+  expect(ei.length).toBeGreaterThanOrEqual(2);
+  const base = QUIZ_QUESTIONS.map(() => 0);
+  const [first, second] = [ei[0].i, ei[ei.length - 1].i];
+  if (ei.length === 2) {
+    expect(scoreQuiz(base.map((a, i) => (i === first ? 0 : i === second ? 1 : a)))[0]).toBe("I");
+    expect(scoreQuiz(base.map((a, i) => (i === first ? 1 : i === second ? 0 : a)))[0]).toBe("E");
+  }
+  expect(() => scoreQuiz([0, 1])).toThrow();
+  expect(() => scoreQuiz(Array(QUIZ_QUESTIONS.length).fill(2))).toThrow();
 });
 
-test("quiz steps: 12 questions once each, four scenes, one vibe question", () => {
-  const asked = QUIZ_STEPS.flatMap((s) => (s.kind === "question" ? [s.questionIndex] : []));
-  expect(asked).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-  expect(QUIZ_STEPS.filter((s) => s.kind === "scene")).toHaveLength(4);
-  expect(QUIZ_STEPS.filter((s) => s.kind === "special-vibe")).toHaveLength(1);
-  expect(QUIZ_STEPS.at(-1)?.kind).toBe("scene");
-  expect(VIBES).toHaveLength(10);
-  expect(isVibe("สบาย")).toBe(true);
-  expect(isVibe("<script>")).toBe(false);
-  expect(isVibe(undefined)).toBe(false);
+test("scoring follows any list of questions, so the quiz can grow", () => {
+  const letters = ["E", "S", "T", "J"] as const;
+  const other = ["I", "N", "F", "P"] as const;
+  const four = letters.map((l, i) => ({
+    id: l,
+    text: l,
+    options: [
+      { label: l, letter: l },
+      { label: other[i], letter: other[i] },
+    ],
+  })) as unknown as typeof QUIZ_QUESTIONS;
+  expect(scoreQuiz([0, 0, 0, 0], four)).toBe("ESTJ");
+  expect(scoreQuiz([1, 1, 1, 1], four)).toBe("INFP");
+  expect(scoreQuiz([1, 0, 1, 0], four)).toBe("ISFJ");
 });

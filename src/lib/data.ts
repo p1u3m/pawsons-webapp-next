@@ -87,35 +87,3 @@ export type Character = (typeof characters)[number];
 export function getCharacter(type: string) {
   return characters.find((c) => c.type === type.toUpperCase());
 }
-
-// Each dimension has three questions, so every set of answers has a clear majority.
-// Questions 0-7 are two per dimension in the order E/I, S/N, T/F, J/P; 8-11 are the third of each.
-export const questions = [
-  { text: "วันว่างที่ไม่มีแผน คุณอยากใช้เวลายังไง?", options: ["ออกไปเจอเพื่อน เติมพลังด้วยบทสนทนา", "อยู่ในมุมโปรด เติมพลังให้ตัวเอง"], values: ["E", "I"] },
-  { text: "เมื่อเจอเพื่อนกลุ่มใหม่ คุณมักจะ…", options: ["เริ่มทักทาย แล้วค่อยทำความรู้จัก", "ฟังสักหน่อย แล้วค่อยเปิดใจ"], values: ["E", "I"] },
-  { text: "เวลาเดินเล่น คุณมักสะดุดตากับอะไร?", options: ["รายละเอียดเล็ก ๆ ที่อยู่ตรงหน้า", "จินตนาการว่าเส้นทางนี้จะพาไปไหน"], values: ["S", "N"] },
-  { text: "ถ้าจะลองทำอะไรใหม่ คุณชอบเริ่มจาก…", options: ["ตัวอย่างที่เห็นภาพและลองทำตามได้", "ไอเดียและความเป็นไปได้หลาย ๆ แบบ"], values: ["S", "N"] },
-  { text: "เมื่อเพื่อนมีเรื่องหนักใจ คุณจะ…", options: ["ช่วยคิดหาวิธีแก้ปัญหาไปด้วยกัน", "ฟังและอยู่ข้าง ๆ ความรู้สึกของเขา"], values: ["T", "F"] },
-  { text: "เวลาต้องเลือกเรื่องสำคัญ คุณให้น้ำหนักกับ…", options: ["เหตุผลและสิ่งที่น่าจะได้ผล", "ความรู้สึกและผลต่อคนรอบตัว"], values: ["T", "F"] },
-  { text: "ทริปในฝันของคุณน่าจะเป็นแบบไหน?", options: ["มีแผนสบาย ๆ รู้ว่าจะไปไหน", "ไปตามใจ แล้วพบอะไรใหม่ระหว่างทาง"], values: ["J", "P"] },
-  { text: "เมื่อมีสิ่งที่อยากทำ คุณมักจะ…", options: ["จัดเวลาไว้ แล้วค่อย ๆ ทำให้เสร็จ", "รอจังหวะที่ใช่ แล้วทำตามแรงบันดาลใจ"], values: ["J", "P"] },
-  { text: "หลังจากวันยาว ๆ อะไรช่วยให้คุณรู้สึกดีขึ้น?", options: ["เล่าเรื่องของวันนี้ให้ใครสักคนฟัง", "ใช้เวลาเงียบ ๆ อยู่กับตัวเอง"], values: ["E", "I"] },
-  { text: "เวลาเล่าเรื่องที่ชอบ คุณมักเล่าถึง…", options: ["สิ่งที่เกิดขึ้นจริงอย่างชัดเจน", "ความหมายและสิ่งที่เรื่องนั้นทำให้นึกถึง"], values: ["S", "N"] },
-  { text: "ถ้าเพื่อนมีความเห็นไม่ตรงกัน คุณมักจะ…", options: ["ช่วยเทียบเหตุผลของแต่ละทางเลือก", "ช่วยให้ทุกคนรู้สึกว่าได้รับการรับฟัง"], values: ["T", "F"] },
-  { text: "วันหยุดที่กำลังจะมาถึง คุณชอบ…", options: ["เลือกสิ่งที่อยากทำไว้ล่วงหน้า", "เว้นที่ไว้ให้เปลี่ยนใจได้เสมอ"], values: ["J", "P"] },
-] as const;
-
-/**
- * answers[i] is 0 or 1 for question i (12 in all). A dimension letter is the
- * second option when at least two of its three answers pick the second option.
- */
-export function calculateType(answers: number[]) {
-  if (answers.length !== questions.length || answers.some((a) => a !== 0 && a !== 1))
-    throw new Error("Please answer all questions.");
-  return [0, 2, 4, 6]
-    .map(
-      (i, dimension) =>
-        questions[i].values[answers[i] + answers[i + 1] + answers[8 + dimension] >= 2 ? 1 : 0],
-    )
-    .join("");
-}

@@ -1,23 +1,23 @@
 import { test, expect, type Page } from "@playwright/test";
 
+const TOTAL = 7;
+
 async function startQuiz(page: Page) {
   await page.goto("/quiz");
   await page.getByRole("button", { name: "เริ่มทำแบบทดสอบ" }).click();
-  await page.getByRole("button", { name: "เริ่มออกเดินทาง" }).click();
 }
 
-/** Answer question `i` with option `choice` and move on, passing story scenes. */
+/** Pick option `choice` for the question on screen and move on. */
 async function answer(page: Page, i: number, choice: number) {
   await page.getByRole("radio").nth(choice).check();
-  await page.getByRole("button", { name: "ข้อต่อไป" }).click();
-  if (i === 3) await page.getByRole("button", { name: "เดินต่อ" }).click();
-  if (i === 7) await page.getByRole("button", { name: "ตามรอยเท้าไป" }).click();
+  const last = i === TOTAL - 1;
+  await page.getByRole("button", { name: last ? "ดูเพื่อนของคุณ" : "ข้อต่อไป" }).click();
 }
 
-test("start screen, then scene, then the first question blocks until answered", async ({ page }) => {
+test("start screen, then the first question blocks until answered", async ({ page }) => {
   await startQuiz(page);
   await expect(page.getByRole("button", { name: "ข้อต่อไป" })).toBeDisabled();
-  await expect(page.getByText("คำถามที่ 1 / 12")).toBeVisible();
+  await expect(page.getByText(`คำถามที่ 1 / ${TOTAL}`)).toBeVisible();
   await page.getByRole("radio").nth(0).check();
   await expect(page.getByRole("button", { name: "ข้อต่อไป" })).toBeEnabled();
 });
@@ -25,54 +25,46 @@ test("start screen, then scene, then the first question blocks until answered", 
 test("going back keeps the earlier answer and the question heading takes focus", async ({ page }) => {
   await startQuiz(page);
   await answer(page, 0, 1);
-  await expect(page.getByText("คำถามที่ 2 / 12")).toBeVisible();
+  await expect(page.getByText(`คำถามที่ 2 / ${TOTAL}`)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await page.getByRole("button", { name: "ย้อนกลับ" }).click();
   await expect(page.getByRole("radio").nth(1)).toBeChecked();
   await page.getByRole("button", { name: "ข้อต่อไป" }).click();
-  await expect(page.getByText("คำถามที่ 2 / 12")).toBeVisible();
+  await expect(page.getByText(`คำถามที่ 2 / ${TOTAL}`)).toBeVisible();
 });
 
-test("back from the first scene returns to the start screen", async ({ page }) => {
-  await page.goto("/quiz");
-  await page.getByRole("button", { name: "เริ่มทำแบบทดสอบ" }).click();
-  await expect(page.getByRole("button", { name: "เริ่มออกเดินทาง" })).toBeVisible();
+test("back from the first question returns to the start screen", async ({ page }) => {
+  await startQuiz(page);
   await page.getByRole("button", { name: "ย้อนกลับ" }).click();
   await expect(page.getByRole("button", { name: "เริ่มทำแบบทดสอบ" })).toBeVisible();
 });
 
-test("the vibe question needs a word before it continues", async ({ page }) => {
+test("the last question says what comes next, and only the last one does", async ({ page }) => {
   await startQuiz(page);
-  for (let i = 0; i < 12; i++) await answer(page, i, 1);
-  await expect(page.getByRole("button", { name: "ข้อต่อไป" })).toBeDisabled();
-  await page.getByRole("button", { name: "สบาย" }).click();
-  await expect(page.getByRole("button", { name: "สบาย" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "ข้อต่อไป" })).toBeEnabled();
+  for (let i = 0; i < TOTAL - 1; i++) await answer(page, i, 0);
+  await expect(page.getByText(`คำถามที่ ${TOTAL} / ${TOTAL}`)).toBeVisible();
+  await expect(page.getByRole("button", { name: "ข้อต่อไป" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "ดูเพื่อนของคุณ" })).toBeDisabled();
 });
 
-test("all second options lead to Kumo (INFP) with the chosen word", async ({ page }) => {
+test("all second options lead to Kumo (INFP)", async ({ page }) => {
   await startQuiz(page);
-  for (let i = 0; i < 12; i++) await answer(page, i, 1);
-  await page.getByRole("button", { name: "สบาย" }).click();
-  await page.getByRole("button", { name: "ข้อต่อไป" }).click();
-  await page.getByRole("button", { name: "พบเพื่อนของคุณ" }).click();
-  await expect(page).toHaveURL(/\/results\/infp\?vibe=/);
+  for (let i = 0; i < TOTAL; i++) await answer(page, i, 1);
+  await expect(page).toHaveURL(/\/results\/infp$/);
   await expect(page.getByRole("heading", { name: "You feel like Kumo." })).toBeVisible();
 });
 
 test("all first options lead to ESTJ", async ({ page }) => {
   await startQuiz(page);
-  for (let i = 0; i < 12; i++) await answer(page, i, 0);
-  await page.getByRole("button", { name: "อบอุ่น" }).click();
-  await page.getByRole("button", { name: "ข้อต่อไป" }).click();
-  await page.getByRole("button", { name: "พบเพื่อนของคุณ" }).click();
-  await expect(page).toHaveURL(/\/results\/estj\?vibe=/);
+  for (let i = 0; i < TOTAL; i++) await answer(page, i, 0);
+  await expect(page).toHaveURL(/\/results\/estj$/);
 });
 
 test("the progress bar fills as questions are answered", async ({ page }) => {
   await startQuiz(page);
   const bar = page.getByRole("progressbar", { name: "ความคืบหน้าคำถาม" });
   await expect(bar).toHaveAttribute("aria-valuenow", "1");
+  await expect(bar).toHaveAttribute("aria-valuemax", String(TOTAL));
   await answer(page, 0, 0);
   await expect(bar).toHaveAttribute("aria-valuenow", "2");
 });
@@ -81,10 +73,10 @@ test("leaving the quiz and coming back keeps the place and the answers", async (
   await startQuiz(page);
   await answer(page, 0, 1);
   await answer(page, 1, 0);
-  await expect(page.getByText("คำถามที่ 3 / 12")).toBeVisible();
+  await expect(page.getByText(`คำถามที่ 3 / ${TOTAL}`)).toBeVisible();
   await page.goto("/");
   await page.goBack();
-  await expect(page.getByText("คำถามที่ 3 / 12")).toBeVisible();
+  await expect(page.getByText(`คำถามที่ 3 / ${TOTAL}`)).toBeVisible();
   await page.getByRole("button", { name: "ย้อนกลับ" }).click();
   await expect(page.getByRole("radio").nth(0)).toBeChecked();
 });
@@ -94,11 +86,9 @@ test("starting again from the start screen clears old answers", async ({ page })
   await answer(page, 0, 1);
   await page.goto("/");
   await page.goto("/quiz");
-  await expect(page.getByText("คำถามที่ 2 / 12")).toBeVisible();
-  await page.getByRole("button", { name: "ย้อนกลับ" }).click();
+  await expect(page.getByText(`คำถามที่ 2 / ${TOTAL}`)).toBeVisible();
   await page.getByRole("button", { name: "ย้อนกลับ" }).click();
   await page.getByRole("button", { name: "ย้อนกลับ" }).click();
   await page.getByRole("button", { name: "เริ่มทำแบบทดสอบ" }).click();
-  await page.getByRole("button", { name: "เริ่มออกเดินทาง" }).click();
   await expect(page.getByRole("radio").nth(1)).not.toBeChecked();
 });

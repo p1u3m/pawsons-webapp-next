@@ -2,8 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
-import { roundButton } from "@/components/paper-ui";
 import type { Character } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -16,8 +14,8 @@ const chibiSrc = (c: Character) =>
 /**
  * Four chibis in a row, one per house. Each round every slot swaps to the next
  * member of its house, so four rounds cycle through all 16 characters. This is
- * the one place that uses GSAP. The swap can be paused with a button (and by
- * hovering with a mouse); under reduced motion one set stays still.
+ * the one place that uses GSAP. The swap pauses while a mouse hovers; under
+ * reduced motion it is a plain fade with no movement.
  */
 export function HeroChibis({
   characters,
@@ -28,14 +26,10 @@ export function HeroChibis({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [round, setRound] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [still, setStill] = useState(false);
-  const pausedRef = useRef(false);
   const hoverRef = useRef(false);
-  const pendingRef = useRef(false);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const sync = () => {
-    if (pausedRef.current || hoverRef.current) tlRef.current?.pause();
+    if (hoverRef.current) tlRef.current?.pause();
     else tlRef.current?.resume();
   };
   const rounds = Math.ceil(characters.length / SLOTS);
@@ -69,10 +63,7 @@ export function HeroChibis({
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStill(true);
-      return;
-    }
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const chars = root.querySelectorAll<HTMLElement>("[data-chibi]");
     let alive = true;
 
@@ -81,15 +72,16 @@ export function HeroChibis({
       const next = () => {
         void loadRef.current(round + 1).then(() => {
           if (!alive) return;
-          if (pausedRef.current) pendingRef.current = true;
-          else setRound(round + 1);
+          setRound(round + 1);
         });
       };
       const tl = gsap.timeline({ delay: HOLD, onComplete: next });
       tlRef.current = tl;
       // The first four are already on screen from the server, so they do not
       // pop in again on hydration; later rounds enter with a small bounce.
-      if (round > 0) {
+      if (round > 0 && calm) {
+        gsap.fromTo(chars, { opacity: 0 }, { opacity: 1, duration: 0.6 });
+      } else if (round > 0) {
         gsap.fromTo(
           chars,
           { opacity: 0, yPercent: 40, scaleX: 1.15, scaleY: 0.6 },
@@ -104,26 +96,30 @@ export function HeroChibis({
           },
         );
       }
-      tl.to(chars, {
-        keyframes: [
-          {
-            yPercent: -10,
-            scaleY: 1.08,
-            scaleX: 0.94,
-            duration: 0.18,
-            ease: "power2.out",
-          },
-          {
-            opacity: 0,
-            yPercent: 6,
-            scaleY: 0.6,
-            scaleX: 1.1,
-            duration: 0.3,
-            ease: "power2.in",
-          },
-        ],
-        stagger: 0.08,
-      });
+      if (calm) {
+        tl.to(chars, { opacity: 0, duration: 0.5 });
+      } else {
+        tl.to(chars, {
+          keyframes: [
+            {
+              yPercent: -10,
+              scaleY: 1.08,
+              scaleX: 0.94,
+              duration: 0.18,
+              ease: "power2.out",
+            },
+            {
+              opacity: 0,
+              yPercent: 6,
+              scaleY: 0.6,
+              scaleX: 1.1,
+              duration: 0.3,
+              ease: "power2.in",
+            },
+          ],
+          stagger: 0.08,
+        });
+      }
       sync();
     }, root);
 
@@ -150,17 +146,6 @@ export function HeroChibis({
     };
     // sync reads refs only, so it is safe to leave out of the dependencies.
   }, [round]);
-
-  function togglePause() {
-    const now = !pausedRef.current;
-    pausedRef.current = now;
-    setPaused(now);
-    sync();
-    if (!now && pendingRef.current) {
-      pendingRef.current = false;
-      setRound((r) => r + 1);
-    }
-  }
 
   const shown = Array.from({ length: SLOTS }, (_, s) => pick(round, s));
 
@@ -198,21 +183,6 @@ export function HeroChibis({
           </div>
         ))}
       </div>
-      {!still && (
-        <button
-          type="button"
-          onClick={togglePause}
-          aria-label={paused ? "เล่นการสลับตัวละครต่อ" : "หยุดการสลับตัวละคร"}
-          title={paused ? "เล่นการสลับตัวละครต่อ" : "หยุดการสลับตัวละคร"}
-          className={cn(roundButton, "absolute top-3 right-3")}
-        >
-          {paused ? (
-            <PlayIcon size={20} weight="fill" aria-hidden="true" />
-          ) : (
-            <PauseIcon size={20} weight="fill" aria-hidden="true" />
-          )}
-        </button>
-      )}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import Quiz from "@/components/quiz";
+import Quiz from "@/components/quiz/quiz";
 
 export const metadata = { title: "Quiz" };
 

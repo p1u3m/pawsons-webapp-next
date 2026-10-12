@@ -41,18 +41,18 @@ test("quiz: the last button can only send you to the result once", async ({ page
   await page.evaluate(() =>
     sessionStorage.setItem(
       "pawsons-quiz",
-      JSON.stringify({ started: true, step: 16, answers: Array(12).fill(1), vibe: "สบาย" }),
+      JSON.stringify({ started: true, step: 6, answers: Array(7).fill(1) }),
     ),
   );
   await page.reload();
-  const last = page.getByRole("button", { name: "พบเพื่อนของคุณ" });
+  const last = page.getByRole("button", { name: "ดูเพื่อนของคุณ" });
   await last.click();
   await expect(last).toBeDisabled();
   await expect(page).toHaveURL(/\/results\/infp/);
 });
 
 test("source: no deprecated Image priority prop and no leftover gradient helpers", () => {
-  for (const file of ["src/components/quiz.tsx", "src/app/results/[type]/page.tsx"]) {
+  for (const file of ["src/components/quiz/quiz-start.tsx", "src/app/results/[type]/page.tsx"]) {
     expect(readFileSync(file, "utf8"), file).not.toMatch(/\bpriority\b/);
   }
   const data = readFileSync("src/lib/data.ts", "utf8");

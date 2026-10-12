@@ -2,9 +2,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { BackButton, ChipLink } from "@/components/paper-ui";
 import { Card, CardLink } from "@/components/card";
+import { Keywords } from "@/components/character-ui";
 import { IconDisc, pillButton } from "@/components/pill-button";
 import { Bone, EmptyState, LoadingStatus } from "@/components/states";
-import { HouseTile, LinkTile, PatternTile, TextTile, houseTint, houseVars } from "@/components/tiles";
+import {
+  HouseTile,
+  LinkTile,
+  PatternTile,
+  TextTile,
+  houseTint,
+  houseVars,
+} from "@/components/tiles";
 import { houseSigilSrc, houses } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +44,13 @@ const sizes = [
   ["text-heading", "heading 32"],
 ];
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="grid gap-4">
       <h2 className="text-title">{title}</h2>
@@ -94,11 +108,7 @@ export default function DesignPage() {
 
       <Group title="Buttons">
         <div className="flex flex-wrap items-center gap-4">
-          <Link
-            href="/"
-            data-testid="primary-button"
-            className={pillButton()}
-          >
+          <Link href="/" data-testid="primary-button" className={pillButton()}>
             Primary
           </Link>
           <Link href="/" className={pillButton({ variant: "secondary" })}>
@@ -107,6 +117,79 @@ export default function DesignPage() {
           </Link>
           <ChipLink href="/">Chip link</ChipLink>
         </div>
+      </Group>
+
+      <Group title="Pattern (four houses)">
+        <p className="max-w-[60ch] text-body-sm text-ink-muted">
+          One pattern per house, at the single strength --pattern-opacity. On
+          the site a screen shows only one of these; this page lists all four as
+          a reference.
+        </p>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {houses.map((house) => (
+            <PatternTile
+              key={house.id}
+              style={houseVars(house)}
+              className="grid min-h-[180px] place-items-center p-4"
+            >
+              <span
+                lang="en"
+                className="inline-flex items-center gap-2 rounded-full bg-cream px-3.5 py-1.5 text-body-sm font-semibold whitespace-nowrap text-(--house-ink) shadow-soft"
+              >
+                <Image
+                  src={houseSigilSrc(house)}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="hidden size-6 xs:block"
+                />
+                {house.name}
+              </span>
+            </PatternTile>
+          ))}
+        </div>
+      </Group>
+
+      <Group title="Pills (text)">
+        <p className="max-w-[60ch] text-body-sm text-ink-muted">
+          Short labels are always full pills with the house colours from
+          houseVars(). Four kinds: a name on a tile, a type chip, a group title
+          and keywords.
+        </p>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {houses.map((house) => (
+            <div
+              key={house.id}
+              style={houseVars(house)}
+              className="grid justify-items-start gap-3 rounded-card-sm bg-(--band) p-4 text-(--house-ink)"
+            >
+              <span
+                lang="en"
+                className="rounded-full bg-cream px-3.5 py-1 text-body-sm font-semibold"
+              >
+                {house.name}
+              </span>
+              <span className="rounded-full bg-cream px-3 py-1 text-caption font-semibold tracking-wider">
+                {house.groupTitle}
+              </span>
+              <span className="rounded-full bg-cream px-4 py-1.5 text-lead font-semibold shadow-soft">
+                INFP
+              </span>
+              <Keywords
+                label={`Keywords of ${house.name}`}
+                words={["gentle", "dreamy"]}
+              />
+            </div>
+          ))}
+        </div>
+        <ul className="flex flex-wrap gap-2 text-body-sm font-medium">
+          <li className="rounded-full bg-cream px-3.5 py-1 shadow-soft">
+            16 เพื่อน
+          </li>
+          <li className="rounded-full bg-paper-soft px-3.5 py-1">
+            ชิปบนพื้นกระดาษ
+          </li>
+        </ul>
       </Group>
 
       <Group title="Tiles">
@@ -154,7 +237,9 @@ export default function DesignPage() {
         </nav>
         <HouseTile style={houseVars(houses[0])} className="w-full">
           <h2 className="text-title text-(--house-ink)">House tile</h2>
-          <p className="text-body text-(--house-ink)">{houses[0].description}</p>
+          <p className="text-body text-(--house-ink)">
+            {houses[0].description}
+          </p>
         </HouseTile>
       </Group>
 
@@ -179,7 +264,9 @@ export default function DesignPage() {
           </LoadingStatus>
         </div>
         <div className="rounded-card bg-cream">
-          <EmptyState title="Empty state" headingLevel={2}>A short, calm line that says what to do next.</EmptyState>
+          <EmptyState title="Empty state" headingLevel={2}>
+            A short, calm line that says what to do next.
+          </EmptyState>
         </div>
       </Group>
     </div>
