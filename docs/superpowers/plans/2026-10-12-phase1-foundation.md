@@ -79,7 +79,7 @@
 **Interfaces:**
 - Produces: npm scripts `dev`, `build`, `start`, `typecheck`, `check:design`, `test:scripts`, `test`, `shoot`, `format`; alias `@/*` ชี้ `./src/*`
 
-- [ ] **Step 1: เริ่ม git และสร้างไฟล์ตั้งค่า**
+- [x] **Step 1: เริ่ม git และสร้างไฟล์ตั้งค่า**
 
 Run:
 ```bash
@@ -245,7 +245,7 @@ supabase/.temp/
 .claude/settings.local.json
 ```
 
-- [ ] **Step 2: สร้างหน้าชั่วคราวและติดตั้ง**
+- [x] **Step 2: สร้างหน้าชั่วคราวและติดตั้ง**
 
 สร้าง `src/app/layout.tsx`:
 
@@ -270,12 +270,12 @@ export default function Home() {
 Run: `npm install`
 Expected: ติดตั้งสำเร็จ สร้าง `node_modules/` และ `package-lock.json` (ต้องมีอินเทอร์เน็ต) ถ้าเวอร์ชันใดหาไม่เจอ ให้รายงานข้อความผิดพลาดตามจริง ห้ามเปลี่ยนเวอร์ชันเอง
 
-- [ ] **Step 3: ตรวจว่า build และ typecheck ผ่าน**
+- [x] **Step 3: ตรวจว่า build และ typecheck ผ่าน**
 
 Run: `npm run typecheck && npm run build`
 Expected: ทั้งสองคำสั่งสำเร็จ (build แสดงเส้นทาง `/`)
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add -A
@@ -294,7 +294,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 **Interfaces:**
 - Produces: `findViolations(source: string, file: string): { file: string; line: number; rule: string; text: string }[]`; `isExempt(file: string): boolean`; npm scripts `check:design`, `test:scripts` (มีแล้วจาก Task 1)
 
-- [ ] **Step 1: เขียนเทสต์ที่ล้มเหลว**
+- [x] **Step 1: เขียนเทสต์ที่ล้มเหลว**
 
 สร้าง `scripts/design-rules.test.mjs`:
 
@@ -368,12 +368,12 @@ test("reports the line number and matched text", () => {
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าล้มเหลว**
+- [x] **Step 2: รันให้เห็นว่าล้มเหลว**
 
 Run: `node --test scripts/design-rules.test.mjs`
 Expected: FAIL (`Cannot find module .../design-rules.mjs`)
 
-- [ ] **Step 3: เขียนกฎ**
+- [x] **Step 3: เขียนกฎ**
 
 สร้าง `scripts/lib/design-rules.mjs`:
 
@@ -445,12 +445,12 @@ export function findViolations(source, file) {
 }
 ```
 
-- [ ] **Step 4: รันเทสต์ให้ผ่าน**
+- [x] **Step 4: รันเทสต์ให้ผ่าน**
 
 Run: `node --test scripts/design-rules.test.mjs`
 Expected: PASS ทุกเคส (10 tests)
 
-- [ ] **Step 5: เขียน CLI และรายการยกเว้น**
+- [x] **Step 5: เขียน CLI และรายการยกเว้น**
 
 สร้าง `scripts/check-design.allow.json`:
 
@@ -497,12 +497,12 @@ if (found.length) {
 console.log("check:design ok");
 ```
 
-- [ ] **Step 6: รันตัวตรวจกับโค้ดตอนนี้**
+- [x] **Step 6: รันตัวตรวจกับโค้ดตอนนี้**
 
 Run: `npm run check:design && npm run test:scripts`
 Expected: `check:design ok` และเทสต์ผ่าน
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add scripts
@@ -523,7 +523,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 **Interfaces:**
 - Produces: token ทั้งหมดเป็น utilities (`bg-paper`, `text-ink`, `shadow-ledge`, `rounded-card`, `text-body` ฯลฯ); utilities `press`, `press-card`, `pattern-tile`, `focus-ink`, `page-top`, `wrap`; `cn(...)`; `houses`, `House`, `houseSigilSrc(house)`, `houseBackground(house)`
 
-- [ ] **Step 1: คัดลอก assets จากเว็บเดิม**
+- [x] **Step 1: คัดลอก assets จากเว็บเดิม**
 
 Run:
 ```bash
@@ -540,7 +540,7 @@ ls $NEW/fonts $NEW/patterns $NEW/houses/sigils
 ```
 Expected: ฟอนต์ 5 ไฟล์ (`fc-iconic-rounded.otf`, `en-regular.woff2`, `en-bold.woff2`, `th-regular.woff2`, `th-bold.woff2`), ลาย 4 ไฟล์ (`house-clover.svg`, `house-dandelion.svg`, `house-forget-me-not.svg`, `house-lavender.svg`), ตราบ้าน 4 ไฟล์ (`blue.svg`, `green.svg`, `purple.svg`, `yellow.svg`) (รูปตัวละครที่เหลือและ `reference/chibis` ย้ายในเฟส 2)
 
-- [ ] **Step 2: ข้อมูลบ้าน**
+- [x] **Step 2: ข้อมูลบ้าน**
 
 สร้าง `src/lib/data.ts` (คัดลอกค่าจากเว็บเดิมตรงตัว เฟส 2 จะเพิ่มตัวละครและควิซต่อท้ายไฟล์นี้):
 
@@ -613,7 +613,7 @@ export function houseBackground(house: House) {
 }
 ```
 
-- [ ] **Step 3: `cn` ที่รู้จัก token**
+- [x] **Step 3: `cn` ที่รู้จัก token**
 
 สร้าง `src/lib/utils.ts`:
 
@@ -639,7 +639,7 @@ export const cn = createCn({
 });
 ```
 
-- [ ] **Step 4: `globals.css` ทั้งไฟล์**
+- [x] **Step 4: `globals.css` ทั้งไฟล์**
 
 สร้าง `src/app/globals.css`:
 
@@ -1070,7 +1070,7 @@ export const cn = createCn({
 }
 ```
 
-- [ ] **Step 5: นำเข้า CSS และตรวจ**
+- [x] **Step 5: นำเข้า CSS และตรวจ**
 
 แก้ `src/app/layout.tsx` ให้นำเข้า CSS (ชั่วคราว Task 5 จะเขียนใหม่ทั้งไฟล์):
 
@@ -1089,7 +1089,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 Run: `npm run typecheck && npm run build && npm run check:design`
 Expected: ทั้งสามสำเร็จ (build จะล้มถ้า CSS ผิดไวยากรณ์ ให้แก้ตามข้อความผิดพลาดของ Tailwind)
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A
@@ -1114,7 +1114,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
   - `Card`, `CardLink`
   - `Bone({ className })`, `LoadingStatus({ className, children })`, `EmptyState({ title, children, action })`
 
-- [ ] **Step 1: ปุ่ม**
+- [x] **Step 1: ปุ่ม**
 
 สร้าง `src/components/pill-button.tsx`:
 
@@ -1237,7 +1237,7 @@ export function ChipLink({ className, ...props }: ComponentProps<typeof Link>) {
 }
 ```
 
-- [ ] **Step 2: กระเบื้องและการ์ด**
+- [x] **Step 2: กระเบื้องและการ์ด**
 
 สร้าง `src/components/tiles.tsx`:
 
@@ -1337,7 +1337,7 @@ export function CardLink({ className, ...props }: ComponentProps<typeof Link>) {
 }
 ```
 
-- [ ] **Step 3: สถานะ loading / empty**
+- [x] **Step 3: สถานะ loading / empty**
 
 สร้าง `src/components/states.tsx`:
 
@@ -1391,12 +1391,12 @@ export function EmptyState({
 }
 ```
 
-- [ ] **Step 4: ตรวจ**
+- [x] **Step 4: ตรวจ**
 
 Run: `npm run typecheck && npm run check:design`
 Expected: ผ่านทั้งคู่ (ถ้า `check:design` จับ `text-sm`/สี default/em dash ในไฟล์ที่เขียนข้างบน แปลว่าคัดลอกผิด ให้แก้ให้ตรง)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src
@@ -1418,7 +1418,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 - Consumes: `cn`, `pillButton`, `TextTile`, `EmptyState`, `Bone`, `LoadingStatus`
 - Produces: `NAV_LINKS`, `isNavActive(pathname, href)`, `SiteNav()` (Client), `SiteFooter()` (Server)
 
-- [ ] **Step 1: ลิงก์เมนู**
+- [x] **Step 1: ลิงก์เมนู**
 
 สร้าง `src/components/navigation/nav-links.ts`:
 
@@ -1449,7 +1449,7 @@ export function isNavActive(pathname: string, href: string) {
 }
 ```
 
-- [ ] **Step 2: เมนูเดสก์ท็อป, แถบบนมือถือ, เมนูล่างมือถือ**
+- [x] **Step 2: เมนูเดสก์ท็อป, แถบบนมือถือ, เมนูล่างมือถือ**
 
 สร้าง `src/components/navigation/site-nav.tsx`:
 
@@ -1604,7 +1604,7 @@ export function SiteNav() {
 }
 ```
 
-- [ ] **Step 3: ฟุตเตอร์**
+- [x] **Step 3: ฟุตเตอร์**
 
 สร้าง `src/components/site-footer.tsx`:
 
@@ -1645,7 +1645,7 @@ export function SiteFooter() {
 }
 ```
 
-- [ ] **Step 4: layout และหน้าแรกชั่วคราว**
+- [x] **Step 4: layout และหน้าแรกชั่วคราว**
 
 เขียน `src/app/layout.tsx` ใหม่ทั้งไฟล์:
 
@@ -1734,7 +1734,7 @@ export default function Home() {
 }
 ```
 
-- [ ] **Step 5: หน้า error, not-found, loading**
+- [x] **Step 5: หน้า error, not-found, loading**
 
 สร้าง `src/app/not-found.tsx`:
 
@@ -1803,12 +1803,12 @@ export default function Loading() {
 }
 ```
 
-- [ ] **Step 6: ตรวจ**
+- [x] **Step 6: ตรวจ**
 
 Run: `npm run typecheck && npm run check:design && npm run build`
 Expected: ผ่านทั้งหมด (build แสดง `/` และ `/_not-found`)
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -1828,7 +1828,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 - Consumes: ทุกชิ้นส่วนจาก Task 4-5
 - Produces: คลังตัวอย่างที่ `/design` (noindex) และเทสต์ฐาน
 
-- [ ] **Step 1: เขียนเทสต์ที่ล้มเหลว**
+- [x] **Step 1: เขียนเทสต์ที่ล้มเหลว**
 
 สร้าง `tests/foundation.spec.ts`:
 
@@ -1923,12 +1923,12 @@ test("loading skeleton announces itself to screen readers", async ({ page }) => 
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าล้มเหลว**
+- [x] **Step 2: รันให้เห็นว่าล้มเหลว**
 
 Run: `npm test`
 Expected: FAIL หลายเคส (หน้า `/design` ยังไม่มี จึงเป็น 404) เทสต์ที่ไม่ใช้ `/design` (skip link, no sideways scroll ของ `/`, not-found) ควรผ่านแล้ว
 
-- [ ] **Step 3: เขียนหน้า `/design`**
+- [x] **Step 3: เขียนหน้า `/design`**
 
 สร้าง `src/app/design/page.tsx`:
 
@@ -2124,7 +2124,7 @@ export default function DesignPage() {
 
 หมายเหตุ: `tints[i]` เป็น string ตรงตัวในอาร์เรย์ (`bg-lavender` ฯลฯ) เพื่อให้ Tailwind เห็นคลาสตอน build จึงห้ามสร้างชื่อคลาสด้วยการต่อสตริง
 
-- [ ] **Step 4: สคริปต์ถ่ายภาพ**
+- [x] **Step 4: สคริปต์ถ่ายภาพ**
 
 สร้าง `scripts/shoot.mjs`:
 
@@ -2162,7 +2162,7 @@ try {
 console.log(`shots saved in test-results/shots/${label}`);
 ```
 
-- [ ] **Step 5: รันเทสต์ให้ผ่าน**
+- [x] **Step 5: รันเทสต์ให้ผ่าน**
 
 Run: `npm run typecheck && npm run check:design`
 Expected: ผ่าน
@@ -2170,12 +2170,12 @@ Expected: ผ่าน
 Run: `npm test`
 Expected: PASS ทั้ง 10 เทสต์ (Playwright จะเปิด dev server ที่พอร์ต 3100 เอง) ถ้าเทสต์ใดล้ม ให้รายงานข้อความตามจริงก่อนแก้ ห้ามผ่อนเงื่อนไขเทสต์ให้ผ่าน
 
-- [ ] **Step 6: ตรวจภาพ**
+- [x] **Step 6: ตรวจภาพ**
 
 Run (ขณะ `npm run dev -- --port 3100` เปิดอยู่ หรือรัน `npm run dev -- --port 3100` ในเทอร์มินัลอื่นก่อน): `npm run shoot -- foundation`
 เปิด `test-results/shots/foundation/design-m375.png` และ `design-d1280.png` ตรวจ: (1) ปุ่มหลักเหลืองตัวหนังสืออ่านออกและไม่ตกบรรทัดที่ 375px, (2) กระเบื้องลายมีลายบ้านอ่อนๆ ตัวละครไม่ถูกตัด, (3) ช่องบ้าน 4 ช่องเรียง 2x2 บนมือถือ แถวเดียวบนเดสก์ท็อป, (4) bottom nav ไม่บังเนื้อหาท้ายหน้า (ฟุตเตอร์เว้นที่ไว้), (5) ตัวอย่างสีครบ 28 ช่อง
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -2191,7 +2191,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 **Files:**
 - Create: `DESIGN.md`, `PRODUCT.md`, `CLAUDE.md`, `AGENTS.md`, `README.md`
 
-- [ ] **Step 1: `DESIGN.md`**
+- [x] **Step 1: `DESIGN.md`**
 
 สร้าง `DESIGN.md`:
 
@@ -2288,7 +2288,7 @@ palette colours with a number (`bg-green-500`), and em dashes. Exceptions go in
 `scripts/check-design.allow.json` with a reason. `npm run test:scripts` runs the rule tests.
 ```
 
-- [ ] **Step 2: `PRODUCT.md`, `CLAUDE.md`, `AGENTS.md`, `README.md`**
+- [x] **Step 2: `PRODUCT.md`, `CLAUDE.md`, `AGENTS.md`, `README.md`**
 
 สร้าง `PRODUCT.md`:
 
@@ -2380,7 +2380,7 @@ npm run dev      # http://localhost:3000
 See `DESIGN.md` for the design system (live example at `/design`) and `docs/superpowers/` for the spec and plans.
 ```
 
-- [ ] **Step 3: ตรวจรวมเฟส 1**
+- [x] **Step 3: ตรวจรวมเฟส 1**
 
 Run: `npm run typecheck && npm run check:design && npm run test:scripts && npm run build`
 Expected: ผ่านทั้งหมด
@@ -2394,7 +2394,7 @@ Expected: ตรวจกลุ่มสีของ Pawsons ตรงกับ 
 Run: `git status --short`
 Expected: ไม่มีไฟล์ค้างนอกจากที่จะ commit ในขั้นถัดไป
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add -A
@@ -2403,7 +2403,7 @@ git commit -m "Add design, product and project docs
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 ```
 
-- [ ] **Step 5: รายงานผู้ใช้**
+- [x] **Step 5: รายงานผู้ใช้**
 
 รายงาน: ผลคำสั่งทุกข้อ (ผ่าน/ไม่ผ่านตามจริง), ภาพหน้าจอ `test-results/shots/foundation/`, รายการ commit, และสิ่งที่ต้องทำต่อ (แผนเฟส 2: หน้าสาธารณะ)
 

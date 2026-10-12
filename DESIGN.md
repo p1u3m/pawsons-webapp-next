@@ -74,12 +74,12 @@ z-index: navbar and bottom nav `z-50`, skip link `z-100`. Inside one component a
 
 State changes only: colour, shadow and a small lift, 160ms ease-out
 (`--default-transition-duration`). No bounces, springs, parallax, loops or scroll reveals. Under
-`prefers-reduced-motion` every transition is instant. The one exception planned is the home
-character swap (GSAP, phase 2).
+`prefers-reduced-motion` every transition is instant. The one exception is the home
+character swap (GSAP, `HeroChibis`).
 
 ## Pages
 
-- Home: a text tile (`bg-dandelion`, flat), the one pattern tile with `HeroChibis`, four `LinkTile` destinations.
+- Home: a text tile (`bg-dandelion`, flat) and the one pattern tile with `HeroChibis`; then three steps, the four houses as `LinkTile`s in their colours, a sample share card on a house tint, a closing quiz invite and four `LinkTile` destinations. Sections live in `home-sections.tsx`. The yellow button appears only in the hero and the closing invite.
 - Character profile: `PatternTile` portrait, `TextTile` copy, a flat `HouseTile` for the house and its mates.
 - House profile: `PatternTile` with the house sigil, `TextTile` copy, `CharacterTile` members.
 - Result: one `PatternTile` with the character. Lists (`/characters`, `/houses`) have no pattern tile.

@@ -2,9 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { FriendFace } from "@/components/character-ui";
 import { HeroChibis } from "@/components/hero-chibis";
-import { pillButton } from "@/components/pill-button";
+import {
+  HouseStrip,
+  HowItWorks,
+  QuizInvite,
+  ShareTeaser,
+} from "@/components/home-sections";
+import { pillButton, textLink } from "@/components/pill-button";
 import { LinkTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
-import { characters, houses, houseSigilSrc } from "@/lib/data";
+import { characters, houses, houseSigilSrc, questions } from "@/lib/data";
 
 const destinations = [
   {
@@ -58,38 +64,64 @@ const destinations = [
 
 export default function Home() {
   return (
-    <div className="wrap grid grid-cols-2 gap-3 pt-6 pb-16 md:grid-cols-4 md:gap-4 md:pt-10">
-      <TextTile
-        aria-labelledby="home-title"
-        className="col-span-2 bg-dandelion shadow-none md:row-span-2"
-      >
-        <h1
-          id="home-title"
-          className="text-[clamp(30px,8vw,38px)] leading-[1.1] tracking-[-0.025em] text-balance md:text-[clamp(44px,5vw,64px)]"
+    <div className="wrap grid gap-14 pt-6 pb-16 md:gap-20 md:pt-10">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <TextTile
+          aria-labelledby="home-title"
+          className="col-span-2 bg-dandelion shadow-none md:row-span-2"
         >
-          A little place
-          <br />
-          to be you.
-        </h1>
-        <p className="max-w-[34ch] text-body text-ink-soft text-pretty">
-          พักเรื่องวุ่นวายไว้สักครู่ แล้วค่อย ๆ รู้จักตัวเอง
-          ผ่านเพื่อนตัวน้อยในโลกของ Pawsons
-        </p>
-        <Link href="/quiz" className={pillButton()}>
-          ค้นหาเพื่อนของคุณ
-        </Link>
-      </TextTile>
+          <h1
+            id="home-title"
+            className="text-[clamp(30px,8vw,38px)] leading-[1.1] tracking-[-0.025em] text-balance md:text-[clamp(44px,5vw,64px)]"
+          >
+            A little place
+            <br />
+            to be you.
+          </h1>
+          <p className="max-w-[34ch] text-body text-ink-soft text-pretty">
+            พักเรื่องวุ่นวายไว้สักครู่ แล้วค่อย ๆ รู้จักตัวเอง
+            ผ่านเพื่อนตัวน้อยในโลกของ Pawsons
+          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <Link href="/quiz" className={pillButton()}>
+              ค้นหาเพื่อนของคุณ
+            </Link>
+            <Link href="/characters" className={textLink}>
+              ดูเพื่อนทั้งหมด <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <ul
+            aria-label="Pawsons โดยสังเขป"
+            className="flex flex-wrap gap-2 text-body-sm font-medium"
+          >
+            {[
+              `${characters.length} เพื่อน`,
+              `${houses.length} บ้าน`,
+              `${questions.length} คำถาม`,
+            ].map((item) => (
+              <li key={item} className="rounded-full bg-cream px-3.5 py-1">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </TextTile>
 
-      <PatternTile
-        style={houseVars(houses[1])}
-        className="relative col-span-2 grid min-h-[260px] items-end justify-items-center px-4 pt-6 md:row-span-2"
-      >
-        <HeroChibis characters={characters} className="max-w-[420px]" />
-      </PatternTile>
+        <PatternTile
+          style={houseVars(houses[1])}
+          className="relative col-span-2 grid min-h-[260px] items-end justify-items-center px-4 pt-6 md:row-span-2"
+        >
+          <HeroChibis characters={characters} className="max-w-[420px]" />
+        </PatternTile>
+      </div>
+
+      <HowItWorks />
+      <HouseStrip />
+      <ShareTeaser />
+      <QuizInvite />
 
       <nav
         aria-label="สำรวจหน้าอื่นใน Pawsons"
-        className="col-span-2 grid grid-cols-subgrid gap-3 md:col-span-4 md:gap-4"
+        className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4"
       >
         {destinations.map((item) => (
           <LinkTile key={item.href} href={item.href} className={item.tone}>

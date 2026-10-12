@@ -92,3 +92,16 @@ test("home fits a phone: tiles in two columns, no sideways scroll at 360px", asy
   const lefts = await nav.getByRole("link").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
   expect(new Set(lefts.map((x) => Math.round(x))).size).toBe(2);
 });
+
+test("home: sections for the steps, four houses, a sample share card and a second quiz link", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 2, name: "ง่าย ๆ แค่สามขั้น" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Pawsons โดยสังเขป" }).getByRole("listitem")).toHaveCount(3);
+  const houses = page.locator("section[aria-labelledby=houses-title] a");
+  await expect(houses).toHaveCount(4);
+  await expect(houses.first()).toHaveAttribute("href", "/houses/lavender");
+  await expect(page.getByRole("link", { name: "ดูผลตัวอย่าง" })).toHaveAttribute("href", "/results/infp");
+  await expect(page.getByRole("link", { name: "เริ่มทำควิซ" })).toHaveAttribute("href", "/quiz");
+ 
+  await expect(page.locator("h1")).toHaveCount(1);
+});

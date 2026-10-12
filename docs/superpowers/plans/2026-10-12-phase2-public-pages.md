@@ -80,7 +80,7 @@
 **Interfaces:**
 - Produces: `characters: Character[]` (`type`, `name`, `tagline`, `description`, `house: House`, `image`), `getCharacter(type: string): Character | undefined` (ไม่สนตัวพิมพ์), `questions` (12 ข้อ `{ text, options: [string, string], values: [string, string] }`), `calculateType(answers: number[]): string` (โยน Error ถ้าไม่ครบ 12 หรือมีค่านอก 0/1), `getCharacterDetail(type)`, `getHouseDetail(houseId)`, `QUIZ_STEPS`, `SCENE_PROGRESS`, `VIBES`, `isVibe(v: string | undefined): v is string`
 
-- [ ] **Step 1: คัดลอก assets และข้อมูล แล้วติดตั้ง gsap**
+- [x] **Step 1: คัดลอก assets และข้อมูล แล้วติดตั้ง gsap**
 
 Run:
 ```bash
@@ -103,7 +103,7 @@ grep -c $'\u2014' src/lib/character-details.json
 ```
 Expected: `0`
 
-- [ ] **Step 2: เขียนเทสต์ที่ล้มเหลว**
+- [x] **Step 2: เขียนเทสต์ที่ล้มเหลว**
 
 สร้าง `tests/data.spec.ts`:
 
@@ -195,12 +195,12 @@ test("quiz steps: 12 questions once each, four scenes, one vibe question", () =>
 });
 ```
 
-- [ ] **Step 3: รันให้เห็นว่าล้มเหลว**
+- [x] **Step 3: รันให้เห็นว่าล้มเหลว**
 
 Run: `npx playwright test tests/data.spec.ts`
 Expected: FAIL (หา `characters` / `../src/lib/details` ไม่เจอ)
 
-- [ ] **Step 4: เขียนข้อมูล**
+- [x] **Step 4: เขียนข้อมูล**
 
 ต่อท้าย `src/lib/data.ts` (ต่อจาก `houseBackground`; ข้อมูลตัวละครและคำถามคัดลอกตรงตัวจากเว็บเดิม):
 
@@ -408,12 +408,12 @@ export const SCENE_PROGRESS: Record<string, number> = {
 };
 ```
 
-- [ ] **Step 5: รันเทสต์ให้ผ่าน**
+- [x] **Step 5: รันเทสต์ให้ผ่าน**
 
 Run: `npm run typecheck && npm run check:design && npx playwright test tests/data.spec.ts`
 Expected: ผ่านทั้งหมด (6 เทสต์ ไม่มี failure) ถ้า `typecheck` ฟ้อง JSON ให้ตรวจ `resolveJsonModule` (เปิดอยู่แล้วใน `tsconfig.json`)
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A
@@ -434,11 +434,11 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 - Consumes: `characters`, `houses`, `getCharacter`, `Character` (Task 1); `getCharacterDetail`, `getHouseDetail`; `HouseTile`, `PatternTile`, `TextTile`, `houseVars`, `BackButton`, `ChipLink`, `pillButton`, `cn`
 - Produces: `characterHref(c: { type: string }): string`, `CharacterTile({ character })`, `FriendFace({ type, className })`, `Keywords({ words, label, className })`
 
-- [ ] **Step 1: แก้เทสต์เฟส 1 ที่ใช้ `/characters` เป็นหน้าที่ยังไม่มี**
+- [x] **Step 1: แก้เทสต์เฟส 1 ที่ใช้ `/characters` เป็นหน้าที่ยังไม่มี**
 
 ใน `tests/foundation.spec.ts` เทสต์ `links to pages that do not exist yet land on a working not-found page` เปลี่ยน `page.goto("/characters")` เป็น `page.goto("/contents")` (หน้า `/contents` มาเฟส 3)
 
-- [ ] **Step 2: เขียนเทสต์ที่ล้มเหลว**
+- [x] **Step 2: เขียนเทสต์ที่ล้มเหลว**
 
 สร้าง `tests/characters.spec.ts`:
 
@@ -503,12 +503,12 @@ test("each profile and list has at most one pattern tile", async ({ page }) => {
 });
 ```
 
-- [ ] **Step 3: รันให้เห็นว่าล้มเหลว**
+- [x] **Step 3: รันให้เห็นว่าล้มเหลว**
 
 Run: `npx playwright test tests/characters.spec.ts`
 Expected: FAIL (หน้ายังไม่มี จึงได้ 404 ทุกข้อ ยกเว้นข้อ unknown character ที่ผ่านแล้ว)
 
-- [ ] **Step 4: เขียนชิ้นส่วน**
+- [x] **Step 4: เขียนชิ้นส่วน**
 
 สร้าง `src/components/character-ui.tsx`:
 
@@ -879,12 +879,12 @@ export default async function Page({
 
 หมายเหตุ: `HouseTile` ในหน้านี้ไม่ต้องห่อ `wrap` เพราะมี `wrap` ในตัว
 
-- [ ] **Step 5: ตรวจ**
+- [x] **Step 5: ตรวจ**
 
 Run: `npm run typecheck && npm run check:design && npx playwright test tests/characters.spec.ts tests/foundation.spec.ts`
 Expected: ผ่านทั้งหมด ถ้าเทสต์ "previous and next" ล้ม ให้ตรวจลำดับใน `characters` (INTJ เป็นตัวแรก ESFP เป็นตัวสุดท้าย)
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A
@@ -903,7 +903,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 **Interfaces:**
 - Consumes: `houses`, `characters`, `houseSigilSrc`, `getHouseDetail`, `CharacterTile`, `FriendFace`, `Keywords`, `HouseTile`, `LinkTile`, `PatternTile`, `TextTile`, `houseVars`, `BackButton`, `ChipLink`, `pillButton`
 
-- [ ] **Step 1: เขียนเทสต์ที่ล้มเหลว**
+- [x] **Step 1: เขียนเทสต์ที่ล้มเหลว**
 
 สร้าง `tests/houses.spec.ts`:
 
@@ -950,12 +950,12 @@ test("an unknown house lands on the not-found page", async ({ page }) => {
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าล้มเหลว**
+- [x] **Step 2: รันให้เห็นว่าล้มเหลว**
 
 Run: `npx playwright test tests/houses.spec.ts`
 Expected: FAIL ยกเว้นข้อ unknown house
 
-- [ ] **Step 3: เขียนหน้า**
+- [x] **Step 3: เขียนหน้า**
 
 สร้าง `src/app/houses/page.tsx`:
 
@@ -1148,12 +1148,12 @@ export default async function Page({
 
 หมายเหตุ: ใน `src/app/houses/page.tsx` รวม `import Link` และ `characterHref` ให้อยู่ตอนต้นไฟล์อย่างเป็นระเบียบ (ใน plan แยกบรรทัดเพื่ออ่านง่าย) และ `HouseTile` ต้องแทนที่ `<section aria-label>` ใน `[house]/page.tsx` ได้ เพราะรับ props ของ `section`
 
-- [ ] **Step 4: ตรวจ**
+- [x] **Step 4: ตรวจ**
 
 Run: `npm run typecheck && npm run check:design && npx playwright test tests/houses.spec.ts`
 Expected: ผ่านทั้งหมด
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
@@ -1174,7 +1174,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 - Consumes: `characters`, `Character`, `houses`, `houseSigilSrc`, `TextTile`, `PatternTile`, `LinkTile`, `houseVars`, `pillButton`, `FriendFace`
 - Produces: `HeroChibis({ characters, className })` (Client) ที่มี `role="img"` และ `aria-label` ขึ้นต้นด้วย `Pawsons:` ตามด้วยชื่อ 4 ตัวที่แสดงอยู่
 
-- [ ] **Step 1: เขียนเทสต์ที่ล้มเหลว**
+- [x] **Step 1: เขียนเทสต์ที่ล้มเหลว**
 
 สร้าง `tests/home.spec.ts`:
 
@@ -1248,12 +1248,12 @@ test("home fits a phone: tiles in two columns, no sideways scroll at 360px", asy
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าล้มเหลว**
+- [x] **Step 2: รันให้เห็นว่าล้มเหลว**
 
 Run: `npx playwright test tests/home.spec.ts`
 Expected: FAIL (หน้าแรกยังเป็นหน้าชั่วคราว)
 
-- [ ] **Step 3: `HeroChibis`**
+- [x] **Step 3: `HeroChibis`**
 
 สร้าง `src/components/hero-chibis.tsx`:
 
@@ -1400,7 +1400,7 @@ export function HeroChibis({
 
 หมายเหตุ: `z-1/z-2/z-3` ภายในกลุ่มตัวละครเป็นลำดับซ้อนในท้องถิ่น (ไม่ใช่ชั้นระบบ) ถ้า `check:design` หรือกฎ z-index ของเฟส 1 คัดค้าน ให้บันทึกเป็น ruling ในเลดเจอร์ แล้วใส่ใน allow list พร้อมเหตุผล (ตัวตรวจปัจจุบันไม่มีกฎ z-index)
 
-- [ ] **Step 4: หน้าแรก**
+- [x] **Step 4: หน้าแรก**
 
 เขียน `src/app/page.tsx` ใหม่ทั้งไฟล์:
 
@@ -1510,16 +1510,16 @@ export default function Home() {
 
 แก้ `tests/foundation.spec.ts` ในเทสต์ `button labels stay on one line at 360px` เปลี่ยนส่วน `ดูหน้าตัวอย่าง` ใน regex เป็น `ค้นหาเพื่อนของคุณ`
 
-- [ ] **Step 5: ตรวจ**
+- [x] **Step 5: ตรวจ**
 
 Run: `npm run typecheck && npm run check:design && npx playwright test tests/home.spec.ts tests/foundation.spec.ts`
 Expected: ผ่านทั้งหมด ถ้าชั้น `grid-cols-subgrid` ทำให้ช่องล่างไม่เป็น 2 คอลัมน์ที่ 360px ให้ใช้ `grid-cols-2 md:grid-cols-4` ตรงๆ บน `nav` แล้วบันทึกเป็น ruling
 
-- [ ] **Step 6: ตรวจภาพ**
+- [x] **Step 6: ตรวจภาพ**
 
 Run: เปิด dev server พอร์ต 3100 แล้ว `npm run shoot -- phase2-home` (เพิ่ม `"/characters"`, `"/characters/infp"`, `"/houses"`, `"/houses/clover"`, `"/quiz"`, `"/results/infp"`, `"/share/infp"` ใน `routes` ของ `scripts/shoot.mjs` ก่อน) เปิดภาพ `home-m375.png`, `home-d1280.png` ตรวจ: (1) หัวข้อไม่ล้นกระเบื้อง (2) ตัวละคร 4 ตัวอยู่ในกระเบื้องลายและไม่ถูกตัด (3) ช่องล่าง 2x2 บนมือถือ แถวเดียวบนเดสก์ท็อป (4) มีลายบ้านจุดเดียว
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -1539,7 +1539,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 - Consumes: `QUIZ_STEPS`, `SCENE_PROGRESS`, `VIBES`, `questions`, `calculateType`, `characters`, `pillButton`, `IconDisc`, `cn`
 - Produces: `Quiz()` (Client) เมื่อจบ `router.push("/results/{type ตัวพิมพ์เล็ก}?vibe={คำที่เลือก}")`
 
-- [ ] **Step 1: เขียนเทสต์ที่ล้มเหลว**
+- [x] **Step 1: เขียนเทสต์ที่ล้มเหลว**
 
 สร้าง `tests/quiz.spec.ts`:
 
@@ -1624,12 +1624,12 @@ test("the progress bar fills as questions are answered", async ({ page }) => {
 
 หมายเหตุเรื่องข้อ `ESTJ`: ตอบตัวเลือกแรกทุกข้อได้ `E, S, T, J` ตรงกับ `ESTJ` (Aalto)
 
-- [ ] **Step 2: รันให้เห็นว่าล้มเหลว**
+- [x] **Step 2: รันให้เห็นว่าล้มเหลว**
 
 Run: `npx playwright test tests/quiz.spec.ts`
 Expected: FAIL (ยังไม่มีหน้า `/quiz`)
 
-- [ ] **Step 3: เขียนควิซ**
+- [x] **Step 3: เขียนควิซ**
 
 สร้าง `src/app/quiz/page.tsx`:
 
@@ -1890,12 +1890,12 @@ export default function Quiz() {
 }
 ```
 
-- [ ] **Step 4: ตรวจ**
+- [x] **Step 4: ตรวจ**
 
 Run: `npm run typecheck && npm run check:design && npx playwright test tests/quiz.spec.ts`
 Expected: ผ่านทั้งหมด (เทสต์ผลลัพธ์ปลายทางจะผ่านเมื่อ Task 6 เสร็จ ถ้าล้มเพราะ `/results/...` ยังเป็น 404 ให้ทำ Task 6 แล้วรันซ้ำก่อน commit Task 5)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
@@ -1915,7 +1915,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 - Consumes: `getCharacter`, `characters`, `isVibe`, `PatternTile`, `houseVars`, `pillButton`, `IconDisc`, `textLink`, `BackButton`, `characterHref`
 - Produces: `ShareCard({ character })` (Client): ปุ่ม "ดาวน์โหลด Story Card" ดาวน์โหลด `pawsons-{ชื่อตัวพิมพ์เล็ก}-story.png` ขนาด 1080x1920
 
-- [ ] **Step 1: เขียนเทสต์ที่ล้มเหลว**
+- [x] **Step 1: เขียนเทสต์ที่ล้มเหลว**
 
 สร้าง `tests/share.spec.ts`:
 
@@ -1984,12 +1984,12 @@ test("every friend has a result and a share page", async ({ page }) => {
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าล้มเหลว**
+- [x] **Step 2: รันให้เห็นว่าล้มเหลว**
 
 Run: `npx playwright test tests/share.spec.ts`
 Expected: FAIL (ยังไม่มีหน้า) ยกเว้นข้อ unknown type ที่ผ่านแล้ว
 
-- [ ] **Step 3: หน้าผลลัพธ์**
+- [x] **Step 3: หน้าผลลัพธ์**
 
 สร้าง `src/app/results/[type]/page.tsx`:
 
@@ -2087,7 +2087,7 @@ export default async function Page({
 
 หมายเหตุ: `getByText("INFP", { exact: true })` ในเทสต์ตรงกับ `<span>` ป้ายประเภทเท่านั้น (ชื่อ `<img alt>` ไม่นับ)
 
-- [ ] **Step 4: หน้าแชร์และการ์ด**
+- [x] **Step 4: หน้าแชร์และการ์ด**
 
 สร้าง `src/app/share/[type]/page.tsx`:
 
@@ -2303,12 +2303,12 @@ export default function ShareCard({ character: c }: { character: Character }) {
 
 หมายเหตุ: ปุ่ม "กำลังสร้างการ์ด…" ทำให้ชื่อปุ่มเปลี่ยนระหว่างทำงาน เทสต์ที่ตรวจ `toBeEnabled` ของชื่อเดิมจึงรอจนทำงานเสร็จตามธรรมชาติ ย้ายบรรทัด `import Image` ไปไว้กับ import อื่นให้เรียบร้อย
 
-- [ ] **Step 5: ตรวจ**
+- [x] **Step 5: ตรวจ**
 
 Run: `npm run typecheck && npm run check:design && npx playwright test tests/share.spec.ts tests/quiz.spec.ts`
 Expected: ผ่านทั้งหมด ถ้าไฟล์ PNG ได้ขนาดไม่ใช่ 1080x1920 ให้ตรวจ `canvas.width/height` และต้องไม่ใช้ `devicePixelRatio`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A
@@ -2325,7 +2325,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 - Create: `tests/routes.spec.ts`
 - Modify: `DESIGN.md`, `CLAUDE.md`, `README.md`, `scripts/shoot.mjs` (เพิ่มเส้นทาง), `PRODUCT.md` (ถ้าขอบเขตเปลี่ยน)
 
-- [ ] **Step 1: เทสต์ทุกเส้นทางบนหลายความกว้าง**
+- [x] **Step 1: เทสต์ทุกเส้นทางบนหลายความกว้าง**
 
 สร้าง `tests/routes.spec.ts`:
 
@@ -2384,23 +2384,23 @@ test("main navigation reaches characters and houses", async ({ page }) => {
 
 หมายเหตุ: หน้า `/design` ไม่อยู่ในรายการนี้ (มี h1 ซ้ำจากชิ้นส่วนตัวอย่างแล้วแก้ในเฟส 1)
 
-- [ ] **Step 2: รันทั้งหมด**
+- [x] **Step 2: รันทั้งหมด**
 
 Run: `npm run typecheck && npm run check:design && npm run test:scripts && npm run build && npm test`
 Expected: ผ่านทั้งหมด (`npm test` ต้องรันตอนไม่มี dev server อื่นใช้พอร์ต 3100) `build` ต้องแสดงเส้นทางใหม่ทั้งหมด (`/characters/[type]` ฯลฯ เป็น SSG)
 
-- [ ] **Step 3: ตรวจภาพ**
+- [x] **Step 3: ตรวจภาพ**
 
 เพิ่มเส้นทางใน `routes` ของ `scripts/shoot.mjs` เป็น `["/", "/design", "/characters", "/characters/infp", "/houses", "/houses/clover", "/quiz", "/results/infp", "/share/infp"]` แล้วรัน `npm run shoot -- phase2` (ขณะ dev server พอร์ต 3100 เปิดอยู่) เปิดอย่างน้อย `home`, `characters`, `characters-infp`, `quiz`, `results-infp` ที่ 375px และ 1280px ตรวจ: (1) ปุ่มหลักไม่ตกบรรทัด (2) รูปตัวละครไม่ถูกตัด (3) ลายบ้านจุดเดียวต่อหน้าจอ (4) bottom nav ไม่บังเนื้อหาท้ายหน้า รายงานข้อที่ผิดตามจริง
 
-- [ ] **Step 4: อัปเดตเอกสาร**
+- [x] **Step 4: อัปเดตเอกสาร**
 
 - `DESIGN.md`: เพิ่มหัวข้อ "Pages" สั้นๆ ว่าหน้าไหนใช้ชิ้นส่วนใดและลายบ้านอยู่ที่ไหน (หน้าแรก: ช่องตัวละคร, โปรไฟล์ตัวละคร: ภาพ, โปรไฟล์บ้าน: ตรา, ผลลัพธ์: ภาพ) และระบุ `CharacterTile`, `FriendFace`, `Keywords`, `HeroChibis`
 - `CLAUDE.md`: เพิ่ม `character-ui.tsx` ในรายการ "Reuse before writing" และบันทึกว่า `HeroChibis` เป็นที่เดียวที่ใช้ GSAP
 - `README.md`: เพิ่มรายการเส้นทางที่มี
 - `tests`: ไม่มีอะไรเพิ่ม
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
@@ -2409,7 +2409,7 @@ git commit -m "Add route checks, screenshots list and phase 2 docs
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 ```
 
-- [ ] **Step 6: รายงานผู้ใช้**
+- [x] **Step 6: รายงานผู้ใช้**
 
 รายงานผลคำสั่งทุกข้อตามจริง ภาพ `test-results/shots/phase2/` รายการ commit สิ่งที่ตัดออกและที่ยังเปิดอยู่ (แกลเลอรี 140MB, เพลงควิซ, ช่องล่างหน้าแรก, ย้ายเนื้อหา 17 และสินค้า 8)
 
