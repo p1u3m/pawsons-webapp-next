@@ -1,9 +1,51 @@
+import type { Metadata, Viewport } from "next";
+import { SiteNav } from "@/components/navigation/site-nav";
+import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export const metadata: Metadata = {
+  title: {
+    default: "Pawsons | A little place to be you",
+    template: "%s | Pawsons",
+  },
+  description:
+    "พักสักนิด ทำความรู้จักตัวเอง และพบเพื่อนตัวน้อยในโลกของ Pawsons",
+  icons: { icon: "/logos/Logo_main.svg" },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="th">
-      <body>{children}</body>
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/fc-iconic-rounded.otf"
+          as="font"
+          type="font/otf"
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body>
+        <a
+          className="fixed top-3 left-3 z-100 -translate-y-[160%] rounded-full bg-ink px-[18px] py-2.5 text-body-sm text-cream focus:translate-y-0"
+          href="#main"
+        >
+          ข้ามไปเนื้อหา
+        </a>
+        <SiteNav />
+        <main id="main">{children}</main>
+        <SiteFooter />
+      </body>
     </html>
   );
 }
