@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { IconDisc, pillButton } from "@/components/pill-button";
 import { calculateType, characters, questions } from "@/lib/data";
-import { QUIZ_STEPS, SCENE_PROGRESS, VIBES } from "@/lib/quiz-steps";
+import { QUIZ_STEPS, SCENE_PROGRESS, VIBES, isVibe } from "@/lib/quiz-steps";
 import { cn } from "@/lib/utils";
 
 const panel = "rounded-card bg-cream p-6 shadow-ledge md:p-10";
@@ -16,13 +16,53 @@ const idle = "border-line bg-paper hover:border-line-strong";
 const question =
   "mt-6 mb-6 text-[clamp(24px,3.2vw,32px)] leading-[1.45] outline-none";
 
+// Progress lives in this tab only (sessionStorage), so a back gesture or a
+// look at another page does not lose the answers. Nothing leaves the browser.
+const KEY = "pawsons-quiz";
+
+type Saved = { started: boolean; step: number; answers: (number | undefined)[]; vibe: string | null };
+
+function readSaved(): Saved | null {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+    if (!raw || typeof raw !== "object") return null;
+    const step = Number.isInteger(raw.step) && raw.step >= 0 && raw.step < QUIZ_STEPS.length ? raw.step : 0;
+    const answers = Array.isArray(raw.answers)
+      ? raw.answers.slice(0, questions.length).map((a: unknown) => (a === 0 || a === 1 ? a : undefined))
+      : [];
+    return { started: raw.started === true, step, answers, vibe: isVibe(raw.vibe) ? raw.vibe : null };
+  } catch {
+    return null;
+  }
+}
+
 export default function Quiz() {
   const router = useRouter();
   const [started, setStarted] = useState(false);
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<number[]>([]);
+  const [answers, setAnswers] = useState<(number | undefined)[]>([]);
   const [vibe, setVibe] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+
+  // Restore after hydration, so the server and first client render agree.
+  useEffect(() => {
+    const saved = readSaved();
+    if (saved) {
+      setStarted(saved.started);
+      setStep(saved.step);
+      setAnswers(saved.answers);
+      setVibe(saved.vibe);
+    }
+    setRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({ started, step, answers, vibe }));
+    } catch {}
+  }, [restored, started, step, answers, vibe]);
 
   // Move focus to the heading when the step changes.
   useEffect(() => {
@@ -77,6 +117,8 @@ export default function Quiz() {
           onClick={() => {
             setStarted(true);
             setStep(0);
+            setAnswers([]);
+            setVibe(null);
           }}
         >
           เริ่มทำแบบทดสอบ

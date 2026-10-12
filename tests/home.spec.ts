@@ -54,13 +54,33 @@ test("the chibis really swap to other friends, with no console errors", async ({
   expect(errors).toEqual([]);
 });
 
-test("reduced motion: the swap still happens and every chibi is fully visible", async ({ page }) => {
+test("reduced motion: one still set of friends, no swap and no movement", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const group = page.getByRole("img", { name: /^Pawsons:/ });
   const first = await group.getAttribute("aria-label");
-  await expect.poll(() => group.getAttribute("aria-label"), { timeout: 12000 }).not.toBe(first);
-  await expect(page.locator("[data-chibi]").first()).toHaveCSS("opacity", "1");
+  await page.waitForTimeout(5000);
+  expect(await group.getAttribute("aria-label")).toBe(first);
+  for (const chibi of await page.locator("[data-chibi]").all()) {
+    await expect(chibi).toHaveCSS("opacity", "1");
+    const t = await chibi.evaluate((el) => getComputedStyle(el).transform);
+    expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(t);
+  }
+});
+
+test("the swap can be paused and resumed with a button", async ({ page }) => {
+  await page.goto("/");
+  const pause = page.getByRole("button", { name: "หยุดการสลับตัวละคร" });
+  await expect(pause).toBeVisible();
+  const box = await pause.boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+  await pause.click();
+  const group = page.getByRole("img", { name: /^Pawsons:/ });
+  const held = await group.getAttribute("aria-label");
+  await page.waitForTimeout(5000);
+  expect(await group.getAttribute("aria-label")).toBe(held);
+  await page.getByRole("button", { name: "เล่นการสลับตัวละครต่อ" }).click();
+  await expect.poll(() => group.getAttribute("aria-label"), { timeout: 12000 }).not.toBe(held);
 });
 
 test("home fits a phone: tiles in two columns, no sideways scroll at 360px", async ({ page }) => {

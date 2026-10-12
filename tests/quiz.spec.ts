@@ -76,3 +76,29 @@ test("the progress bar fills as questions are answered", async ({ page }) => {
   await answer(page, 0, 0);
   await expect(bar).toHaveAttribute("aria-valuenow", "2");
 });
+
+test("leaving the quiz and coming back keeps the place and the answers", async ({ page }) => {
+  await startQuiz(page);
+  await answer(page, 0, 1);
+  await answer(page, 1, 0);
+  await expect(page.getByText("คำถามที่ 3 / 12")).toBeVisible();
+  await page.goto("/");
+  await page.goBack();
+  await expect(page.getByText("คำถามที่ 3 / 12")).toBeVisible();
+  await page.getByRole("button", { name: "ย้อนกลับ" }).click();
+  await expect(page.getByRole("radio").nth(0)).toBeChecked();
+});
+
+test("starting again from the start screen clears old answers", async ({ page }) => {
+  await startQuiz(page);
+  await answer(page, 0, 1);
+  await page.goto("/");
+  await page.goto("/quiz");
+  await expect(page.getByText("คำถามที่ 2 / 12")).toBeVisible();
+  await page.getByRole("button", { name: "ย้อนกลับ" }).click();
+  await page.getByRole("button", { name: "ย้อนกลับ" }).click();
+  await page.getByRole("button", { name: "ย้อนกลับ" }).click();
+  await page.getByRole("button", { name: "เริ่มทำแบบทดสอบ" }).click();
+  await page.getByRole("button", { name: "เริ่มออกเดินทาง" }).click();
+  await expect(page.getByRole("radio").nth(1)).not.toBeChecked();
+});

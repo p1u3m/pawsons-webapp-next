@@ -82,7 +82,7 @@ export default function Home() {
 
       <PatternTile
         style={houseVars(houses[1])}
-        className="col-span-2 grid min-h-[260px] items-end justify-items-center px-4 pt-6 md:row-span-2"
+        className="relative col-span-2 grid min-h-[260px] items-end justify-items-center px-4 pt-6 md:row-span-2"
       >
         <HeroChibis characters={characters} className="max-w-[420px]" />
       </PatternTile>

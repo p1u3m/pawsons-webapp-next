@@ -61,3 +61,46 @@ test("every friend has a result and a share page", async ({ page }) => {
     }
   }
 });
+
+test("a missing logo does not stop the card: it downloads without it", async ({ page }) => {
+  await page.route("**/logos/Logo_main.svg", (route) => route.abort());
+  await page.goto("/share/infp");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "ดาวน์โหลด Story Card" }).click();
+  expect((await download).suggestedFilename()).toBe("pawsons-kumo-story.png");
+});
+
+test("when the phone refuses to share, the card is downloaded instead", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => true });
+    Object.defineProperty(navigator, "share", {
+      value: () => Promise.reject(new DOMException("no activation", "NotAllowedError")),
+    });
+  });
+  await page.goto("/share/infp");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "แชร์การ์ด" }).click();
+  expect((await download).suggestedFilename()).toBe("pawsons-kumo-story.png");
+  await expect(page.getByRole("status")).toContainText("บันทึกการ์ดแล้ว");
+});
+
+test("share is called straight from the click once the card is ready", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { shared: number }).shared = 0;
+    Object.defineProperty(navigator, "canShare", { value: () => true });
+    Object.defineProperty(navigator, "share", {
+      // Real phones need the click's activation: only allow a share with it.
+      value: () => {
+        if (!navigator.userActivation.isActive)
+          return Promise.reject(new DOMException("no activation", "NotAllowedError"));
+        (window as unknown as { shared: number }).shared++;
+        return Promise.resolve();
+      },
+    });
+  });
+  await page.goto("/share/infp");
+  await expect(page.getByRole("button", { name: "แชร์การ์ด" })).toHaveAttribute("data-ready", "true");
+  await page.getByRole("button", { name: "แชร์การ์ด" }).click();
+  await expect(page.getByRole("status")).toContainText("แชร์การ์ดแล้ว");
+  expect(await page.evaluate(() => (window as unknown as { shared: number }).shared)).toBe(1);
+});

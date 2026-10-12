@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { characterHref } from "@/components/character-ui";
@@ -63,44 +63,69 @@ async function makeCard(c: Character) {
   ctx.font = `36px ${FONT}`;
   ctx.fillText("A little place to be you.", 540, 1670);
 
-  const logo = await loadImage("/logos/Logo_main.svg");
-  ctx.drawImage(logo, 390, 1760, 300, (300 * 215.37) / 1036.38);
+  // The logo is a finishing touch: some browsers cannot decode or draw an SVG,
+  // and the card is still worth keeping without it.
+  try {
+    const logo = await loadImage("/logos/Logo_main.svg");
+    ctx.drawImage(logo, 390, 1760, 300, (300 * 215.37) / 1036.38);
+  } catch {}
 
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Cannot export"))), "image/png"),
   );
 }
 
+function download(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 export default function ShareCard({ character: c }: { character: Character }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  // The card is drawn as soon as the page opens, so a tap on "share" can call
+  // navigator.share straight away: phones refuse a share that comes after
+  // slow work, once the tap no longer counts as the user's own action.
+  const [card, setCard] = useState<Blob | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    makeCard(c)
+      .then((blob) => live && setCard(blob))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [c.type]);
 
   async function save(share: boolean) {
     setBusy(true);
     setMessage("");
+    const name = `pawsons-${c.name.toLowerCase()}-story.png`;
     try {
-      const blob = await makeCard(c);
-      const file = new File([blob], `pawsons-${c.name.toLowerCase()}-story.png`, {
-        type: "image/png",
-      });
+      const blob = card ?? (await makeCard(c));
+      const file = new File([blob], name, { type: "image/png" });
       if (share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: `My Pawson is ${c.name}` });
-        setMessage("แชร์การ์ดแล้ว");
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = file.name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-        setMessage("บันทึกการ์ดแล้ว นำภาพไปเลือกใน Instagram Story ได้เลย");
+        try {
+          await navigator.share({ files: [file], title: `My Pawson is ${c.name}` });
+          setMessage("แชร์การ์ดแล้ว");
+          return;
+        } catch (error) {
+          if (error instanceof Error && error.name === "AbortError") {
+            setMessage("ยกเลิกการแชร์แล้ว");
+            return;
+          }
+          // Sharing was refused (for example no user activation): save it instead.
+        }
       }
-    } catch (error) {
-      setMessage(
-        error instanceof Error && error.name === "AbortError"
-          ? "ยกเลิกการแชร์แล้ว"
-          : "สร้างการ์ดไม่สำเร็จ ลองอีกครั้งนะ",
-      );
+      download(blob, name);
+      setMessage("บันทึกการ์ดแล้ว นำภาพไปเลือกใน Instagram Story ได้เลย");
+    } catch {
+      setMessage("สร้างการ์ดไม่สำเร็จ ลองอีกครั้งนะ");
     } finally {
       setBusy(false);
     }
@@ -159,6 +184,7 @@ export default function ShareCard({ character: c }: { character: Character }) {
             type="button"
             disabled={busy}
             onClick={() => save(true)}
+            data-ready={card ? "true" : "false"}
             className={cn(
               pillButton({ variant: "secondary" }),
               "max-md:w-full max-md:whitespace-normal",
