@@ -70,7 +70,12 @@ test("keyboard focus is visible on the primary button", async ({ page }) => {
   // A key press first, so the browser treats the focus as keyboard focus
   // (otherwise whether a scripted focus() shows the ring is not guaranteed).
   await page.keyboard.press("Shift");
-  await page.getByTestId("primary-button").focus();
+  // Now and then the first focus() call does not take (the cause is outside
+  // this app's CSS), so retry the focus until the button really has it.
+  await expect(async () => {
+    await page.getByTestId("primary-button").focus();
+    await expect(page.getByTestId("primary-button")).toBeFocused({ timeout: 500 });
+  }).toPass();
   await expect(page.getByTestId("primary-button")).toHaveCSS("outline-style", "solid");
 });
 
