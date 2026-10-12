@@ -27,6 +27,7 @@ Read `DESIGN.md` for the design system and `docs/superpowers/specs/` for the des
 npm run typecheck
 npm run check:design
 npm run test:scripts
+npx prettier --check src tests scripts   # npm run format fixes it
 npm run build
 npm test        # starts its own dev server on :3100; needs Microsoft Edge
 ```

@@ -2,13 +2,15 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **สถานะ: เสร็จแล้ว (บันทึกการทำงาน)** ส่วนควิซในแผนนี้ (12 ข้อ ฉากเล่าเรื่อง `quiz-steps.ts` ข้อเลือกคำ) ถูกแทนด้วยควิซ 7 ข้อที่แก้ได้ที่ `src/lib/quiz-config.ts` และการ์ดแชร์ถูกวาดใหม่ที่ `src/components/share/draw-story-card.ts` ดูโค้ดและ DESIGN.md เป็นหลัก
+
 **Goal:** สร้างหน้าแรก, `/characters`, `/characters/[type]`, `/houses`, `/houses/[house]`, `/quiz`, `/results/[type]`, `/share/[type]` (การ์ดแชร์ PNG 1080x1920) ด้วย design system ของเฟส 1 ให้ทำควิซจนได้ผลและดาวน์โหลดการ์ดได้
 
 **Architecture:** ข้อมูลตัวละคร ควิซ และการคำนวณผลอยู่ใน `src/lib/data.ts` (ฟังก์ชันล้วน ทดสอบได้โดยไม่เปิดเบราว์เซอร์) เนื้อหาละเอียดของตัวละครและบ้านอยู่ใน `src/lib/character-details.json` อ่านผ่าน `src/lib/details.ts` หน้าเป็น Server Components ทั้งหมด ยกเว้นสามชิ้นที่ต้องมี state: `HeroChibis` (GSAP), `Quiz`, `ShareCard` ใช้ชิ้นส่วนร่วมของเฟส 1 (`TextTile`, `PatternTile`, `HouseTile`, `LinkTile`, `Card`, `pillButton`, `ChipLink`, `BackButton`) ไม่เพิ่ม token ใหม่
 
 **Tech Stack:** Next.js 16, React 19, Tailwind v4, `gsap` (เพิ่มใหม่ ใช้เฉพาะ `HeroChibis` ตามสเปก), Playwright (Edge, พอร์ต 3100)
 
-**Spec:** [docs/superpowers/specs/2026-10-12-pawsons-rebuild-design.md](../specs/2026-10-12-pawsons-rebuild-design.md) (เฟส 2) · ต้นแบบหน้าตา: `docs/design-reference/design-lab.html` (แท็บ 20)
+**Spec:** [docs/superpowers/specs/2026-10-12-pawsons-rebuild-design.md](../specs/2026-10-12-pawsons-rebuild-design.md) (เฟส 2)
 
 **เว็บเดิมเป็นแหล่งอ้างอิง:** `C:\Users\Pluem\Desktop\pawsons-webapp` (อ่านและคัดลอกเฉพาะไฟล์ที่ระบุ ห้ามแก้)
 
