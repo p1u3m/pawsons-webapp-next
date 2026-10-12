@@ -11,3 +11,7 @@ supabase/.temp/
 .claude/settings.local.json
 *.exe
 .superpowers/
+.agents/
+.agent/
+.gemini/
+.codex/
