@@ -12,9 +12,7 @@ export const metadata = { title: "Characters" };
 export default function Page() {
   return (
     <div className="grid gap-3 pt-6 pb-16 md:gap-4 md:pt-10">
-      <h1 className="sr-only">
-        เพื่อนทั้ง {characters.length} ตัวในโลกของ Pawsons
-      </h1>
+      <h1 className="sr-only">เพื่อนทั้ง {characters.length} ตัวในโลกของ Pawsons</h1>
       {houses.map((house) => (
         <HouseTile
           key={house.id}
@@ -51,16 +49,12 @@ export default function Page() {
         </HouseTile>
       ))}
       <div className="wrap">
-        <TextTile
-          aria-labelledby="invite-title"
-          className="justify-items-center text-center"
-        >
+        <TextTile aria-labelledby="invite-title" className="justify-items-center text-center">
           <h2 id="invite-title" className="text-heading">
             ทุกตัวตนมีเรื่องราวของตัวเอง
           </h2>
           <p className="max-w-[36ch] text-body">
-            {characters.length} บุคลิก {houses.length} บ้าน
-            และอีกหลายมุมเล็ก ๆ ที่อยากให้คุณรู้จัก
+            {characters.length} บุคลิก {houses.length} บ้าน และอีกหลายมุมเล็ก ๆ ที่อยากให้คุณรู้จัก
           </p>
           <Link href="/quiz" className={pillButton()}>
             ค้นหาเพื่อนของคุณ

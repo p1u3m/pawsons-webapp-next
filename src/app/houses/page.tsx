@@ -11,14 +11,8 @@ export const metadata = { title: "Four houses" };
 export default function Page() {
   return (
     <div className="grid gap-3 pt-6 pb-16 md:gap-4 md:pt-10">
-      <section
-        className="wrap grid gap-5 py-4 text-center md:py-8"
-        aria-labelledby="houses-title"
-      >
-        <h1
-          id="houses-title"
-          className="text-heading md:text-[clamp(40px,4vw,56px)]"
-        >
+      <section className="wrap grid gap-5 py-4 text-center md:py-8" aria-labelledby="houses-title">
+        <h1 id="houses-title" className="text-heading md:text-[clamp(40px,4vw,56px)]">
           บ้านไหนที่เป็นคุณ
         </h1>
         <nav

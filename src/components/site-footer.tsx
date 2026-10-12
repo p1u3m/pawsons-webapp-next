@@ -19,12 +19,8 @@ export function SiteFooter() {
         />
       </Link>
       <div className="flex flex-col gap-0.5">
-        <p className="text-body-sm font-medium text-ink">
-          A little place to be you.
-        </p>
-        <span className="text-body-sm text-ink-muted">
-          ค่อย ๆ รู้จักกัน ในจังหวะของคุณ
-        </span>
+        <p className="text-body-sm font-medium text-ink">A little place to be you.</p>
+        <span className="text-body-sm text-ink-muted">ค่อย ๆ รู้จักกัน ในจังหวะของคุณ</span>
       </div>
       <small className="ml-auto text-caption text-ink-muted max-md:ml-0">
         © {new Date().getFullYear()} Pawsons

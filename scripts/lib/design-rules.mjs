@@ -35,7 +35,9 @@ export function buildRules() {
       id: "arbitrary-hex",
       re: /(?<=-)\[[^\]\s"']*#[0-9a-f]{3,8}(?![0-9a-z])[^\]]*\]|(?<![\w-])\[[a-z-]+:[^\]\s"']*#[0-9a-f]{3,8}(?![0-9a-z])[^\]]*\]/gi,
       skip(match, before) {
-        const hexes = [...match.matchAll(/#([0-9a-f]{3,8})(?![0-9a-z])/gi)].map((m) => m[1].toLowerCase());
+        const hexes = [...match.matchAll(/#([0-9a-f]{3,8})(?![0-9a-z])/gi)].map((m) =>
+          m[1].toLowerCase(),
+        );
         const pure = hexes.every((h) => ["000", "000000", "fff", "ffffff"].includes(h));
         return pure && (match.includes("color-mix(") || before.endsWith("mask-"));
       },
@@ -58,9 +60,7 @@ export function buildRules() {
 export function isExempt(file) {
   const f = file.replaceAll("\\", "/");
   return (
-    f.includes("src/components/ui/") ||
-    f.includes("src/app/admin/") ||
-    /(^|\/)admin-[^/]*$/.test(f)
+    f.includes("src/components/ui/") || f.includes("src/app/admin/") || /(^|\/)admin-[^/]*$/.test(f)
   );
 }
 

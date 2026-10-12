@@ -13,7 +13,9 @@ const routes = [
   "/share/infp",
 ];
 
-test("every public route renders at four widths with one h1 and no sideways scroll", async ({ page }) => {
+test("every public route renders at four widths with one h1 and no sideways scroll", async ({
+  page,
+}) => {
   test.setTimeout(180000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -25,7 +27,9 @@ test("every public route renders at four widths with one h1 and no sideways scro
       await expect(page.locator("main h1").first(), `${width} ${route}`).toBeVisible();
       expect(await page.locator("main h1").count(), `${width} ${route} h1`).toBe(1);
       await page.evaluate(() => document.fonts.ready);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
       expect(overflow, `${width} ${route}`).toBeLessThanOrEqual(0);
     }
   }
@@ -46,7 +50,10 @@ test("main navigation reaches characters and houses", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Main Navigation" });
   await nav.getByRole("link", { name: "Characters" }).click();
   await expect(page).toHaveURL(/\/characters$/);
-  await expect(nav.getByRole("link", { name: "Characters" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Characters" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await nav.getByRole("link", { name: "Houses" }).click();
   await expect(page).toHaveURL(/\/houses$/);
 });

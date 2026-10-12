@@ -22,7 +22,9 @@ test("start screen, then the first question blocks until answered", async ({ pag
   await expect(page.getByRole("button", { name: "ข้อต่อไป" })).toBeEnabled();
 });
 
-test("going back keeps the earlier answer and the question heading takes focus", async ({ page }) => {
+test("going back keeps the earlier answer and the question heading takes focus", async ({
+  page,
+}) => {
   await startQuiz(page);
   await answer(page, 0, 1);
   await expect(page.getByText(`คำถามที่ 2 / ${TOTAL}`)).toBeVisible();

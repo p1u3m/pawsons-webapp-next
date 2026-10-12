@@ -8,8 +8,7 @@ import { cn } from "@/lib/utils";
 const SLOTS = 4;
 const HOLD = 2.8;
 
-const chibiSrc = (c: Character) =>
-  `/characters/reference/chibis/${c.type}.webp`;
+const chibiSrc = (c: Character) => `/characters/reference/chibis/${c.type}.webp`;
 
 /**
  * Four chibis in a row, one per house. Each round every slot swaps to the next
@@ -153,10 +152,7 @@ export function HeroChibis({
     <>
       <div
         ref={rootRef}
-        className={cn(
-          "relative flex w-full items-end justify-center",
-          className,
-        )}
+        className={cn("relative flex w-full items-end justify-center", className)}
         role="img"
         aria-label={`Pawsons: ${shown.map((c) => c.name).join(", ")}`}
       >

@@ -95,10 +95,7 @@ export function scoreQuiz(
   answers: readonly (number | undefined)[],
   questions: readonly QuizQuestion[] = QUIZ_QUESTIONS,
 ) {
-  if (
-    answers.length !== questions.length ||
-    answers.some((a) => a !== 0 && a !== 1)
-  )
+  if (answers.length !== questions.length || answers.some((a) => a !== 0 && a !== 1))
     throw new Error("Please answer all questions.");
 
   return DIMENSIONS.map((pair) => {

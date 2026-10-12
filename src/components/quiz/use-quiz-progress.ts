@@ -15,14 +15,9 @@ function readSaved(): Saved | null {
     const raw = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
     if (!raw || typeof raw !== "object") return null;
     const total = QUIZ_QUESTIONS.length;
-    const step =
-      Number.isInteger(raw.step) && raw.step >= 0 && raw.step < total
-        ? raw.step
-        : 0;
+    const step = Number.isInteger(raw.step) && raw.step >= 0 && raw.step < total ? raw.step : 0;
     const answers: Answers = Array.isArray(raw.answers)
-      ? raw.answers
-          .slice(0, total)
-          .map((a: unknown) => (a === 0 || a === 1 ? a : undefined))
+      ? raw.answers.slice(0, total).map((a: unknown) => (a === 0 || a === 1 ? a : undefined))
       : [];
     return { started: raw.started === true, step, answers };
   } catch {

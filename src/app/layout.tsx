@@ -14,16 +14,11 @@ export const metadata: Metadata = {
     default: "Pawsons | A little place to be you",
     template: "%s | Pawsons",
   },
-  description:
-    "พักสักนิด ทำความรู้จักตัวเอง และพบเพื่อนตัวน้อยในโลกของ Pawsons",
+  description: "พักสักนิด ทำความรู้จักตัวเอง และพบเพื่อนตัวน้อยในโลกของ Pawsons",
   icons: { icon: "/logos/Logo_main.svg" },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="th">
       <head>

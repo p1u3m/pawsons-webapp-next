@@ -7,10 +7,7 @@ test("fonts: the site font really loads", async ({ page }) => {
     return document.fonts.check('16px "FC Iconic Rounded"');
   });
   expect(loaded).toBe(true);
-  await expect(page.locator("body")).toHaveCSS(
-    "font-family",
-    /FC Iconic Rounded/,
-  );
+  await expect(page.locator("body")).toHaveCSS("font-family", /FC Iconic Rounded/);
 });
 
 test("the one primary button is a yellow pill with sun ink text", async ({ page }) => {
@@ -87,18 +84,16 @@ test("reduced motion: no transitions", async ({ page }) => {
 
 test("links to pages that do not exist yet land on a working not-found page", async ({ page }) => {
   await page.goto("/contents");
-  await expect(
-    page.getByRole("heading", { name: "ดูเหมือนเราจะหลงทางนิดหน่อย" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ดูเหมือนเราจะหลงทางนิดหน่อย" })).toBeVisible();
   await page.getByRole("link", { name: "กลับหน้าแรก" }).click();
-  await expect(
-    page.getByRole("heading", { name: "A little place to be you." }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A little place to be you." })).toBeVisible();
 });
 
 test("loading skeleton announces itself to screen readers", async ({ page }) => {
   await page.goto("/design");
-  await expect(page.getByTestId("loading-demo").getByRole("status", { name: "กำลังโหลด" })).toBeVisible();
+  await expect(
+    page.getByTestId("loading-demo").getByRole("status", { name: "กำลังโหลด" }),
+  ).toBeVisible();
 });
 
 test("touch targets are at least 44px tall", async ({ page }) => {
@@ -116,7 +111,9 @@ test("button labels stay on one line at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ["/", "/design"]) {
     await page.goto(path);
-    const buttons = page.locator("main a").filter({ hasText: /Primary|Secondary|Action|ค้นหาเพื่อนของคุณ/ });
+    const buttons = page
+      .locator("main a")
+      .filter({ hasText: /Primary|Secondary|Action|ค้นหาเพื่อนของคุณ/ });
     const count = await buttons.count();
     expect(count, path).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {

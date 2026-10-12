@@ -18,7 +18,10 @@ test("the share page starts with its h1, the card preview has no heading", async
   await page.goto("/share/infp");
   // The page streams in after the loading skeleton: wait for the real heading.
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const levels = await page.locator("main").getByRole("heading").evaluateAll((els) => els.map((e) => e.tagName));
+  const levels = await page
+    .locator("main")
+    .getByRole("heading")
+    .evaluateAll((els) => els.map((e) => e.tagName));
   expect(levels[0]).toBe("H1");
   expect(levels).not.toContain("H2");
 });
@@ -30,7 +33,9 @@ test("quiz: going back to the start screen puts focus on its heading", async ({ 
   await expect(page.getByRole("heading", { level: 1, name: /เพื่อนตัวไหน/ })).toBeFocused();
 });
 
-test("quiz: each step is announced once (heading focus), not again by a live region", async ({ page }) => {
+test("quiz: each step is announced once (heading focus), not again by a live region", async ({
+  page,
+}) => {
   await page.goto("/quiz");
   await page.getByRole("button", { name: "เริ่มทำแบบทดสอบ" }).click();
   await expect(page.locator("main [aria-live]")).toHaveCount(0);
@@ -66,7 +71,11 @@ test("source: the house tint classes are written once", () => {
 });
 
 test("character pictures are served as they are, not redirected", async ({ request, page }) => {
-  for (const file of ["/characters/06_INFP.png", "/characters/faces/INFP.png", "/characters/reference/chibis/INFP.webp"]) {
+  for (const file of [
+    "/characters/06_INFP.png",
+    "/characters/faces/INFP.png",
+    "/characters/reference/chibis/INFP.webp",
+  ]) {
     const response = await request.get(file, { maxRedirects: 0 });
     expect(response.status(), file).toBe(200);
   }
@@ -74,8 +83,11 @@ test("character pictures are served as they are, not redirected", async ({ reque
   await page.goto("/characters");
   const images = page.locator("main img");
   await expect(images.first()).toBeVisible();
-  const broken = await images.evaluateAll((els) =>
-    els.filter((el) => !(el as HTMLImageElement).complete || (el as HTMLImageElement).naturalWidth === 0).length,
+  const broken = await images.evaluateAll(
+    (els) =>
+      els.filter(
+        (el) => !(el as HTMLImageElement).complete || (el as HTMLImageElement).naturalWidth === 0,
+      ).length,
   );
   expect(broken).toBe(0);
 });

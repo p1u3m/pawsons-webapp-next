@@ -5,9 +5,18 @@ test("result page: name, type, house link, share and retry links", async ({ page
   await page.goto("/results/infp");
   await expect(page.getByRole("heading", { level: 1, name: "You feel like Kumo." })).toBeVisible();
   await expect(page.getByText("INFP", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Clover House/ })).toHaveAttribute("href", "/houses/clover");
-  await expect(page.getByRole("link", { name: "แชร์เพื่อนของคุณ" })).toHaveAttribute("href", "/share/infp");
-  await expect(page.getByRole("link", { name: /รู้จัก Kumo/ })).toHaveAttribute("href", "/characters/infp");
+  await expect(page.getByRole("link", { name: /Clover House/ })).toHaveAttribute(
+    "href",
+    "/houses/clover",
+  );
+  await expect(page.getByRole("link", { name: "แชร์เพื่อนของคุณ" })).toHaveAttribute(
+    "href",
+    "/share/infp",
+  );
+  await expect(page.getByRole("link", { name: /รู้จัก Kumo/ })).toHaveAttribute(
+    "href",
+    "/characters/infp",
+  );
   await expect(page.getByRole("link", { name: /ลองทำอีกครั้ง/ })).toHaveAttribute("href", "/quiz");
   await expect(page.locator(".pattern-tile")).toHaveCount(1);
 });
@@ -44,7 +53,24 @@ test("a failed card shows a calm Thai message and the button works again", async
 });
 
 test("every friend has a result and a share page", async ({ page }) => {
-  const types = ["intj","intp","entj","entp","infj","infp","enfj","enfp","istj","isfj","estj","esfj","istp","isfp","estp","esfp"];
+  const types = [
+    "intj",
+    "intp",
+    "entj",
+    "entp",
+    "infj",
+    "infp",
+    "enfj",
+    "enfp",
+    "istj",
+    "isfj",
+    "estj",
+    "esfj",
+    "istp",
+    "isfp",
+    "estp",
+    "esfp",
+  ];
   for (const type of types) {
     for (const base of ["results", "share"]) {
       const response = await page.goto(`/${base}/${type}`);
@@ -90,7 +116,10 @@ test("share is called straight from the click once the card is ready", async ({ 
     });
   });
   await page.goto("/share/infp");
-  await expect(page.getByRole("button", { name: "แชร์การ์ด" })).toHaveAttribute("data-ready", "true");
+  await expect(page.getByRole("button", { name: "แชร์การ์ด" })).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
   await page.getByRole("button", { name: "แชร์การ์ด" }).click();
   await expect(page.getByRole("status")).toContainText("แชร์การ์ดแล้ว");
   expect(await page.evaluate(() => (window as unknown as { shared: number }).shared)).toBe(1);

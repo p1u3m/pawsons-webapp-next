@@ -113,18 +113,13 @@ export default function ShareCard({
           <br />
           ที่เป็นคุณ
         </h1>
-        <p className="text-body">
-          เก็บการ์ดของ {c.name} ไว้ หรือส่งให้เพื่อนรู้จักคุณอีกนิด
-        </p>
+        <p className="text-body">เก็บการ์ดของ {c.name} ไว้ หรือส่งให้เพื่อนรู้จักคุณอีกนิด</p>
         <div className="mt-3 grid w-full gap-3">
           <button
             type="button"
             disabled={busy}
             onClick={() => save(false)}
-            className={cn(
-              pillButton(),
-              "max-md:w-full max-md:whitespace-normal",
-            )}
+            className={cn(pillButton(), "max-md:w-full max-md:whitespace-normal")}
           >
             {busy ? "กำลังสร้างการ์ด…" : "ดาวน์โหลด Story Card"}
             <IconDisc>

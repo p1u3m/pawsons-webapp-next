@@ -1,11 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { characterHref, FriendFace, Keywords } from "@/components/character-ui";
 import { BackButton, ChipLink } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
@@ -20,20 +16,12 @@ export function generateStaticParams() {
 // Unknown types are a real 404 (not a 200 page that says "not found").
 export const dynamicParams = false;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ type: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ type: string }> }) {
   const c = getCharacter((await params).type);
   return { title: c ? `${c.name} · ${c.type}` : "Characters" };
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ type: string }>;
-}) {
+export default async function Page({ params }: { params: Promise<{ type: string }> }) {
   const c = getCharacter((await params).type);
   if (!c) notFound();
   const detail = getCharacterDetail(c.type);
@@ -44,10 +32,7 @@ export default async function Page({
   const next = characters[(index + 1) % characters.length];
 
   return (
-    <article
-      style={houseVars(c.house)}
-      className="focus-ink [--focus-ring:var(--house-ink)]"
-    >
+    <article style={houseVars(c.house)} className="focus-ink [--focus-ring:var(--house-ink)]">
       <div className="wrap page-top">
         <BackButton href="/characters" label="กลับไปหน้าเพื่อนทั้งหมด" />
         <div className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4">
@@ -153,9 +138,7 @@ export default async function Page({
             </ChipLink>
           </div>
         </div>
-        <h3 className="mt-8 mb-4 border-t border-line-strong pt-6 text-title">
-          สมาชิกในบ้าน
-        </h3>
+        <h3 className="mt-8 mb-4 border-t border-line-strong pt-6 text-title">สมาชิกในบ้าน</h3>
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {mates.map((m) => (
             <li key={m.type}>
@@ -185,14 +168,8 @@ export default async function Page({
         </ul>
       </HouseTile>
 
-      <nav
-        aria-label="ตัวละครก่อนหน้าและถัดไป"
-        className="wrap grid grid-cols-2 gap-4 pt-8 pb-16"
-      >
-        <Link
-          href={characterHref(previous)}
-          className="flex min-h-11 items-center gap-3 py-3"
-        >
+      <nav aria-label="ตัวละครก่อนหน้าและถัดไป" className="wrap grid grid-cols-2 gap-4 pt-8 pb-16">
+        <Link href={characterHref(previous)} className="flex min-h-11 items-center gap-3 py-3">
           <ArrowLeftIcon size={20} aria-hidden="true" className="max-md:hidden" />
           <FriendFace type={previous.type} className="w-11 shrink-0 md:w-[60px]" />
           <span className="grid min-w-0">

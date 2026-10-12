@@ -6,8 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { isNavActive, NAV_LINKS } from "./nav-links";
 
-const focus =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green";
 
 /** Desktop (768px and up): floating cream bar with the logo and four links. */
 function Navbar() {
@@ -18,10 +17,7 @@ function Navbar() {
         <Link
           href="/"
           aria-label="Pawsons หน้าแรก"
-          className={cn(
-            "flex min-h-11 shrink-0 items-center rounded-tile hover:opacity-75",
-            focus,
-          )}
+          className={cn("flex min-h-11 shrink-0 items-center rounded-tile hover:opacity-75", focus)}
         >
           <Image
             src="/logos/Logo_main.svg"
@@ -114,11 +110,7 @@ function BottomNav() {
                     active ? "bg-sun text-sun-ink" : "text-ink-muted",
                   )}
                 >
-                  <Icon
-                    size={22}
-                    aria-hidden="true"
-                    weight={active ? "fill" : "bold"}
-                  />
+                  <Icon size={22} aria-hidden="true" weight={active ? "fill" : "bold"} />
                 </span>
                 <span
                   className={cn(

@@ -52,17 +52,10 @@ function roundRect(
 }
 
 /** Break Thai or English text into at most `maxLines` lines no wider than `maxWidth`. */
-function wrap(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-  maxLines: number,
-) {
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number) {
   const parts =
     typeof Intl.Segmenter === "function"
-      ? [
-          ...new Intl.Segmenter("th", { granularity: "word" }).segment(text),
-        ].map((s) => s.segment)
+      ? [...new Intl.Segmenter("th", { granularity: "word" }).segment(text)].map((s) => s.segment)
       : [...text];
   const lines: string[] = [];
   let line = "";
@@ -136,8 +129,7 @@ export async function drawStoryCard(c: Character, keywords: readonly string[]) {
     const th = 605;
     ctx.globalAlpha = PATTERN_OPACITY;
     for (let y = ART.y; y < ART.y + ART.h; y += th)
-      for (let x = ART.x; x < ART.x + ART.w; x += tw)
-        ctx.drawImage(pattern, x, y, tw, th);
+      for (let x = ART.x; x < ART.x + ART.w; x += tw) ctx.drawImage(pattern, x, y, tw, th);
     ctx.globalAlpha = 1;
   }
   const scale = Math.min(700 / art.width, 700 / art.height);
@@ -201,8 +193,7 @@ export async function drawStoryCard(c: Character, keywords: readonly string[]) {
 
   // A longer line, only as many rows as fit above the keywords.
   const descStart = 1448 + (lines.length - 1) * 76 + 64;
-  const descRows =
-    descStart <= 1576 ? Math.floor((1576 - descStart) / 54) + 1 : 0;
+  const descRows = descStart <= 1576 ? Math.floor((1576 - descStart) / 54) + 1 : 0;
   if (descRows > 0) {
     ctx.fillStyle = MUTED;
     ctx.font = `400 38px ${FONT}`;
@@ -235,9 +226,6 @@ export async function drawStoryCard(c: Character, keywords: readonly string[]) {
   ctx.fillText("ค้นหาเพื่อนของคุณที่ Pawsons", W / 2, 1888);
 
   return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("Cannot export"))),
-      "image/png",
-    ),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Cannot export"))), "image/png"),
   );
 }

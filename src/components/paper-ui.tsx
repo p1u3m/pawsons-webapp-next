@@ -18,12 +18,7 @@ export function BackButton({
   className?: string;
 }) {
   return (
-    <Link
-      href={href}
-      className={cn(roundButton, className)}
-      aria-label={label}
-      title={label}
-    >
+    <Link href={href} className={cn(roundButton, className)} aria-label={label} title={label}>
       <ArrowLeftIcon size={20} weight="bold" aria-hidden="true" />
     </Link>
   );

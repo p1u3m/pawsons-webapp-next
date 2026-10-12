@@ -1,11 +1,6 @@
 import Link from "next/link";
 import { HeroChibis } from "@/components/hero-chibis";
-import {
-  HouseStrip,
-  HowItWorks,
-  QuizInvite,
-  ShareTeaser,
-} from "@/components/home-sections";
+import { HouseStrip, HowItWorks, QuizInvite, ShareTeaser } from "@/components/home-sections";
 import { pillButton, textLink } from "@/components/pill-button";
 import { PatternTile, TextTile, houseVars } from "@/components/tiles";
 import { characters, houses } from "@/lib/data";
@@ -27,8 +22,7 @@ export default function Home() {
             to be you.
           </h1>
           <p className="max-w-[34ch] text-body text-ink-soft text-pretty">
-            พักเรื่องวุ่นวายไว้สักครู่ แล้วค่อย ๆ รู้จักตัวเอง
-            ผ่านเพื่อนตัวน้อยในโลกของ Pawsons
+            พักเรื่องวุ่นวายไว้สักครู่ แล้วค่อย ๆ รู้จักตัวเอง ผ่านเพื่อนตัวน้อยในโลกของ Pawsons
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <Link href="/quiz" className={pillButton()}>
@@ -52,7 +46,6 @@ export default function Home() {
       <HouseStrip />
       <ShareTeaser />
       <QuizInvite />
-
     </div>
   );
 }

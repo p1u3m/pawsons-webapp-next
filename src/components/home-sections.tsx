@@ -197,10 +197,7 @@ export function ShareTeaser() {
 /** The closing nudge back to the quiz. */
 export function QuizInvite() {
   return (
-    <TextTile
-      aria-labelledby="invite-title"
-      className="bg-dandelion shadow-none md:p-14"
-    >
+    <TextTile aria-labelledby="invite-title" className="bg-dandelion shadow-none md:p-14">
       <h2
         id="invite-title"
         className="text-[clamp(32px,6vw,48px)] leading-[1.1] tracking-[-0.02em] text-balance"

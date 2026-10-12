@@ -27,21 +27,13 @@ export function houseVars(house: House) {
  */
 export function HouseTile({ className, ...props }: ComponentProps<"section">) {
   return (
-    <section
-      className={cn("wrap rounded-card bg-(--band) p-5 md:p-9", className)}
-      {...props}
-    />
+    <section className={cn("wrap rounded-card bg-(--band) p-5 md:p-9", className)} {...props} />
   );
 }
 
 /** A tile with the house pattern. Needs style={houseVars(house)}. One per screen. */
 export function PatternTile({ className, ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      className={cn("pattern-tile rounded-card", className)}
-      {...props}
-    />
-  );
+  return <div className={cn("pattern-tile rounded-card", className)} {...props} />;
 }
 
 /** The cream text tile on a ledge (heading, a line of copy, one action). */

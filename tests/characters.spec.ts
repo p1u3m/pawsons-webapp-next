@@ -13,13 +13,21 @@ test("/characters: one region per house, four friends each", async ({ page }) =>
 
 test("character tiles go to the profile and the profile shows its sections", async ({ page }) => {
   await page.goto("/characters");
-  await page.getByRole("region", { name: /Clover/ }).getByRole("link", { name: /Kumo/ }).click();
+  await page
+    .getByRole("region", { name: /Clover/ })
+    .getByRole("link", { name: /Kumo/ })
+    .click();
   await expect(page).toHaveURL(/\/characters\/infp$/);
   await expect(page.getByRole("heading", { level: 1, name: /Kumo/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "รู้จัก Kumo" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "ค้นหาเพื่อนของคุณ" })).toHaveAttribute("href", "/quiz");
+  await expect(page.getByRole("link", { name: "ค้นหาเพื่อนของคุณ" })).toHaveAttribute(
+    "href",
+    "/quiz",
+  );
   // Four house mates, the current one marked.
-  const mates = page.getByRole("region", { name: /Clover House/ }).locator('a[href^="/characters/"]');
+  const mates = page
+    .getByRole("region", { name: /Clover House/ })
+    .locator('a[href^="/characters/"]');
   await expect(mates).toHaveCount(4);
   await expect(page.locator('a[aria-current="page"][href="/characters/infp"]')).toHaveCount(1);
 });
@@ -42,7 +50,24 @@ test("an unknown character lands on the not-found page", async ({ page }) => {
 });
 
 test("all 16 profiles render with their own name", async ({ page }) => {
-  const types = ["intj","intp","entj","entp","infj","infp","enfj","enfp","istj","isfj","estj","esfj","istp","isfp","estp","esfp"];
+  const types = [
+    "intj",
+    "intp",
+    "entj",
+    "entp",
+    "infj",
+    "infp",
+    "enfj",
+    "enfp",
+    "istj",
+    "isfj",
+    "estj",
+    "esfj",
+    "istp",
+    "isfp",
+    "estp",
+    "esfp",
+  ];
   for (const type of types) {
     const response = await page.goto(`/characters/${type}`);
     expect(response?.status(), type).toBe(200);

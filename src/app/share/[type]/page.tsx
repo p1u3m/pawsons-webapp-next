@@ -13,11 +13,7 @@ export const dynamicParams = false;
 
 export const metadata = { title: "Share" };
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ type: string }>;
-}) {
+export default async function Page({ params }: { params: Promise<{ type: string }> }) {
   const { type } = await params;
   const c = getCharacter(type);
   if (!c) notFound();

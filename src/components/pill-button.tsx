@@ -26,29 +26,15 @@ type PillOptions = {
  * Pawsons pill button classes, for <Link>, <a> and <button> alike:
  *   <Link className={pillButton()} href="/quiz">Start</Link>
  */
-export function pillButton({
-  variant = "primary",
-  size = "md",
-}: PillOptions = {}) {
-  return cn(
-    base,
-    "rounded-full border font-semibold",
-    sizes[size],
-    tones[variant],
-  );
+export function pillButton({ variant = "primary", size = "md" }: PillOptions = {}) {
+  return cn(base, "rounded-full border font-semibold", sizes[size], tones[variant]);
 }
 
 /**
  * Round icon chip at the end of a pill button; nudges up-right on hover.
  * Its negative margin tightens the pill's right padding around it.
  */
-export function IconDisc({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function IconDisc({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
       data-slot="disc"

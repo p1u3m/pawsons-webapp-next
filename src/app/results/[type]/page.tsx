@@ -13,20 +13,12 @@ export function generateStaticParams() {
 // Unknown types are a real 404 (not a 200 page that says "not found").
 export const dynamicParams = false;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ type: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ type: string }> }) {
   const c = getCharacter((await params).type);
   return { title: c ? `${c.name} · ${c.type}` : "Results" };
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ type: string }>;
-}) {
+export default async function Page({ params }: { params: Promise<{ type: string }> }) {
   const c = getCharacter((await params).type);
   if (!c) notFound();
 
@@ -66,10 +58,7 @@ export default async function Page({
             แชร์เพื่อนของคุณ
             <IconDisc>↗</IconDisc>
           </Link>
-          <Link
-            href={characterHref(c)}
-            className={pillButton({ variant: "secondary" })}
-          >
+          <Link href={characterHref(c)} className={pillButton({ variant: "secondary" })}>
             รู้จัก {c.name} ให้มากขึ้น
             <IconDisc>→</IconDisc>
           </Link>

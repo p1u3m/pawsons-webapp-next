@@ -44,13 +44,7 @@ const sizes = [
   ["text-heading", "heading 32"],
 ];
 
-function Group({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-4">
       <h2 className="text-title">{title}</h2>
@@ -64,12 +58,7 @@ function Swatches({ list }: { list: string[] }) {
     <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {list.map((cls) => (
         <li key={cls} className="grid gap-1.5 text-caption">
-          <span
-            className={cn(
-              "block h-12 rounded-tile border border-line-strong",
-              cls,
-            )}
-          />
+          <span className={cn("block h-12 rounded-tile border border-line-strong", cls)} />
           <span>{cls}</span>
         </li>
       ))}
@@ -121,9 +110,8 @@ export default function DesignPage() {
 
       <Group title="Pattern (four houses)">
         <p className="max-w-[60ch] text-body-sm text-ink-muted">
-          One pattern per house, at the single strength --pattern-opacity. On
-          the site a screen shows only one of these; this page lists all four as
-          a reference.
+          One pattern per house, at the single strength --pattern-opacity. On the site a screen
+          shows only one of these; this page lists all four as a reference.
         </p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {houses.map((house) => (
@@ -152,9 +140,8 @@ export default function DesignPage() {
 
       <Group title="Pills (text)">
         <p className="max-w-[60ch] text-body-sm text-ink-muted">
-          Short labels are always full pills with the house colours from
-          houseVars(). Four kinds: a name on a tile, a type chip, a group title
-          and keywords.
+          Short labels are always full pills with the house colours from houseVars(). Four kinds: a
+          name on a tile, a type chip, a group title and keywords.
         </p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {houses.map((house) => (
@@ -175,20 +162,13 @@ export default function DesignPage() {
               <span className="rounded-full bg-cream px-4 py-1.5 text-lead font-semibold shadow-soft">
                 INFP
               </span>
-              <Keywords
-                label={`Keywords of ${house.name}`}
-                words={["gentle", "dreamy"]}
-              />
+              <Keywords label={`Keywords of ${house.name}`} words={["gentle", "dreamy"]} />
             </div>
           ))}
         </div>
         <ul className="flex flex-wrap gap-2 text-body-sm font-medium">
-          <li className="rounded-full bg-cream px-3.5 py-1 shadow-soft">
-            16 เพื่อน
-          </li>
-          <li className="rounded-full bg-paper-soft px-3.5 py-1">
-            ชิปบนพื้นกระดาษ
-          </li>
+          <li className="rounded-full bg-cream px-3.5 py-1 shadow-soft">16 เพื่อน</li>
+          <li className="rounded-full bg-paper-soft px-3.5 py-1">ชิปบนพื้นกระดาษ</li>
         </ul>
       </Group>
 
@@ -217,10 +197,7 @@ export default function DesignPage() {
             />
           </PatternTile>
         </div>
-        <nav
-          aria-label="Link tiles"
-          className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4"
-        >
+        <nav aria-label="Link tiles" className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {houses.map((house) => (
             <LinkTile key={house.id} href="/" className={houseTint[house.id]}>
               <Image
@@ -237,9 +214,7 @@ export default function DesignPage() {
         </nav>
         <HouseTile style={houseVars(houses[0])} className="w-full">
           <h2 className="text-title text-(--house-ink)">House tile</h2>
-          <p className="text-body text-(--house-ink)">
-            {houses[0].description}
-          </p>
+          <p className="text-body text-(--house-ink)">{houses[0].description}</p>
         </HouseTile>
       </Group>
 

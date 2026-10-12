@@ -49,17 +49,26 @@ test("quiz config: 7 questions, two options each, every dimension asked", () => 
     expect([q.options[0].letter, q.options[1].letter], q.id).toEqual([...pair!]);
   }
   for (const pair of DIMENSIONS) {
-    const asked = QUIZ_QUESTIONS.filter((q) => (pair as readonly string[]).includes(q.options[0].letter));
+    const asked = QUIZ_QUESTIONS.filter((q) =>
+      (pair as readonly string[]).includes(q.options[0].letter),
+    );
     expect(asked.length, pair.join("/")).toBeGreaterThanOrEqual(1);
   }
 });
 
 test("scoring reaches every character, and a tie goes to the later question", () => {
   for (const c of characters) {
-    const answers = QUIZ_QUESTIONS.map((q) => (q.options[0].letter === c.type[DIMENSIONS.findIndex((d) => (d as readonly string[]).includes(q.options[0].letter))] ? 0 : 1));
+    const answers = QUIZ_QUESTIONS.map((q) =>
+      q.options[0].letter ===
+      c.type[DIMENSIONS.findIndex((d) => (d as readonly string[]).includes(q.options[0].letter))]
+        ? 0
+        : 1,
+    );
     expect(scoreQuiz(answers), c.type).toBe(c.type);
   }
-  const ei = QUIZ_QUESTIONS.map((q, i) => ({ q, i })).filter(({ q }) => q.options[0].letter === "E");
+  const ei = QUIZ_QUESTIONS.map((q, i) => ({ q, i })).filter(
+    ({ q }) => q.options[0].letter === "E",
+  );
   expect(ei.length).toBeGreaterThanOrEqual(2);
   const base = QUIZ_QUESTIONS.map(() => 0);
   const [first, second] = [ei[0].i, ei[ei.length - 1].i];

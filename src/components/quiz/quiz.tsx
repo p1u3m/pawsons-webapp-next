@@ -44,8 +44,7 @@ export default function Quiz() {
     else progress.leave();
   }
 
-  if (!started)
-    return <QuizStart ref={startHeading} onStart={progress.begin} />;
+  if (!started) return <QuizStart ref={startHeading} onStart={progress.begin} />;
 
   return (
     <section className={panel}>

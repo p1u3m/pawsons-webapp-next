@@ -36,10 +36,7 @@ export function QuizProgress({
         {Array.from({ length: total }, (_, i) => (
           <span
             key={i}
-            className={cn(
-              "h-1.5 flex-1 rounded-full",
-              i <= step ? "bg-green" : "bg-ink/10",
-            )}
+            className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-green" : "bg-ink/10")}
           />
         ))}
       </div>

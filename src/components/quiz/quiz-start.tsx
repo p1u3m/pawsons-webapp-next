@@ -7,14 +7,12 @@ import { cn } from "@/lib/utils";
 import { panel } from "./quiz-ui";
 
 /** The screen before the first question. The heading takes focus on the way back. */
-export const QuizStart = forwardRef<
-  HTMLHeadingElement,
-  { onStart: () => void }
->(function QuizStart({ onStart }, headingRef) {
+export const QuizStart = forwardRef<HTMLHeadingElement, { onStart: () => void }>(function QuizStart(
+  { onStart },
+  headingRef,
+) {
   return (
-    <section
-      className={cn(panel, "grid justify-items-center gap-4 text-center")}
-    >
+    <section className={cn(panel, "grid justify-items-center gap-4 text-center")}>
       <span className="grid size-[160px] place-items-center rounded-full bg-clover">
         <Image
           src={characters[5].image}
@@ -25,11 +23,7 @@ export const QuizStart = forwardRef<
           className="size-[130px] object-contain"
         />
       </span>
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="text-[clamp(32px,4.2vw,44px)] outline-none"
-      >
+      <h1 ref={headingRef} tabIndex={-1} className="text-[clamp(32px,4.2vw,44px)] outline-none">
         เพื่อนตัวไหน
         <br />
         คล้ายคุณอยู่บ้างนะ?
@@ -43,9 +37,7 @@ export const QuizStart = forwardRef<
         เริ่มทำแบบทดสอบ
         <IconDisc>↗</IconDisc>
       </button>
-      <p className="text-caption text-ink-muted">
-        ใช้เวลาไม่นาน · ไม่เก็บคำตอบของคุณ
-      </p>
+      <p className="text-caption text-ink-muted">ใช้เวลาไม่นาน · ไม่เก็บคำตอบของคุณ</p>
       <p className="mt-6 text-body-sm text-ink-muted">
         แบบทดสอบเพื่อความสนุกและการผ่อนคลายใจ ไม่ใช่การประเมิน
       </p>

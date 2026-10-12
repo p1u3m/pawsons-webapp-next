@@ -28,10 +28,7 @@ export const QuizQuestionView = forwardRef<
       <fieldset className="grid gap-3">
         <legend className="sr-only">เลือกคำตอบที่ตรงกับคุณ</legend>
         {question.options.map((option, i) => (
-          <label
-            key={option.label}
-            className={cn(choice, selected === i ? picked : idle)}
-          >
+          <label key={option.label} className={cn(choice, selected === i ? picked : idle)}>
             <input
               type="radio"
               name={`question-${index}`}

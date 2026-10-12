@@ -3,12 +3,7 @@ import { cn } from "@/lib/utils";
 
 /** One placeholder shape: flat, faint, one corner radius, laid out like the page. */
 export function Bone({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn("block rounded-tile bg-ink/5", className)}
-    />
-  );
+  return <span aria-hidden="true" className={cn("block rounded-tile bg-ink/5", className)} />;
 }
 
 /** Wrapper that announces the loading state to screen readers. */

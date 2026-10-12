@@ -4,8 +4,7 @@ import { houseVars } from "@/components/tiles";
 import type { Character } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-export const characterHref = (c: { type: string }) =>
-  `/characters/${c.type.toLowerCase()}`;
+export const characterHref = (c: { type: string }) => `/characters/${c.type.toLowerCase()}`;
 
 /** Character card: the friend on a flat house tint, name, type and a one-line tagline. */
 export function CharacterTile({ character: c }: { character: Character }) {
@@ -31,22 +30,14 @@ export function CharacterTile({ character: c }: { character: Character }) {
             {c.type}
           </span>
         </span>
-        <span className="line-clamp-2 text-body-sm text-ink-muted">
-          {c.tagline}
-        </span>
+        <span className="line-clamp-2 text-body-sm text-ink-muted">{c.tagline}</span>
       </span>
     </Link>
   );
 }
 
 /** Small square portrait of a friend (the cropped face). */
-export function FriendFace({
-  type,
-  className,
-}: {
-  type: string;
-  className?: string;
-}) {
+export function FriendFace({ type, className }: { type: string; className?: string }) {
   return (
     <Image
       src={`/characters/faces/${type}.png`}
