@@ -1,0 +1,94 @@
+import { test, expect } from "@playwright/test";
+
+test("fonts: the site font really loads", async ({ page }) => {
+  await page.goto("/design");
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return document.fonts.check('16px "FC Iconic Rounded"');
+  });
+  expect(loaded).toBe(true);
+  await expect(page.locator("body")).toHaveCSS(
+    "font-family",
+    /FC Iconic Rounded/,
+  );
+});
+
+test("the one primary button is a yellow pill with sun ink text", async ({ page }) => {
+  await page.goto("/design");
+  const button = page.getByTestId("primary-button");
+  await expect(button).toHaveCSS("background-color", "rgb(255, 223, 66)");
+  await expect(button).toHaveCSS("color", "rgb(82, 57, 8)");
+  // Tailwind v4 `rounded-full` is calc(infinity * 1px), which Chromium reports
+  // as a huge number, so check what makes it a pill: radius is at least half the height.
+  const { radius, height } = await button.evaluate((el) => ({
+    radius: parseFloat(getComputedStyle(el).borderTopLeftRadius),
+    height: el.getBoundingClientRect().height,
+  }));
+  expect(radius).toBeGreaterThanOrEqual(height / 2);
+});
+
+test("pattern tile paints the house pattern", async ({ page }) => {
+  await page.goto("/design");
+  const tile = page.getByTestId("pattern-tile");
+  await expect(tile).toHaveCSS("background-image", /house-clover\.svg/);
+  await expect(tile).toHaveCSS("border-radius", "28px");
+});
+
+test("desktop shows the navbar, phones show the bottom nav, never both", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/design");
+  await expect(page.getByRole("navigation", { name: "Main Navigation" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Mobile Bottom Navigation" })).toBeHidden();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("navigation", { name: "Main Navigation" })).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Mobile Bottom Navigation" })).toBeVisible();
+});
+
+test("no sideways scroll at 360px on the home and design pages", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const path of ["/", "/design"]) {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});
+
+test("skip link is first in the tab order and jumps to the content", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "ข้ามไปเนื้อหา" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  expect(page.url()).toContain("#main");
+});
+
+test("keyboard focus is visible on the primary button", async ({ page }) => {
+  await page.goto("/design");
+  await page.getByTestId("primary-button").focus();
+  await expect(page.getByTestId("primary-button")).toHaveCSS("outline-style", "solid");
+});
+
+test("reduced motion: no transitions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/design");
+  await expect(page.getByTestId("primary-button")).toHaveCSS("transition-duration", "0s");
+});
+
+test("links to pages that do not exist yet land on a working not-found page", async ({ page }) => {
+  await page.goto("/characters");
+  await expect(
+    page.getByRole("heading", { name: "ดูเหมือนเราจะหลงทางนิดหน่อย" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "กลับหน้าแรก" }).click();
+  await expect(
+    page.getByRole("heading", { name: "A little place to be you." }),
+  ).toBeVisible();
+});
+
+test("loading skeleton announces itself to screen readers", async ({ page }) => {
+  await page.goto("/design");
+  await expect(page.getByTestId("loading-demo").getByRole("status", { name: "กำลังโหลด" })).toBeVisible();
+});

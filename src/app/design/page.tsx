@@ -1,0 +1,187 @@
+import Image from "next/image";
+import Link from "next/link";
+import { BackButton, ChipLink } from "@/components/paper-ui";
+import { Card, CardLink } from "@/components/card";
+import { IconDisc, pillButton } from "@/components/pill-button";
+import { Bone, EmptyState, LoadingStatus } from "@/components/states";
+import { HouseTile, LinkTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
+import { houseSigilSrc, houses } from "@/lib/data";
+import { cn } from "@/lib/utils";
+
+// A living style guide for the team. Internal, so its labels are English.
+export const metadata = { title: "Design", robots: { index: false } };
+
+const surfaces = ["bg-paper", "bg-cream", "bg-paper-soft"];
+const inks = ["bg-ink", "bg-ink-soft", "bg-ink-muted", "bg-ink-faint"];
+const lines = ["bg-line", "bg-line-strong"];
+const accents = ["bg-sun", "bg-sun-ink", "bg-navy"];
+const status = [
+  "bg-green",
+  "bg-green-ink",
+  "bg-amber",
+  "bg-amber-ink",
+  "bg-blue-ink",
+  "bg-danger",
+  "bg-danger-ink",
+  "bg-danger-tint",
+];
+const tints = ["bg-lavender", "bg-clover", "bg-forget", "bg-dandelion"];
+const ledges = ["bg-ledge", "bg-ledge-2", "bg-ledge-warm", "bg-ledge-navy"];
+const sizes = [
+  ["text-caption", "caption 12"],
+  ["text-body-sm", "body-sm 14"],
+  ["text-body", "body 16"],
+  ["text-lead", "lead 18"],
+  ["text-title", "title 24"],
+  ["text-heading", "heading 32"],
+];
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-4">
+      <h2 className="text-title">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Swatches({ list }: { list: string[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {list.map((cls) => (
+        <li key={cls} className="grid gap-1.5 text-caption">
+          <span
+            className={cn(
+              "block h-12 rounded-tile border border-line-strong",
+              cls,
+            )}
+          />
+          <span>{cls}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function DesignPage() {
+  const clover = houses[1];
+  return (
+    <div className="wrap grid gap-12 pt-6 pb-16 md:pt-10">
+      <header className="flex items-center gap-4">
+        <BackButton href="/" label="กลับหน้าแรก" />
+        <h1 className="text-heading">Design system</h1>
+      </header>
+
+      <Group title="Colour (28 tokens)">
+        <Swatches list={surfaces} />
+        <Swatches list={inks} />
+        <Swatches list={lines} />
+        <Swatches list={accents} />
+        <Swatches list={status} />
+        <Swatches list={tints} />
+        <Swatches list={ledges} />
+      </Group>
+
+      <Group title="Type scale">
+        <ul className="grid gap-2">
+          {sizes.map(([cls, label]) => (
+            <li key={cls} className={cn(cls, "text-ink")}>
+              {label}: พักเรื่องวุ่นวายไว้สักครู่ A little place to be you
+            </li>
+          ))}
+        </ul>
+      </Group>
+
+      <Group title="Buttons">
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            href="/"
+            data-testid="primary-button"
+            className={pillButton()}
+          >
+            Primary
+          </Link>
+          <Link href="/" className={pillButton({ variant: "secondary" })}>
+            Secondary
+            <IconDisc>↗</IconDisc>
+          </Link>
+          <ChipLink href="/">Chip link</ChipLink>
+        </div>
+      </Group>
+
+      <Group title="Tiles">
+        <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+          <TextTile>
+            <h2 className="text-title">Text tile</h2>
+            <p className="text-body text-ink-soft">
+              Cream on a ledge: a heading, a line, one action.
+            </p>
+            <Link href="/" className={pillButton()}>
+              Action
+            </Link>
+          </TextTile>
+          <PatternTile
+            data-testid="pattern-tile"
+            className="grid min-h-[220px] place-items-center p-6"
+            style={houseVars(clover)}
+          >
+            <Image
+              src="/characters/06_INFP.png"
+              alt="Kumo"
+              width={180}
+              height={180}
+              className="h-auto w-[160px]"
+            />
+          </PatternTile>
+        </div>
+        <nav
+          aria-label="Link tiles"
+          className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4"
+        >
+          {houses.map((house, i) => (
+            <LinkTile key={house.id} href="/" className={tints[i]}>
+              <Image
+                src={houseSigilSrc(house)}
+                alt=""
+                width={52}
+                height={52}
+                className="h-auto w-[52px]"
+              />
+              <span className="text-body font-bold">{house.name}</span>
+              <span className="text-body-sm text-ink-muted">{house.thai}</span>
+            </LinkTile>
+          ))}
+        </nav>
+        <HouseTile style={houseVars(houses[0])} className="w-full">
+          <h2 className="text-title text-(--house-ink)">House tile</h2>
+          <p className="text-body text-(--house-ink)">{houses[0].description}</p>
+        </HouseTile>
+      </Group>
+
+      <Group title="Cards">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <h3 className="text-lead">Card</h3>
+            <p className="text-body-sm">Information only, on a still ledge.</p>
+          </Card>
+          <CardLink href="/">
+            <h3 className="text-lead">Card link</h3>
+            <p className="text-body-sm">Rises on hover, sinks when pressed.</p>
+          </CardLink>
+        </div>
+      </Group>
+
+      <Group title="States">
+        <div data-testid="loading-demo" className="grid gap-3">
+          <LoadingStatus className="grid grid-cols-2 gap-3">
+            <Bone className="h-24 rounded-card-sm" />
+            <Bone className="h-24 rounded-card-sm" />
+          </LoadingStatus>
+        </div>
+        <div className="rounded-card bg-cream">
+          <EmptyState title="Empty state">A short, calm line that says what to do next.</EmptyState>
+        </div>
+      </Group>
+    </div>
+  );
+}
