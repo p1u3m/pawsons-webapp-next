@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { characterHref, FriendFace } from "@/components/character-ui";
 import { ChipLink } from "@/components/paper-ui";
-import { HouseTile, LinkTile, houseTint, houseVars } from "@/components/tiles";
+import { HouseTile, houseTint, houseVars } from "@/components/tiles";
+import { cn } from "@/lib/utils";
 import { characters, houses, houseSigilSrc } from "@/lib/data";
 
 export const metadata = { title: "Four houses" };
@@ -23,26 +24,33 @@ export default function Page() {
         </h1>
         <nav
           aria-label="เลือกบ้าน"
-          className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4"
+          className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-4"
         >
           {houses.map((house) => (
-            <LinkTile key={house.id} href={`#${house.id}`} className={houseTint[house.id]}>
+            <Link
+              key={house.id}
+              href={`#${house.id}`}
+              className="group mx-auto flex min-h-11 flex-col items-center gap-3 text-ink"
+            >
               <span
                 data-sigil-circle
-                className="grid size-20 place-items-center rounded-full bg-cream"
+                className={cn(
+                  "grid size-24 place-items-center rounded-full press-card [--depth:3px]",
+                  houseTint[house.id],
+                )}
               >
                 <Image
                   src={houseSigilSrc(house)}
                   alt=""
                   width={64}
                   height={64}
-                  className="h-auto w-12"
+                  className="h-auto w-14"
                 />
               </span>
               <span lang="en" className="text-body font-bold">
                 {house.name}
               </span>
-            </LinkTile>
+            </Link>
           ))}
         </nav>
       </section>

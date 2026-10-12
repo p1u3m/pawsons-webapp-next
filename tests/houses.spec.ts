@@ -79,3 +79,20 @@ test("each house's group title is a pill to the right of its name", async ({ pag
     expect(await name.textContent(), id).not.toContain(title);
   }
 });
+
+test("house picker: just circles, no square card around them", async ({ page }) => {
+  await page.goto("/houses");
+  const links = page.getByRole("navigation", { name: "เลือกบ้าน" }).getByRole("link");
+  await expect(links).toHaveCount(4);
+  for (const link of await links.all()) {
+    await expect(link).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(link).toHaveCSS("box-shadow", "none");
+    const circle = link.locator("[data-sigil-circle]");
+    expect(await circle.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+    // The name sits under the circle.
+    const c = (await circle.boundingBox())!;
+    const name = (await link.locator("span[lang=en]").boundingBox())!;
+    expect(name.y).toBeGreaterThanOrEqual(c.y + c.height - 1);
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});
