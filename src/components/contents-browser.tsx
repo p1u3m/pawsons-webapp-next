@@ -8,26 +8,30 @@ import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
 
 const ALL = "all";
 
-/** One row of filter chips; aria-pressed marks the one that is on. */
-function ChipGroup({
+type Option = { value: string; label: string; lang?: string };
+
+/** One segment of the language switch: quieter than a chip, a cream lift when on. */
+const segmentButton =
+  "inline-flex min-h-10 items-center rounded-full px-3.5 text-body-sm font-semibold text-ink-muted hover:text-ink aria-pressed:bg-cream aria-pressed:text-ink aria-pressed:shadow-soft";
+
+/** A set of toggle buttons; aria-pressed marks the one that is on. */
+function FilterGroup({
   label,
-  title,
   options,
   active,
   onChange,
+  className,
+  buttonClass,
 }: {
   label: string;
-  /** The short word shown before the row, so the two rows read apart. */
-  title: string;
-  options: { value: string; label: string; lang?: string }[];
+  options: Option[];
   active: string;
   onChange: (value: string) => void;
+  className: string;
+  buttonClass: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span aria-hidden="true" className="w-11 text-body-sm font-semibold text-ink-muted">
-        {title}
-      </span>
+    <div role="group" aria-label={label} className={className}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -35,7 +39,7 @@ function ChipGroup({
           lang={o.lang}
           aria-pressed={active === o.value}
           onClick={() => onChange(o.value)}
-          className={chipButton}
+          className={buttonClass}
         >
           {o.label}
         </button>
@@ -45,8 +49,9 @@ function ChipGroup({
 }
 
 /**
- * The list with its category and language chips. All posts arrive from the
- * server; the chips only hide some, and both filters apply together.
+ * The list under one filter bar: category chips on the left, a small language
+ * switch on the right, and a count of what is shown. All posts arrive from the
+ * server; the filters only hide some, and both apply together.
  */
 export function ContentsBrowser({
   posts,
@@ -63,14 +68,14 @@ export function ContentsBrowser({
       (language === ALL || p.language === language),
   );
 
-  // A chip for a category or language with no posts at all would lead nowhere.
-  const categoryOptions = [
+  // An option with no posts at all would lead nowhere.
+  const categoryOptions: Option[] = [
     { value: ALL, label: "ทั้งหมด" },
     ...categories
       .filter((c) => posts.some((p) => p.category === c.slug))
       .map((c) => ({ value: c.slug, label: c.label })),
   ];
-  const languageOptions = [
+  const languageOptions: Option[] = [
     { value: ALL, label: "ทุกภาษา" },
     ...LANGUAGES.filter((l) => posts.some((p) => p.language === l.code)).map((l) => ({
       value: l.code,
@@ -86,24 +91,31 @@ export function ContentsBrowser({
 
   return (
     <>
-      <div className="grid gap-2">
-        <ChipGroup
-          label="กรองตามหมวด"
-          title="หมวด"
-          options={categoryOptions}
-          active={category}
-          onChange={setCategory}
-        />
-        {/* Only worth showing when the posts come in more than one language. */}
-        {languageOptions.length > 2 ? (
-          <ChipGroup
-            label="กรองตามภาษา"
-            title="ภาษา"
-            options={languageOptions}
-            active={language}
-            onChange={setLanguage}
+      <div className="grid gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <FilterGroup
+            label="กรองตามหมวด"
+            options={categoryOptions}
+            active={category}
+            onChange={setCategory}
+            className="flex flex-wrap gap-2"
+            buttonClass={chipButton}
           />
-        ) : null}
+          {/* Only worth showing when the posts come in more than one language. */}
+          {languageOptions.length > 2 ? (
+            <FilterGroup
+              label="กรองตามภาษา"
+              options={languageOptions}
+              active={language}
+              onChange={setLanguage}
+              className="inline-flex rounded-full bg-paper-soft p-0.5"
+              buttonClass={segmentButton}
+            />
+          ) : null}
+        </div>
+        <p role="status" className="text-body-sm text-ink-muted">
+          {shown.length} เรื่อง
+        </p>
       </div>
       {shown.length === 0 ? (
         <div className="grid justify-items-center gap-3 rounded-card-sm bg-paper-soft px-6 py-12 text-center">
@@ -125,9 +137,6 @@ export function ContentsBrowser({
           </li>
         ))}
       </ul>
-      <p role="status" className="sr-only">
-        แสดง {shown.length} เรื่อง
-      </p>
     </>
   );
 }

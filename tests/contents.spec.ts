@@ -40,6 +40,29 @@ test("contents: every card says its language, in that language", async ({ page }
   await expect(cards.locator("[data-language='en']").first()).toHaveAttribute("lang", "en");
 });
 
+test("contents: one filter bar, the language switch beside the categories, and a live count", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/contents");
+  const categories = page.getByRole("group", { name: "กรองตามหมวด" });
+  const languages = page.getByRole("group", { name: "กรองตามภาษา" });
+  const catBox = (await categories.boundingBox())!;
+  const langBox = (await languages.boundingBox())!;
+  // Same row on desktop, the language switch on the right.
+  expect(Math.abs(catBox.y + catBox.height / 2 - (langBox.y + langBox.height / 2))).toBeLessThan(8);
+  expect(langBox.x).toBeGreaterThan(catBox.x + catBox.width);
+  // No row titles any more: the switch reads as language on its own.
+  await expect(page.getByText("หมวด", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("ภาษา", { exact: true })).toHaveCount(0);
+
+  const count = page.getByRole("status").filter({ hasText: "เรื่อง" });
+  await expect(count).toHaveText("8 เรื่อง");
+  await expect(count).toBeVisible();
+  await languages.getByRole("button", { name: "English" }).click();
+  await expect(count).toHaveText("4 เรื่อง");
+});
+
 test("contents: the language chips filter too, together with the category", async ({ page }) => {
   await page.goto("/contents");
   const cards = page.locator("main ul a[href^='/contents/']");
