@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BackButton, ChipLink } from "@/components/paper-ui";
 import { Card, CardLink } from "@/components/card";
 import { Keywords } from "@/components/character-ui";
+import { ContentCard } from "@/components/content-card";
 import { IconDisc, pillButton } from "@/components/pill-button";
 import { Bone, EmptyState, LoadingStatus } from "@/components/states";
 import {
@@ -14,6 +15,7 @@ import {
   houseVars,
 } from "@/components/tiles";
 import { houseSigilSrc, houses } from "@/lib/data";
+import type { ContentRow } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
 // A living style guide for the team. Internal, so its labels are English.
@@ -43,6 +45,19 @@ const sizes = [
   ["text-title", "title 24"],
   ["text-heading", "heading 32"],
 ];
+
+const samplePost: ContentRow = {
+  id: 0,
+  category: "situation",
+  character_type: "INFP",
+  situation_no: null,
+  title: "",
+  body_1: null,
+  body_2: null,
+  quote_author: null,
+  cover_image_url: null,
+  created_at: "2026-01-01T00:00:00Z",
+};
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -136,6 +151,50 @@ export default function DesignPage() {
             </PatternTile>
           ))}
         </div>
+      </Group>
+
+      <Group title="Content card">
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <li>
+            <ContentCard
+              layout="situation"
+              post={{
+                ...samplePost,
+                id: 1,
+                cover_image_url: "/characters/06_INFP.png",
+                character_type: "INFP",
+                title: "เมื่อ INFP เจอเรื่องเล็ก ๆ ที่น่ารัก",
+              }}
+            />
+          </li>
+          <li>
+            <ContentCard
+              layout="quote"
+              post={{
+                ...samplePost,
+                id: 2,
+                category: "quote",
+                cover_image_url: "/characters/01_INTJ.png",
+                character_type: "INTJ",
+                title: "Not all those who wander are lost.",
+                quote_author: "J.R.R. Tolkien",
+              }}
+            />
+          </li>
+          <li>
+            <ContentCard
+              data-testid="content-card-nocover"
+              layout="situation"
+              post={{
+                ...samplePost,
+                id: 3,
+                cover_image_url: null,
+                character_type: "INTJ",
+                title: "ยังรอรูปปกอยู่",
+              }}
+            />
+          </li>
+        </ul>
       </Group>
 
       <Group title="Pills (text)">

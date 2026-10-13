@@ -36,3 +36,7 @@ export function ChipLink({ className, ...props }: ComponentProps<typeof Link>) {
     />
   );
 }
+
+/** A filter chip. aria-pressed marks the one that is on. */
+export const chipButton =
+  "inline-flex min-h-11 items-center rounded-full bg-paper-soft px-4 text-body-sm font-semibold text-ink-soft hover:bg-cream aria-pressed:bg-sun aria-pressed:text-sun-ink";
