@@ -6,6 +6,7 @@ import { Keywords } from "@/components/character-ui";
 import { ContentCard } from "@/components/content-card";
 import { ContentsBrowser } from "@/components/contents-browser";
 import { ProductCard } from "@/components/shop/product-card";
+import { ProductGallery } from "@/components/shop/product-gallery";
 import { ShopBrowser } from "@/components/shop/shop-browser";
 import { IconDisc, pillButton } from "@/components/pill-button";
 import { Bone, EmptyState, LoadingStatus } from "@/components/states";
@@ -19,6 +20,7 @@ import {
 } from "@/components/tiles";
 import { houseSigilSrc, houses } from "@/lib/data";
 import type { ContentRow } from "@/lib/posts";
+import type { GalleryImage } from "@/lib/shop/gallery";
 import type { ProductRow } from "@/lib/shop/types";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +101,12 @@ const demoPosts: ContentRow[] = Array.from({ length: 30 }, (_, i) => ({
 const demoCategories = [
   { slug: "situation", label: "สถานการณ์", layout: "situation", sort_order: 1 },
   { slug: "quote", label: "คำคม", layout: "quote", sort_order: 2 },
+];
+
+const demoGallery: GalleryImage[] = [
+  { src: "/characters/06_INFP.png", alt: "Demo" },
+  { src: "/characters/01_INTJ.png", alt: "Demo รูปที่ 2 จาก 3" },
+  { src: "/characters/faces/INFP.png", alt: "Demo รูปที่ 3 จาก 3" },
 ];
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
@@ -279,6 +287,12 @@ export default function DesignPage() {
         </div>
         <div data-testid="load-more-contents" className="grid gap-4">
           <ContentsBrowser posts={demoPosts} categories={demoCategories} />
+        </div>
+      </Group>
+
+      <Group title="Product gallery">
+        <div data-testid="gallery-demo" className="max-w-[380px]">
+          <ProductGallery images={demoGallery} />
         </div>
       </Group>
 
