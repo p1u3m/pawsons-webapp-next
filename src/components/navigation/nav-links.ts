@@ -15,8 +15,6 @@ export interface NavItem {
 export const NAV_LINKS: NavItem[] = [
   { href: "/characters", label: "Characters", icon: PawPrintIcon },
   { href: "/houses", label: "Houses", icon: HouseLineIcon },
-  // Contents and Shop stay in the menu on purpose: their pages arrive in phases 3 and 4,
-  // until then they open the not-found page.
   { href: "/contents", label: "Contents", icon: BookOpenTextIcon },
   { href: "/shop", label: "Shop", icon: StorefrontIcon },
 ];
