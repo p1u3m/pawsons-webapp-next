@@ -125,8 +125,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <span className="font-semibold">{order.customer_name}</span>
             ) : null}
             {order.phone ? <span>{order.phone}</span> : null}
-            {address.map((line) => (
-              <span key={line}>{line}</span>
+            {/* The index is the key: two lines of one address can read the same ("test", "test"). */}
+            {address.map((line, i) => (
+              <span key={i}>{line}</span>
             ))}
           </p>
           {order.tracking_number ? (
