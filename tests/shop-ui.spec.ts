@@ -1,8 +1,16 @@
 import { test, expect } from "@playwright/test";
 import { loadSupabaseEnv } from "./helpers/env";
+import { samplesPresent } from "./helpers/samples";
 
 const { url, key } = loadSupabaseEnv();
 test.skip(!url || !key, "needs .env.local with the Supabase URL and publishable key");
+
+test.beforeEach(async () => {
+  test.skip(
+    await samplesPresent(),
+    "sample listings are on: run node scripts/seed-sample-listings.mjs --remove --apply",
+  );
+});
 
 test("shop: one h1, eight products, each with a price and a link to its page", async ({ page }) => {
   await page.goto("/shop");
