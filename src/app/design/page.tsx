@@ -4,7 +4,9 @@ import { BackButton, ChipLink } from "@/components/paper-ui";
 import { Card, CardLink } from "@/components/card";
 import { Keywords } from "@/components/character-ui";
 import { ContentCard } from "@/components/content-card";
+import { ContentsBrowser } from "@/components/contents-browser";
 import { ProductCard } from "@/components/shop/product-card";
+import { ShopBrowser } from "@/components/shop/shop-browser";
 import { IconDisc, pillButton } from "@/components/pill-button";
 import { Bone, EmptyState, LoadingStatus } from "@/components/states";
 import {
@@ -77,6 +79,27 @@ const samplePost: ContentRow = {
   created_at: "2026-01-01T00:00:00Z",
   language: "th",
 };
+
+const demoProducts: ProductRow[] = Array.from({ length: 30 }, (_, i) => ({
+  ...sampleProduct,
+  slug: `demo-${i + 1}`,
+  title: `Demo ${i + 1}`,
+  // 12 stickers (exactly one page) and 18 postcards (a page and a half).
+  kind: i < 12 ? "sticker" : "postcard",
+  sort_order: i,
+}));
+const demoPosts: ContentRow[] = Array.from({ length: 30 }, (_, i) => ({
+  ...samplePost,
+  id: 9000 + i,
+  title: `เรื่องตัวอย่าง ${i + 1}`,
+  category: i % 2 === 0 ? "situation" : "quote",
+  language: i % 3 === 0 ? "en" : "th",
+  character_type: "INFP",
+}));
+const demoCategories = [
+  { slug: "situation", label: "สถานการณ์", layout: "situation", sort_order: 1 },
+  { slug: "quote", label: "คำคม", layout: "quote", sort_order: 2 },
+];
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -248,6 +271,15 @@ export default function DesignPage() {
             />
           </li>
         </ul>
+      </Group>
+
+      <Group title="Long lists (load more)">
+        <div data-testid="load-more-shop" className="grid gap-4">
+          <ShopBrowser products={demoProducts} />
+        </div>
+        <div data-testid="load-more-contents" className="grid gap-4">
+          <ContentsBrowser posts={demoPosts} categories={demoCategories} />
+        </div>
       </Group>
 
       <Group title="Pills (text)">
