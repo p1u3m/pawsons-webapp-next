@@ -6,11 +6,15 @@ import { BackButton } from "@/components/paper-ui";
 import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { CartLink } from "@/components/shop/cart-link";
+import { ProductGallery } from "@/components/shop/product-gallery";
+import { RecommendedProducts } from "@/components/shop/recommended-products";
 import { getCharacter } from "@/lib/data";
 import { productImageUrl } from "@/lib/shop/images";
 import { kindLabel } from "@/lib/shop/kinds";
 import { formatBaht } from "@/lib/shop/money";
-import { getProduct, getProducts } from "@/lib/shop/products";
+import { buildGallery } from "@/lib/shop/gallery";
+import { getProduct, getProductImagePaths, getProducts } from "@/lib/shop/products";
+import { pickRecommended } from "@/lib/shop/recommend";
 
 // New products appear without a rebuild: unknown slugs render on demand, then are cached.
 export const revalidate = 300;
@@ -27,6 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
+  const [all, extraPaths] = await Promise.all([getProducts(), getProductImagePaths(product.slug)]);
+  const recommended = pickRecommended(product, all);
+  const gallery = buildGallery(product.title, product.image_path, extraPaths);
 
   const c = product.character_type ? getCharacter(product.character_type) : undefined;
   const src = productImageUrl(product.image_path);
@@ -39,20 +46,24 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <CartLink />
       </div>
       <article className="mx-auto mt-6 grid max-w-[920px] items-start gap-8 md:grid-cols-[minmax(0,380px)_1fr] md:gap-14">
-        <div className="relative aspect-square overflow-hidden rounded-card-sm bg-paper-soft">
-          {src ? (
-            <Image
-              src={src}
-              alt=""
-              fill
-              preload
-              sizes="(max-width: 767px) 92vw, 380px"
-              className="object-cover"
-            />
-          ) : (
-            <PicturePlaceholder />
-          )}
-        </div>
+        {gallery.length >= 2 ? (
+          <ProductGallery images={gallery} />
+        ) : (
+          <div className="relative aspect-square overflow-hidden rounded-card-sm bg-paper-soft">
+            {src ? (
+              <Image
+                src={src}
+                alt=""
+                fill
+                preload
+                sizes="(max-width: 767px) 92vw, 380px"
+                className="object-cover"
+              />
+            ) : (
+              <PicturePlaceholder />
+            )}
+          </div>
+        )}
         <div className="grid gap-4">
           <div className="flex flex-wrap gap-2">
             <span className={pill}>{kindLabel(product.kind)}</span>
@@ -83,6 +94,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           ) : null}
         </div>
       </article>
+      <RecommendedProducts products={recommended} />
     </div>
   );
 }

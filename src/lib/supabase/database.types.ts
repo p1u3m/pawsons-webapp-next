@@ -299,6 +299,38 @@ export type Database = {
           },
         ];
       };
+      shop_product_images: {
+        Row: {
+          created_at: string;
+          id: number;
+          path: string;
+          product_slug: string;
+          sort_order: number;
+        };
+        Insert: {
+          created_at?: string;
+          id?: never;
+          path: string;
+          product_slug: string;
+          sort_order: number;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          path?: string;
+          product_slug?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_product_images_product_slug_fkey";
+            columns: ["product_slug"];
+            isOneToOne: false;
+            referencedRelation: "shop_products";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
       shop_products: {
         Row: {
           active: boolean;

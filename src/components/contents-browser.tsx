@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { ContentCard } from "@/components/content-card";
+import { LoadMore } from "@/components/load-more";
 import { chipButton } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
 import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
+import { usePaged } from "@/lib/use-paged";
 
 const ALL = "all";
 
@@ -67,6 +69,7 @@ export function ContentsBrowser({
       (category === ALL || p.category === category) &&
       (language === ALL || p.language === language),
   );
+  const paged = usePaged(shown, `${category}|${language}`);
 
   // An option with no posts at all would lead nowhere.
   const categoryOptions: Option[] = [
@@ -130,13 +133,20 @@ export function ContentsBrowser({
           </button>
         </div>
       ) : null}
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        {shown.map((post) => (
+      <ul ref={paged.listRef} className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {paged.visible.map((post) => (
           <li key={post.id} className="min-w-0">
             <ContentCard post={post} />
           </li>
         ))}
       </ul>
+      <LoadMore
+        count={paged.count}
+        total={paged.total}
+        noun="เรื่อง"
+        hasMore={paged.hasMore}
+        onMore={paged.more}
+      />
     </>
   );
 }

@@ -30,3 +30,16 @@ export async function getProduct(slug: string): Promise<ProductRow | null> {
     .maybeSingle();
   return error || !data ? null : data;
 }
+
+/** The paths of a product's extra pictures in display order. Never throws: no pictures on any error. */
+export async function getProductImagePaths(slug: string): Promise<string[]> {
+  if (!isSlug(slug)) return [];
+  const supabase = createPublicClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("shop_product_images")
+    .select("path")
+    .eq("product_slug", slug)
+    .order("sort_order");
+  return error || !data ? [] : data.map((row) => row.path);
+}

@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { loadSupabaseEnv } from "./helpers/env";
+import { skipWhenSamplesPresent } from "./helpers/samples";
 
 const { url, key } = loadSupabaseEnv();
 test.skip(!url || !key, "needs .env.local with the Supabase URL and publishable key");
 
 test("shop: one h1, eight products, each with a price and a link to its page", async ({ page }) => {
+  await skipWhenSamplesPresent();
   await page.goto("/shop");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   const cards = page.locator("main ul a[href^='/shop/']");
@@ -16,6 +18,7 @@ test("shop: one h1, eight products, each with a price and a link to its page", a
 });
 
 test("shop: the kind chips filter the list and the count follows", async ({ page }) => {
+  await skipWhenSamplesPresent();
   await page.goto("/shop");
   const cards = page.locator("main ul a[href^='/shop/']");
   const all = page.getByRole("button", { name: "ทั้งหมด", exact: true });

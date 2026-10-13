@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/states";
 import { CartLink } from "@/components/shop/cart-link";
+import { OrdersLink } from "@/components/shop/orders-link";
 import { ShopBrowser } from "@/components/shop/shop-browser";
 import { getProducts } from "@/lib/shop/products";
 
@@ -20,7 +21,10 @@ export default async function Page() {
             สติ๊กเกอร์และโปสการ์ดตัวเล็ก ๆ ไว้แต่งสมุดหรือส่งความคิดถึง ส่งฟรีทุกออเดอร์
           </p>
         </div>
-        <CartLink />
+        <div className="flex flex-wrap gap-2">
+          <OrdersLink />
+          <CartLink />
+        </div>
       </header>
       {products.length === 0 ? (
         <EmptyState title="ร้านกำลังเตรียมของ" headingLevel={2}>

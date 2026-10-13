@@ -17,4 +17,24 @@ Google sign-in: create an OAuth client (Web application) in Google Cloud Console
 
 Shop payments: put `STRIPE_MODE=sandbox`, a test secret key in `STRIPE_API_KEY` and the webhook signing secret in `STRIPE_WEBHOOK_SECRET` in `.env.local` (and in Vercel). On your machine run `stripe listen --forward-to localhost:3000/api/stripe/webhook` and use the `whsec_` it prints; for the deployed site create a webhook endpoint at `<site>/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. Without these the shop can still be browsed; paying shows a polite message. Test card: `4242 4242 4242 4242`, any future date and CVC.
 
+## Pictures and sample listings
+
+Extra product pictures (the main picture is `shop_products.image_path`; up to 5 more, positions 1 to 5):
+
+```sh
+node scripts/add-shop-product-image.mjs <slug> <file>              # dry run
+node scripts/add-shop-product-image.mjs <slug> <file> --apply      # first free position
+node scripts/add-shop-product-image.mjs <slug> <file> --position 2 --replace --apply
+node scripts/add-shop-product-image.mjs <slug> --remove 2 --apply
+```
+
+To see the "ดูเพิ่ม" button on a short list, add removable sample listings (24 products named `sample-...` and 14 posts titled `[ตัวอย่าง]...`, all without pictures) and take them off again when done:
+
+```sh
+node scripts/seed-sample-listings.mjs --apply
+node scripts/seed-sample-listings.mjs --remove --apply
+```
+
+While samples are on, only the tests that count the real products and posts skip themselves (about 7); the rest still run. `--remove` deletes only rows that are exactly what the script made, never a real row that merely looks similar, and refuses to remove anything when it cannot read the orders.
+
 See `DESIGN.md` for the design system (live example at `/design`) and `docs/superpowers/` for the spec and plans.

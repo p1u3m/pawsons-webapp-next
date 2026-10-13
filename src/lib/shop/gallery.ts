@@ -1,0 +1,24 @@
+import { productImageUrl } from "./images";
+
+export type GalleryImage = { src: string; alt: string };
+
+/**
+ * Every picture of a product in order: the main one, then the extra ones. The first picture is
+ * described by the product's name; the others by "name รูปที่ N จาก M". A path that cannot be turned
+ * into an address is left out. `base` is the Supabase address (the site's own setting by default).
+ */
+export function buildGallery(
+  title: string,
+  mainPath: string | null,
+  extraPaths: string[],
+  base?: string,
+): GalleryImage[] {
+  const sources = [mainPath, ...extraPaths]
+    .filter((path): path is string => Boolean(path))
+    .map((path) => (base === undefined ? productImageUrl(path) : productImageUrl(path, base)))
+    .filter((src): src is string => src !== null);
+  return sources.map((src, i) => ({
+    src,
+    alt: i === 0 ? title : `${title} รูปที่ ${i + 1} จาก ${sources.length}`,
+  }));
+}

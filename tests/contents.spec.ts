@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { loadSupabaseEnv } from "./helpers/env";
+import { skipWhenSamplesPresent } from "./helpers/samples";
 
 const { url, key } = loadSupabaseEnv();
 test.skip(!url || !key, "needs .env.local with the Supabase URL and publishable key");
 
 test("contents: one h1, eight cards, each linking to its own page", async ({ page }) => {
+  await skipWhenSamplesPresent();
   await page.goto("/contents");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   const cards = page.locator("main ul a[href^='/contents/']");
@@ -15,6 +17,7 @@ test("contents: one h1, eight cards, each linking to its own page", async ({ pag
 });
 
 test("contents: the category chips filter the list and say which one is on", async ({ page }) => {
+  await skipWhenSamplesPresent();
   await page.goto("/contents");
   const cards = page.locator("main ul a[href^='/contents/']");
   const all = page.getByRole("button", { name: "ทั้งหมด", exact: true });
@@ -30,6 +33,7 @@ test("contents: the category chips filter the list and say which one is on", asy
 });
 
 test("contents: every card says its language, in that language", async ({ page }) => {
+  await skipWhenSamplesPresent();
   await page.goto("/contents");
   const cards = page.locator("main ul a[href^='/contents/']");
   await expect(cards).toHaveCount(8);
@@ -43,6 +47,7 @@ test("contents: every card says its language, in that language", async ({ page }
 test("contents: one filter bar, the language switch beside the categories, and a live count", async ({
   page,
 }) => {
+  await skipWhenSamplesPresent();
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/contents");
   const categories = page.getByRole("group", { name: "กรองตามหมวด" });
@@ -64,6 +69,7 @@ test("contents: one filter bar, the language switch beside the categories, and a
 });
 
 test("contents: the language chips filter too, together with the category", async ({ page }) => {
+  await skipWhenSamplesPresent();
   await page.goto("/contents");
   const cards = page.locator("main ul a[href^='/contents/']");
   const languages = page.getByRole("group", { name: "กรองตามภาษา" });

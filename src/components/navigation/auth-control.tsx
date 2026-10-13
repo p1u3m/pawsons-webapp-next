@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SignInIcon, SignOutIcon } from "@phosphor-icons/react";
+import { ReceiptIcon, SignInIcon, SignOutIcon } from "@phosphor-icons/react";
 import type { User } from "@supabase/supabase-js";
 import { pillButton } from "@/components/pill-button";
 import {
@@ -71,6 +71,13 @@ function ProfileMenu({ auth, user, side }: { auth: Auth; user: User; side: "top"
         </DropdownMenuLabel>
       </DropdownMenuGroup>
       <DropdownMenuSeparator className="mx-1 my-1 h-px bg-line" />
+      <DropdownMenuItem
+        render={<Link href="/shop/orders" />}
+        className="min-h-11 gap-2.5 rounded-tile px-3 text-body-sm font-medium text-ink focus:bg-paper-soft focus:text-ink"
+      >
+        <ReceiptIcon className="size-[18px]" weight="bold" aria-hidden="true" />
+        ออเดอร์ของฉัน
+      </DropdownMenuItem>
       <DropdownMenuItem
         onClick={auth.signOut}
         className="min-h-11 gap-2.5 rounded-tile px-3 text-body-sm font-medium text-ink focus:bg-paper-soft focus:text-ink"

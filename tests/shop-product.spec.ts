@@ -83,3 +83,16 @@ for (const bad of ["no-such-product", "Bad_Slug", "cart-x", "-start", "a".repeat
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).not.toHaveCount(0);
   });
 }
+
+test("product page: other products to look at, never the same one", async ({ page }) => {
+  await page.goto("/shop/infp-sticker");
+  const section = page.getByRole("region", { name: "สินค้าอื่นที่น่าสนใจ" });
+  await expect(section).toBeVisible();
+  const links = section.locator("a[href^='/shop/']");
+  const count = await links.count();
+  expect(count).toBeGreaterThanOrEqual(1);
+  expect(count).toBeLessThanOrEqual(4);
+  for (const href of await links.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
+    expect(href).not.toBe("/shop/infp-sticker");
+  }
+});
