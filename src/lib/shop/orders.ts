@@ -76,3 +76,14 @@ export function paymentDeadlineNote(createdAtIso: string, now: Date = new Date()
   const minutes = Math.ceil(left / 60_000);
   return `ชำระภายใน ${time} น. (อีกประมาณ ${minutes} นาที) หลังจากนั้นออเดอร์จะถูกยกเลิกให้อัตโนมัติ`;
 }
+
+/** How many orders "my orders" shows on one page. */
+export const ORDERS_PER_PAGE = 20;
+
+/** The `page` of a list from the URL: a whole number from 1 to 10000, otherwise 1. */
+export function parseListPage(raw: string | string[] | undefined): number {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value || !/^[0-9]{1,5}$/.test(value)) return 1;
+  const page = Number(value);
+  return page >= 1 && page <= 10_000 ? page : 1;
+}

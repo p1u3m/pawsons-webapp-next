@@ -219,3 +219,68 @@ test("the result page does not trust the address or someone else's order", async
   await page.goto("/shop/order-result");
   await expect(page.getByRole("heading", { name: NOT_FOUND })).toBeVisible();
 });
+
+test("my orders shows 20 at a time, newest first, with older and newer links", async ({
+  page,
+  context,
+}) => {
+  // A user of its own: the other tests put orders on `me` and `other`.
+  const lister = await createTestUser();
+  const admin = adminClient()!;
+  const rows = Array.from({ length: 23 }, (_, i) => ({
+    id: randomUUID(),
+    user_id: lister.id,
+    email: "e2e@example.test",
+    status: "canceled",
+    subtotal_satang: 5900,
+    discount_satang: 0,
+    total_satang: 5900,
+    stock_reserved: false,
+    created_at: daysAgo(i + 1),
+  }));
+  await admin.from("shop_orders").insert(rows);
+  await signInBrowser(context, lister);
+  await page.goto("/shop/orders");
+  await expect(page.locator("main li a[href^='/shop/orders/']")).toHaveCount(20);
+  await expect(page.locator("main li a[href^='/shop/orders/']").first()).toHaveAttribute(
+    "href",
+    `/shop/orders/${rows[0].id}`,
+  );
+  await expect(page.getByRole("link", { name: "ออเดอร์ที่ใหม่กว่า" })).toHaveCount(0);
+  await page.getByRole("link", { name: "ออเดอร์ที่เก่ากว่า" }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(page.locator("main li a[href^='/shop/orders/']")).toHaveCount(3);
+  await expect(page.getByRole("link", { name: "ออเดอร์ที่เก่ากว่า" })).toHaveCount(0);
+  await page.getByRole("link", { name: "ออเดอร์ที่ใหม่กว่า" }).click();
+  await expect(page.locator("main li a[href^='/shop/orders/']")).toHaveCount(20);
+  await deleteTestUser(lister);
+});
+
+test("cancelling an order that used a code gives the use back", async ({ page, context }) => {
+  const admin = adminClient()!;
+  const code = `E2E${randomUUID().slice(0, 8).toUpperCase()}`;
+  const { data: row } = await admin
+    .from("discount_codes")
+    .insert({ code, kind: "percent", value: 10, max_uses: 5, used_count: 1 })
+    .select("id")
+    .single();
+  const id = await seedOrder(me!.id, { discount_code: code, discount_code_id: row!.id });
+  try {
+    await signInBrowser(context, me!);
+    await page.goto(`/shop/orders/${id}`);
+    await page.getByRole("button", { name: "ยกเลิกออเดอร์" }).click();
+    await page.getByRole("button", { name: "ยืนยันยกเลิก" }).click();
+    await expect(page.getByRole("button", { name: "จ่ายต่อ" })).toHaveCount(0);
+    const { data: after } = await admin
+      .from("discount_codes")
+      .select("used_count")
+      .eq("id", row!.id)
+      .single();
+    expect(after?.used_count).toBe(0);
+  } finally {
+    await admin.from("shop_order_events").delete().eq("order_id", id);
+    await admin.from("shop_order_items").delete().eq("order_id", id);
+    await admin.from("shop_orders").delete().eq("id", id);
+    await admin.from("discount_codes").delete().eq("id", row!.id);
+  }
+});

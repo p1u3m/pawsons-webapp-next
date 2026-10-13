@@ -3,12 +3,18 @@ import { pillButton } from "@/components/pill-button";
 import { OrderStatusPill } from "@/components/shop/order-status";
 import { SignInPrompt } from "@/components/shop/sign-in-prompt";
 import { formatBaht } from "@/lib/shop/money";
-import { formatDateTime, shortOrderId } from "@/lib/shop/orders";
+import { ORDERS_PER_PAGE, formatDateTime, parseListPage, shortOrderId } from "@/lib/shop/orders";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "ออเดอร์ของฉัน" };
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
+  const page = parseListPage((await searchParams).page);
+  const from = (page - 1) * ORDERS_PER_PAGE;
   const supabase = await createClient();
   const user = supabase ? (await supabase.auth.getUser()).data.user : null;
   const orders =
@@ -20,15 +26,21 @@ export default async function Page() {
               "id,status,fulfillment_status,total_satang,created_at,shop_order_items(title,quantity)",
             )
             .order("created_at", { ascending: false })
+            // One extra row tells us whether an older page exists.
+            .range(from, from + ORDERS_PER_PAGE)
         ).data
       : null;
+
+  const shown = orders ? orders.slice(0, ORDERS_PER_PAGE) : null;
+  const hasOlder = (orders?.length ?? 0) > ORDERS_PER_PAGE;
+  const hrefFor = (n: number) => (n <= 1 ? "/shop/orders" : `/shop/orders?page=${n}`);
 
   return (
     <div className="wrap grid gap-6 pt-6 pb-16 md:gap-8 md:pt-10">
       <h1 className="text-[clamp(32px,4.2vw,44px)]">ออเดอร์ของฉัน</h1>
       {!user ? (
         <SignInPrompt next="/shop/orders" />
-      ) : !orders || orders.length === 0 ? (
+      ) : !shown || shown.length === 0 ? (
         <div className="grid justify-items-center gap-3 rounded-card-sm bg-paper-soft px-6 py-12 text-center">
           <p className="text-lead font-semibold">ยังไม่มีออเดอร์</p>
           <p className="text-body-sm text-ink-muted">ของที่สั่งแล้วจะมาอยู่ที่นี่</p>
@@ -38,7 +50,7 @@ export default async function Page() {
         </div>
       ) : (
         <ul className="grid gap-3">
-          {orders.map((order) => (
+          {shown.map((order) => (
             <li key={order.id}>
               <Link
                 href={`/shop/orders/${order.id}`}
@@ -60,6 +72,28 @@ export default async function Page() {
           ))}
         </ul>
       )}
+      {shown && shown.length > 0 && (page > 1 || hasOlder) ? (
+        <nav aria-label="หน้าออเดอร์" className="flex flex-wrap justify-between gap-3">
+          {page > 1 ? (
+            <Link
+              href={hrefFor(page - 1)}
+              className={pillButton({ variant: "secondary", size: "sm" })}
+            >
+              ออเดอร์ที่ใหม่กว่า
+            </Link>
+          ) : (
+            <span />
+          )}
+          {hasOlder ? (
+            <Link
+              href={hrefFor(page + 1)}
+              className={pillButton({ variant: "secondary", size: "sm" })}
+            >
+              ออเดอร์ที่เก่ากว่า
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </div>
   );
 }

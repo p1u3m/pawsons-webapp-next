@@ -3,6 +3,7 @@ import {
   addressLines,
   eventLabel,
   formatDateTime,
+  parseListPage,
   parseOrderId,
   paymentDeadlineNote,
   shortOrderId,
@@ -82,4 +83,12 @@ test("paymentDeadlineNote gives the pay-by time 30 minutes after the order, in T
     "หมดเวลาชำระแล้ว ระบบกำลังยกเลิกออเดอร์นี้ให้อัตโนมัติ",
   );
   expect(paymentDeadlineNote("not a date", before)).toBeNull();
+});
+
+test("parseListPage reads a positive page number and falls back to 1", () => {
+  expect(parseListPage("3")).toBe(3);
+  expect(parseListPage(["2", "5"])).toBe(2);
+  for (const bad of [undefined, "", "0", "-1", "1.5", "abc", "99999999999"]) {
+    expect(parseListPage(bad), String(bad)).toBe(1);
+  }
 });
