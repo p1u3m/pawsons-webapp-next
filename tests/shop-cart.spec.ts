@@ -75,16 +75,14 @@ test("cart: a product that is gone or short on stock is fixed with a note", asyn
   const admin = adminClient();
   test.skip(!admin, "needs SUPABASE_SERVICE_ROLE_KEY to create a product with little stock");
   const slug = `e2e-short-${randomUUID().slice(0, 8)}`;
-  await admin!
-    .from("shop_products")
-    .insert({
-      slug,
-      title: "E2E short",
-      kind: "sticker",
-      price_satang: 5900,
-      stock_qty: 1,
-      is_test: true,
-    });
+  await admin!.from("shop_products").insert({
+    slug,
+    title: "E2E short",
+    kind: "sticker",
+    price_satang: 5900,
+    stock_qty: 1,
+    is_test: true,
+  });
   try {
     await seedCart([
       { slug, quantity: 3 },
