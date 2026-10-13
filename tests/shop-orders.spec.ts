@@ -143,6 +143,7 @@ test("a pending order can be cancelled after a confirmation, once", async ({ pag
   await signInBrowser(context, me!);
   await page.goto(`/shop/orders/${id}`);
   await expect(page.getByRole("button", { name: "จ่ายต่อ" })).toBeVisible();
+  await expect(page.getByTestId("pay-deadline")).toContainText("ชำระภายใน");
   await page.getByRole("button", { name: "ยกเลิกออเดอร์" }).click();
   await expect(page.getByRole("button", { name: "ยืนยันยกเลิก" })).toBeVisible();
   await page.getByRole("button", { name: "ไม่ยกเลิก" }).click();

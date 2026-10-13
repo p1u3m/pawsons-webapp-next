@@ -56,3 +56,23 @@ export function addressLines(raw: unknown): string[] {
     country && country !== "TH" ? country : null,
   ].filter((line): line is string => line !== null);
 }
+
+/** A pending order is cancelled by itself this long after it was made (the Stripe page lives a minute longer). */
+const PAY_WITHIN_MINUTES = 30;
+
+/** The "pay by" line for a pending order, or null when the date is unreadable. */
+export function paymentDeadlineNote(createdAtIso: string, now: Date = new Date()): string | null {
+  const created = new Date(createdAtIso).getTime();
+  if (Number.isNaN(created)) return null;
+  const deadline = created + PAY_WITHIN_MINUTES * 60_000;
+  const left = deadline - now.getTime();
+  if (left <= 0) return "หมดเวลาชำระแล้ว ระบบกำลังยกเลิกออเดอร์นี้ให้อัตโนมัติ";
+  const time = new Intl.DateTimeFormat("th-TH", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "Asia/Bangkok",
+  }).format(new Date(deadline));
+  const minutes = Math.ceil(left / 60_000);
+  return `ชำระภายใน ${time} น. (อีกประมาณ ${minutes} นาที) หลังจากนั้นออเดอร์จะถูกยกเลิกให้อัตโนมัติ`;
+}

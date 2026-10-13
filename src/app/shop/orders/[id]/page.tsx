@@ -9,6 +9,7 @@ import {
   eventLabel,
   formatDateTime,
   parseOrderId,
+  paymentDeadlineNote,
   shortOrderId,
 } from "@/lib/shop/orders";
 import { createClient } from "@/lib/supabase/server";
@@ -64,7 +65,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
       </header>
 
-      {order.status === "pending" ? <OrderActions orderId={order.id} /> : null}
+      {order.status === "pending" ? (
+        <>
+          <p
+            data-testid="pay-deadline"
+            className="rounded-card-sm bg-amber/25 p-4 text-body text-amber-ink"
+          >
+            {paymentDeadlineNote(order.created_at)}
+          </p>
+          <OrderActions orderId={order.id} />
+        </>
+      ) : null}
 
       <section className={card} aria-labelledby="order-items">
         <h2 id="order-items" className="text-title">

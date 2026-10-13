@@ -4,6 +4,7 @@ import {
   eventLabel,
   formatDateTime,
   parseOrderId,
+  paymentDeadlineNote,
   shortOrderId,
   statusLabel,
 } from "../src/lib/shop/orders";
@@ -68,4 +69,17 @@ test("addressLines turns the saved address into lines and copes with gaps", () =
   expect(addressLines({ line1: "5 Rue", country: "FR" })).toEqual(["5 Rue", "FR"]);
   for (const bad of [null, undefined, "x", 5, [], {}])
     expect(addressLines(bad), String(bad)).toEqual([]);
+});
+
+test("paymentDeadlineNote gives the pay-by time 30 minutes after the order, in Thai time", () => {
+  const created = "2026-10-13T10:00:00Z";
+  const before = new Date("2026-10-13T10:05:00Z");
+  expect(paymentDeadlineNote(created, before)).toBe(
+    "ชำระภายใน 17:30 น. (อีกประมาณ 25 นาที) หลังจากนั้นออเดอร์จะถูกยกเลิกให้อัตโนมัติ",
+  );
+  const late = new Date("2026-10-13T10:45:00Z");
+  expect(paymentDeadlineNote(created, late)).toBe(
+    "หมดเวลาชำระแล้ว ระบบกำลังยกเลิกออเดอร์นี้ให้อัตโนมัติ",
+  );
+  expect(paymentDeadlineNote("not a date", before)).toBeNull();
 });
