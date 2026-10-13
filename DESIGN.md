@@ -86,6 +86,8 @@ character swap (GSAP, `HeroChibis`).
 - Quiz: questions live in `src/lib/quiz-config.ts` (add, remove or reorder there; screens and scoring follow). Share: `/share/[type]` previews the exact PNG that `components/share/draw-story-card.ts` draws (house-colour page, one cream card on a ledge, one pattern panel).
 - Characters shown as cards use `CharacterTile` (flat house tint behind the picture); faces use `FriendFace`; English keywords use `Keywords`.
 - `HeroChibis` is the one place that uses GSAP; under reduced motion the swap is a plain fade with no movement.
+- Contents: a list of `ContentCard`s (2 columns on phones, 4 from `md`) under filter chips (`chipButton`, yellow when on). A card is a 4:5 cover; a post without one shows the character's face instead. A post page puts the cover beside the title (or the quote and its author) and links to the character.
+- Sign-in sits at the end of the menu: a secondary pill "เข้าสู่ระบบ" when signed out, the person's picture (or initial) and "ออกจากระบบ" when signed in. On phones it shares the top row with the logo, which moves left at `tiny`.
 
 ## States
 

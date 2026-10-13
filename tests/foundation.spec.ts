@@ -114,6 +114,8 @@ test("button labels stay on one line at 360px", async ({ page }) => {
     const buttons = page
       .locator("main a")
       .filter({ hasText: /Primary|Secondary|Action|ค้นหาเพื่อนของคุณ/ });
+    // count() does not wait: let the page stream past its loading skeleton first.
+    await expect(buttons.first()).toBeVisible();
     const count = await buttons.count();
     expect(count, path).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
