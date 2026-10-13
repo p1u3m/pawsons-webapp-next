@@ -189,16 +189,14 @@ test.describe("signed requests to /api/stripe/webhook", () => {
     const slug = `e2e-wh-${randomUUID().slice(0, 8)}`;
     slugs.push(slug);
     // Stock 3 means 2 pieces are held by the order below (it started at 5).
-    await admin!
-      .from("shop_products")
-      .insert({
-        slug,
-        title: "E2E webhook",
-        kind: "sticker",
-        price_satang: 5900,
-        stock_qty: 3,
-        is_test: true,
-      });
+    await admin!.from("shop_products").insert({
+      slug,
+      title: "E2E webhook",
+      kind: "sticker",
+      price_satang: 5900,
+      stock_qty: 3,
+      is_test: true,
+    });
     const id = randomUUID();
     const sessionId = `cs_test_e2e_${randomUUID().slice(0, 8)}`;
     await admin!.from("shop_orders").insert({
@@ -210,15 +208,13 @@ test.describe("signed requests to /api/stripe/webhook", () => {
       stripe_session_id: sessionId,
       stock_reserved: status === "pending",
     });
-    await admin!
-      .from("shop_order_items")
-      .insert({
-        order_id: id,
-        product_slug: slug,
-        title: "E2E webhook",
-        unit_price_satang: 5900,
-        quantity: 2,
-      });
+    await admin!.from("shop_order_items").insert({
+      order_id: id,
+      product_slug: slug,
+      title: "E2E webhook",
+      unit_price_satang: 5900,
+      quantity: 2,
+    });
     return { id, sessionId, slug };
   }
 
