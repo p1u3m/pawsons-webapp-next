@@ -4,6 +4,7 @@ import { BackButton, ChipLink } from "@/components/paper-ui";
 import { Card, CardLink } from "@/components/card";
 import { Keywords } from "@/components/character-ui";
 import { ContentCard } from "@/components/content-card";
+import { ProductCard } from "@/components/shop/product-card";
 import { IconDisc, pillButton } from "@/components/pill-button";
 import { Bone, EmptyState, LoadingStatus } from "@/components/states";
 import {
@@ -16,6 +17,7 @@ import {
 } from "@/components/tiles";
 import { houseSigilSrc, houses } from "@/lib/data";
 import type { ContentRow } from "@/lib/posts";
+import type { ProductRow } from "@/lib/shop/types";
 import { cn } from "@/lib/utils";
 
 // A living style guide for the team. Internal, so its labels are English.
@@ -45,6 +47,22 @@ const sizes = [
   ["text-title", "title 24"],
   ["text-heading", "heading 32"],
 ];
+
+const sampleProduct: ProductRow = {
+  slug: "sample",
+  title: "INTJ · Sticker",
+  description: "",
+  kind: "sticker",
+  character_type: "INTJ",
+  price_satang: 5900,
+  stock_qty: 10,
+  active: true,
+  is_test: false,
+  sort_order: 100,
+  image_path: null,
+  created_at: "2026-01-01T00:00:00Z",
+  updated_at: "2026-01-01T00:00:00Z",
+};
 
 const samplePost: ContentRow = {
   id: 0,
@@ -152,6 +170,42 @@ export default function DesignPage() {
             </PatternTile>
           ))}
         </div>
+      </Group>
+
+      <Group title="Product card">
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <li>
+            <ProductCard
+              data-testid="product-card-nopicture"
+              product={{ ...sampleProduct, slug: "sample-1", is_test: true }}
+            />
+          </li>
+          <li>
+            <ProductCard
+              data-testid="product-card-soldout"
+              product={{
+                ...sampleProduct,
+                slug: "sample-2",
+                title: "ISFP · Postcard",
+                kind: "postcard",
+                character_type: "ISFP",
+                price_satang: 7900,
+                stock_qty: 0,
+              }}
+            />
+          </li>
+          <li>
+            <ProductCard
+              product={{
+                ...sampleProduct,
+                slug: "sample-3",
+                title:
+                  "A very long product name that has to wrap inside the card without widening it",
+                price_satang: 129900,
+              }}
+            />
+          </li>
+        </ul>
       </Group>
 
       <Group title="Content card">

@@ -25,8 +25,17 @@ Read `DESIGN.md` for the design system and `docs/superpowers/specs/` for the des
 
 - Clients live in `src/lib/supabase/`. Public reads use `createPublicClient()` (no cookies) so those pages stay static; `server.ts` (cookies) is for route handlers and actions; `client.ts` is the browser client.
 - Migrations live in `supabase/migrations/`, named with the exact version MCP `list_migrations` reports, with SQL tests in `supabase/tests/` (run with MCP `execute_sql`; passing ends in `TEST_OK`). Run the security and performance advisors after each one.
-- `SUPABASE_SERVICE_ROLE_KEY` is for `scripts/` only; never import it from app code.
+- `SUPABASE_SERVICE_ROLE_KEY` is for `scripts/` and for `src/lib/supabase/service.ts`, which only the Stripe webhook route may import (`tests/service-client-use.spec.ts` enforces it). Never import it anywhere else.
 - `npm test` needs `.env.local`; the tests that use the database skip themselves without it.
+
+## Shop and Stripe
+
+- Money is whole satang and is decided in the database only (`shop_quote`, `shop_place_order`, `private.discount_amount`). The browser sends slugs and quantities; Stripe is asked for exactly the order's total (`assertOrderAddsUp`, a one-off `amount_off` coupon for a discount).
+- Reach Stripe only through `getStripeClient()` (`src/lib/stripe/server.ts`): it refuses a key that does not match `STRIPE_MODE` (`sandbox` = `sk_test_`, `live` = `sk_live_`). Never print or commit keys; check variable names and key prefixes only.
+- Orders change state only through the database functions: members through `shop_place_order`, `shop_cancel_my_order`, `shop_attach_session`; the webhook through `shop_mark_paid` and `shop_expire_order`. Cancelling gives stock and the code use back exactly once.
+- The Stripe account is shared with the old shop: the webhook acts only on sessions whose metadata has `app = pawsons-next`.
+- `/shop/[slug]` answers a real 404 for slugs that cannot be sold (check with `PW_PROD=1` against `next start -p 3100`; the dev server streams 200). The per-visitor order pages show the not-found page with `noindex` but answer 200 (streaming).
+- `stripe@23` has no `payment_method_types` on Checkout sessions: use `allowed_payment_method_types`.
 
 ## Checks before finishing
 

@@ -1,0 +1,58 @@
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** An order id from a URL, or null for anything that is not a UUID. */
+export function parseOrderId(raw: string): string | null {
+  return UUID.test(raw) ? raw.toLowerCase() : null;
+}
+
+const STATUS: Record<string, string> = {
+  pending: "รอชำระเงิน",
+  paid: "ชำระเงินแล้ว",
+  canceled: "ยกเลิกแล้ว",
+};
+
+export function statusLabel(status: string, fulfillment?: string | null): string {
+  if (status === "paid" && fulfillment === "shipped") return "จัดส่งแล้ว";
+  return STATUS[status] ?? status;
+}
+
+export function shortOrderId(id: string): string {
+  return id.slice(0, 8).toUpperCase();
+}
+
+const EVENTS: Record<string, string> = {
+  created: "สร้างออเดอร์",
+  paid: "ชำระเงินแล้ว",
+  canceled: "ยกเลิกออเดอร์",
+};
+
+/** The Thai name of an order event. Events that are only for the shop's own checks return null. */
+export function eventLabel(kind: string): string | null {
+  return EVENTS[kind] ?? null;
+}
+
+export function formatDateTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("th-TH", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Bangkok",
+  }).format(date);
+}
+
+const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+
+/** The saved shipping address as lines to print. */
+export function addressLines(raw: unknown): string[] {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return [];
+  const a = raw as Record<string, unknown>;
+  const place = [text(a.city), text(a.state), text(a.postal_code)].filter(Boolean).join(" ");
+  const country = text(a.country);
+  return [
+    text(a.line1),
+    text(a.line2),
+    place || null,
+    country && country !== "TH" ? country : null,
+  ].filter((line): line is string => line !== null);
+}

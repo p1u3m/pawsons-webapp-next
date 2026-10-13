@@ -79,6 +79,42 @@ export type Database = {
           },
         ];
       };
+      discount_codes: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          expires_at: string | null;
+          id: string;
+          kind: string;
+          max_uses: number | null;
+          used_count: number;
+          value: number;
+        };
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          kind: string;
+          max_uses?: number | null;
+          used_count?: number;
+          value: number;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          kind?: string;
+          max_uses?: number | null;
+          used_count?: number;
+          value?: number;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -106,12 +142,242 @@ export type Database = {
         };
         Relationships: [];
       };
+      shop_order_events: {
+        Row: {
+          actor: string;
+          created_at: string;
+          id: number;
+          kind: string;
+          order_id: string;
+        };
+        Insert: {
+          actor?: string;
+          created_at?: string;
+          id?: never;
+          kind: string;
+          order_id: string;
+        };
+        Update: {
+          actor?: string;
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          order_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_order_events_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_order_items: {
+        Row: {
+          id: number;
+          order_id: string;
+          product_slug: string;
+          quantity: number;
+          title: string;
+          unit_price_satang: number;
+        };
+        Insert: {
+          id?: never;
+          order_id: string;
+          product_slug: string;
+          quantity: number;
+          title: string;
+          unit_price_satang: number;
+        };
+        Update: {
+          id?: never;
+          order_id?: string;
+          product_slug?: string;
+          quantity?: number;
+          title?: string;
+          unit_price_satang?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_order_items_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_orders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_orders: {
+        Row: {
+          carrier: string | null;
+          created_at: string;
+          customer_name: string | null;
+          discount_code: string | null;
+          discount_code_id: string | null;
+          discount_satang: number;
+          email: string | null;
+          fulfillment_status: string;
+          id: string;
+          paid_at: string | null;
+          phone: string | null;
+          shipped_at: string | null;
+          shipping_address: Json | null;
+          status: string;
+          stock_reserved: boolean;
+          stripe_checkout_url: string | null;
+          stripe_session_id: string | null;
+          subtotal_satang: number;
+          total_satang: number;
+          tracking_number: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          carrier?: string | null;
+          created_at?: string;
+          customer_name?: string | null;
+          discount_code?: string | null;
+          discount_code_id?: string | null;
+          discount_satang?: number;
+          email?: string | null;
+          fulfillment_status?: string;
+          id?: string;
+          paid_at?: string | null;
+          phone?: string | null;
+          shipped_at?: string | null;
+          shipping_address?: Json | null;
+          status?: string;
+          stock_reserved?: boolean;
+          stripe_checkout_url?: string | null;
+          stripe_session_id?: string | null;
+          subtotal_satang: number;
+          total_satang: number;
+          tracking_number?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          carrier?: string | null;
+          created_at?: string;
+          customer_name?: string | null;
+          discount_code?: string | null;
+          discount_code_id?: string | null;
+          discount_satang?: number;
+          email?: string | null;
+          fulfillment_status?: string;
+          id?: string;
+          paid_at?: string | null;
+          phone?: string | null;
+          shipped_at?: string | null;
+          shipping_address?: Json | null;
+          status?: string;
+          stock_reserved?: boolean;
+          stripe_checkout_url?: string | null;
+          stripe_session_id?: string | null;
+          subtotal_satang?: number;
+          total_satang?: number;
+          tracking_number?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_orders_discount_code_id_fkey";
+            columns: ["discount_code_id"];
+            isOneToOne: false;
+            referencedRelation: "discount_codes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shop_orders_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      shop_products: {
+        Row: {
+          active: boolean;
+          character_type: string | null;
+          created_at: string;
+          description: string;
+          image_path: string | null;
+          is_test: boolean;
+          kind: string;
+          price_satang: number;
+          slug: string;
+          sort_order: number;
+          stock_qty: number;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          character_type?: string | null;
+          created_at?: string;
+          description?: string;
+          image_path?: string | null;
+          is_test?: boolean;
+          kind: string;
+          price_satang: number;
+          slug: string;
+          sort_order?: number;
+          stock_qty?: number;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          character_type?: string | null;
+          created_at?: string;
+          description?: string;
+          image_path?: string | null;
+          is_test?: boolean;
+          kind?: string;
+          price_satang?: number;
+          slug?: string;
+          sort_order?: number;
+          stock_qty?: number;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      shop_attach_session: {
+        Args: { p_order_id: string; p_session_id: string; p_url: string };
+        Returns: boolean;
+      };
+      shop_cancel_my_order: { Args: { p_order_id: string }; Returns: boolean };
+      shop_expire_order: {
+        Args: { p_order_id: string; p_session_id: string };
+        Returns: boolean;
+      };
+      shop_mark_paid: {
+        Args: {
+          p_address?: Json;
+          p_amount_total: number;
+          p_email?: string;
+          p_name?: string;
+          p_order_id: string;
+          p_phone?: string;
+          p_session_id: string;
+        };
+        Returns: string;
+      };
+      shop_place_order: {
+        Args: { p_code?: string; p_items: Json; p_live?: boolean };
+        Returns: string;
+      };
+      shop_quote: { Args: { p_code?: string; p_items: Json }; Returns: Json };
     };
     Enums: {
       [_ in never]: never;

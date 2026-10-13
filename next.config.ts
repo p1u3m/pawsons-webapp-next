@@ -6,15 +6,13 @@ const nextConfig: NextConfig = {
   // Hide the dev "N" badge: it covers the mobile bottom nav.
   devIndicators: false,
   images: {
-    // Cover pictures live in the public content-images bucket of the project.
+    // Cover and product pictures live in public buckets of the project.
     remotePatterns: supabaseUrl
-      ? [
-          {
-            protocol: "https",
-            hostname: new URL(supabaseUrl).hostname,
-            pathname: "/storage/v1/object/public/content-images/**",
-          },
-        ]
+      ? ["content-images", "shop-product-images"].map((bucket) => ({
+          protocol: "https" as const,
+          hostname: new URL(supabaseUrl).hostname,
+          pathname: `/storage/v1/object/public/${bucket}/**`,
+        }))
       : [],
   },
 };

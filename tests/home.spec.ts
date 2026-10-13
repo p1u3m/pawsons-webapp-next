@@ -17,14 +17,15 @@ test("home: headline and one primary button to the quiz, with a way to every fri
   );
 });
 
-test("home: the page content links to no page that does not exist yet (only the menu does)", async ({
-  page,
-}) => {
+test("home: every link in the page content leads to a page that exists", async ({ page }) => {
   await page.goto("/");
   const hrefs = await page
     .locator("main a[href^='/']")
-    .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-  for (const href of hrefs) expect(href, String(href)).not.toMatch(/^\/shop/);
+    .evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+  for (const href of [...new Set(hrefs)]) {
+    const response = await page.request.get(href);
+    expect(response.status(), href).toBeLessThan(400);
+  }
 });
 
 test("home: the text tile is a flat pastel tile, not a cream card on a ledge", async ({ page }) => {
@@ -54,9 +55,8 @@ test("the chibis really swap to other friends, with no console errors", async ({
     if (m.type() === "error" && !m.text().startsWith("Failed to load resource"))
       errors.push(m.text());
   });
-  // The menu links /shop on purpose: it 404s until phase 4 adds it.
   page.on("response", (r) => {
-    if (r.status() >= 400 && !/\/shop(\?|$)/.test(r.url())) errors.push(`${r.status()} ${r.url()}`);
+    if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
   });
   await page.goto("/");
   const group = page.getByRole("img", { name: /^Pawsons:/ });
