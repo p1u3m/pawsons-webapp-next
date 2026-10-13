@@ -24,7 +24,7 @@ export type Quote = {
   discount_satang: number;
   total_satang: number;
   code: string | null;
-  code_error: "invalid_code" | null;
+  code_error: "invalid_code" | "login_required" | null;
 };
 
 export type CheckoutResult =
@@ -97,6 +97,9 @@ export function parseQuote(raw: unknown): Quote | null {
     discount_satang: discount,
     total_satang: total,
     code: text(raw.code),
-    code_error: raw.code_error === "invalid_code" ? "invalid_code" : null,
+    code_error:
+      raw.code_error === "invalid_code" || raw.code_error === "login_required"
+        ? raw.code_error
+        : null,
   };
 }

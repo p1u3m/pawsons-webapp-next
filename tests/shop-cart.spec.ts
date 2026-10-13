@@ -108,12 +108,41 @@ test("cart: a product that is gone or short on stock is fixed with a note", asyn
   }
 });
 
-test("cart: a discount code takes money off, and a wrong one says so", async ({ page }) => {
+test("cart: a visitor is asked to sign in before a code is checked, and sees no discount", async ({
+  page,
+}) => {
   const admin = adminClient();
   test.skip(!admin, "needs SUPABASE_SERVICE_ROLE_KEY to create a discount code");
   const code = `E2E${randomUUID().slice(0, 8).toUpperCase()}`;
   await admin!.from("discount_codes").insert({ code, kind: "percent", value: 10 });
   try {
+    await seedCart([{ slug: "infp-sticker", quantity: 2 }])(page);
+    await page.goto("/shop/cart");
+    await expect(page.getByTestId("cart-total")).toHaveText("฿118");
+    for (const typed of [code, "NOSUCHCODE"]) {
+      await page.getByLabel("โค้ดส่วนลด").fill(typed);
+      await page.getByRole("button", { name: "ใช้โค้ด" }).click();
+      await expect(page.getByText("เข้าสู่ระบบก่อน")).toBeVisible();
+      await expect(page.getByText("โค้ดนี้ใช้ไม่ได้")).toHaveCount(0);
+      await expect(page.getByTestId("cart-discount")).toHaveCount(0);
+      await expect(page.getByTestId("cart-total")).toHaveText("฿118");
+    }
+  } finally {
+    await admin!.from("discount_codes").delete().eq("code", code);
+  }
+});
+
+test("cart: signed in, a discount code takes money off, and a wrong one says so", async ({
+  page,
+  context,
+}) => {
+  const admin = adminClient();
+  test.skip(!admin, "needs SUPABASE_SERVICE_ROLE_KEY to create a discount code");
+  const user = await createTestUser();
+  const code = `E2E${randomUUID().slice(0, 8).toUpperCase()}`;
+  await admin!.from("discount_codes").insert({ code, kind: "percent", value: 10 });
+  try {
+    await signInBrowser(context, user);
     await seedCart([{ slug: "infp-sticker", quantity: 2 }])(page);
     await page.goto("/shop/cart");
     await expect(page.getByTestId("cart-total")).toHaveText("฿118");
@@ -129,6 +158,7 @@ test("cart: a discount code takes money off, and a wrong one says so", async ({ 
     await expect(page.getByTestId("cart-discount")).toContainText("฿11.80");
     await expect(page.getByTestId("cart-total")).toHaveText("฿106.20");
   } finally {
+    await deleteTestUser(user);
     await admin!.from("discount_codes").delete().eq("code", code);
   }
 });

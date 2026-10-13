@@ -98,3 +98,9 @@
 Supabase advisors เตือนระดับ WARN (`anon_security_definer_function_executable` / `authenticated_security_definer_function_executable`) สำหรับ `shop_quote`, `shop_place_order`, `shop_cancel_my_order`, `shop_attach_session` เป็นการออกแบบที่ตั้งใจ: ฟังก์ชันเหล่านี้คือทางเขียนเดียวของร้าน แต่ละตัวตรวจ `auth.uid()` เองหรืออ่านอย่างเดียว และไม่มีทางเขียนตารางตรง ส่วน `shop_mark_paid` และ `shop_expire_order` เรียกได้เฉพาะ service role (เทสต์ SQL ยืนยัน) INFO เรื่อง `discount_codes` ไม่มี policy ก็ตั้งใจ: โค้ดส่วนลดเข้าถึงผ่านฟังก์ชันเท่านั้น
 
 หน้าออเดอร์ของแต่ละคน (`/shop/orders/[id]`, `/shop/order-result`) ตอบ HTTP 200 พร้อมหน้า not-found และ `noindex` เมื่อเป็นออเดอร์ของคนอื่น ไม่มี หรือ id ผิดรูป เพราะเป็นหน้าที่เรนเดอร์ต่อผู้เข้าชมและ Next เริ่ม stream ก่อนตรวจ (ไม่มีข้อมูลรั่ว) ส่วน `/shop/[slug]` ตอบ 404 จริง
+
+### ปิดช่องเดารหัสส่วนลด (migration `20261013172207_shop_quote_login_for_codes`)
+
+`shop_quote` เป็นฟังก์ชันเดียวที่เปิดให้ anon เรียก (ตะกร้าต้องดูราคาได้ก่อนล็อกอิน) จึงเคยเป็นช่องให้ใครก็ลองเดารหัสส่วนลดได้ไม่จำกัด ตอนนี้คนที่ยังไม่ล็อกอินเห็นราคาได้เหมือนเดิม แต่ถ้าส่งรหัสมาจะได้ `code_error = 'login_required'` ทุกกรณี ไม่ว่ารหัสถูกหรือผิด (จึงไม่บอกว่ารหัสไหนมีอยู่) และไม่มีส่วนลด ตะกร้าแสดง "เข้าสู่ระบบก่อน แล้วค่อยใช้โค้ดส่วนลดได้นะ" คนที่ล็อกอินแล้วใช้รหัสได้เหมือนเดิม
+
+คำเตือน advisor ที่เหลือ (`shop_quote` สำหรับ anon, และ `shop_quote`, `shop_place_order`, `shop_cancel_my_order`, `shop_attach_session` สำหรับคนล็อกอิน) ตั้งใจให้คงไว้: ทุกตัวเป็นทางเขียนเดียวของร้านและตรวจ `auth.uid()` เอง การเปลี่ยนเป็น `SECURITY INVOKER` ต้องเปิด policy เขียนให้ผู้ใช้ทุกคน และการย้ายไป service role ขัดกับกติกาที่ใช้ service role เฉพาะ webhook ตารางสิทธิ์เรียกฟังก์ชันทั้งหมดมีเทสต์ยืนยันใน `supabase/tests/shop-functions.sql` (หัวข้อ 10)

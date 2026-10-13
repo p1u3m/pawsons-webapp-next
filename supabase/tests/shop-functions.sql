@@ -27,6 +27,7 @@ begin
     ('ZZLIM', 'amount', 500, 1, 0, null, true);
 
   -- 1. quote: totals, codes, rounding, stock, bad input
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   q := public.shop_quote('[{"slug":"zz-a","quantity":2},{"slug":"zz-b","quantity":1}]', null);
   assert (q->>'subtotal_satang')::int = 18000, 'subtotal';
   assert (q->>'total_satang')::int = 18000, 'total without a code';
@@ -58,6 +59,17 @@ begin
     q := public.shop_quote(res::jsonb, null);
     assert q->>'error' = 'invalid_items', 'invalid items ' || res;
   end loop;
+
+  -- 1b. a visitor who is not signed in gets prices but cannot test codes (no guessing codes anonymously)
+  perform set_config('request.jwt.claims', '', true);
+  q := public.shop_quote('[{"slug":"zz-a","quantity":2},{"slug":"zz-b","quantity":1}]', null);
+  assert (q->>'total_satang')::int = 18000 and q->>'code_error' is null, 'a visitor sees prices';
+  q := public.shop_quote('[{"slug":"zz-a","quantity":2},{"slug":"zz-b","quantity":1}]', 'ZZPCT10');
+  assert q->>'code_error' = 'login_required', 'a visitor is asked to sign in, got ' || coalesce(q->>'code_error', 'null');
+  assert (q->>'discount_satang')::int = 0 and q->>'code' is null and (q->>'total_satang')::int = 18000, 'a visitor gets no discount';
+  q := public.shop_quote('[{"slug":"zz-a","quantity":1}]', 'NOPE12');
+  assert q->>'code_error' = 'login_required', 'a wrong code tells a visitor nothing more than a right one';
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
 
   -- 2. visitors cannot place or cancel orders, and members cannot mark paid
   execute 'set local role anon';
@@ -188,6 +200,21 @@ begin
   select count(*) into n from public.shop_orders;
   assert n = 0, 'b sees no orders, saw ' || n;
   execute 'reset role';
+
+  -- 10. who may call what: the only public door is the quote; payment changes are the service role's alone
+  assert (select count(*) from (values
+      ('public.shop_quote(jsonb,text)', true, true, true),
+      ('public.shop_place_order(jsonb,text,boolean)', false, true, true),
+      ('public.shop_cancel_my_order(uuid)', false, true, true),
+      ('public.shop_attach_session(uuid,text,text)', false, true, true),
+      ('public.shop_mark_paid(uuid,text,integer,text,text,text,jsonb)', false, false, true),
+      ('public.shop_expire_order(uuid,text)', false, false, true),
+      ('private.cancel_order(uuid,text)', false, false, false)
+    ) as t(fn, can_anon, can_member, can_service)
+    where has_function_privilege('anon', t.fn, 'execute') = t.can_anon
+      and has_function_privilege('authenticated', t.fn, 'execute') = t.can_member
+      and has_function_privilege('service_role', t.fn, 'execute') = t.can_service) = 7,
+    'function privileges differ from the design';
 
   raise exception 'TEST_OK';
 end $$;

@@ -276,7 +276,10 @@ export function CartView() {
           </div>
           {codeNote || quote?.code_error ? (
             <p role="alert" className="text-body-sm text-danger-ink">
-              {codeNote ?? "โค้ดนี้ใช้ไม่ได้ อาจหมดอายุหรือใช้ครบแล้ว"}
+              {codeNote ??
+                (quote?.code_error === "login_required"
+                  ? "เข้าสู่ระบบก่อน แล้วค่อยใช้โค้ดส่วนลดได้นะ"
+                  : "โค้ดนี้ใช้ไม่ได้ อาจหมดอายุหรือใช้ครบแล้ว")}
             </p>
           ) : null}
         </form>
