@@ -42,6 +42,7 @@
 | `shop_quote(p_items, p_code)` | ใครก็ได้ (อ่านอย่างเดียว) | คืนบรรทัดสินค้า (ชื่อ ราคา รูป ของที่เหลือ) ยอดย่อย ส่วนลด ยอดสุทธิ หรือรหัสข้อผิดพลาด ใช้แสดงตะกร้า |
 | `shop_place_order(p_items, p_code, p_live)` | ผู้ใช้ที่ล็อกอิน (ใช้ `auth.uid()`) | ล็อกสต็อกและหักทันที, บันทึกรายการ, นับการใช้โค้ด 1 ครั้ง, สร้างออเดอร์ `pending` `p_live` ส่งมาจาก `STRIPE_MODE = live` และเมื่อเป็นจริงจะปฏิเสธสินค้า `is_test` |
 | `shop_cancel_my_order(p_order_id)` | ผู้ใช้ (เจ้าของ) | ยกเลิกออเดอร์ `pending` ของตัวเอง |
+| `shop_attach_session(p_order_id, p_session_id, p_url)` | ผู้ใช้ (เจ้าของ) | บันทึก Stripe session ลงออเดอร์ `pending` ของตัวเองได้ครั้งเดียว (ผู้ใช้ไม่มีสิทธิ์แก้ตารางตรง) |
 | `shop_mark_paid(...)` | webhook (service role เท่านั้น) | ตั้ง `paid` พร้อมชื่อ เบอร์ ที่อยู่ จาก Stripe ถ้าไม่ใช่ `pending` จะไม่ทำซ้ำ |
 | `shop_expire_order(p_order_id)` | webhook (service role เท่านั้น) | ยกเลิกเมื่อ session หมดอายุ |
 
