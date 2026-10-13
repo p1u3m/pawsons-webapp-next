@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FriendFace } from "@/components/character-ui";
+import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { houseVars } from "@/components/tiles";
 import { getCharacter } from "@/lib/data";
 import { languageOf, type ContentRow } from "@/lib/posts";
@@ -25,7 +25,7 @@ export function LanguageTag({ code, className }: { code: string; className?: str
 }
 
 /**
- * One post: a 4:5 picture (or the character's face while it has none), the
+ * One post: a 4:5 picture (or a quiet icon while it has none), the
  * title or quote, and who it is about. Safe in server and client components.
  */
 export function ContentCard({
@@ -57,11 +57,9 @@ export function ContentCard({
             sizes="(max-width: 767px) 45vw, 240px"
             className="object-cover"
           />
-        ) : c ? (
-          <span className="absolute inset-0 grid place-items-center">
-            <FriendFace type={c.type} className="w-1/2" />
-          </span>
-        ) : null}
+        ) : (
+          <PicturePlaceholder />
+        )}
       </span>
       {/* grid-cols-1 caps the track at the card width: a long title wraps instead of widening it. */}
       <span className="grid grid-cols-1 gap-1.5 px-1.5 pt-2.5 pb-1.5 md:px-2 md:pt-3.5 md:pb-2">

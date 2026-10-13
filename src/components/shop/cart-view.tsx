@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TrashIcon } from "@phosphor-icons/react";
 import { startCheckout } from "@/app/shop/actions";
-import { FriendFace } from "@/components/character-ui";
+import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { pillButton, textLink } from "@/components/pill-button";
 import { QuantityStepper } from "@/components/shop/quantity-stepper";
 import { Bone } from "@/components/states";
@@ -32,11 +32,9 @@ function LinePicture({ line }: { line: QuoteLine }) {
     >
       {src ? (
         <Image src={src} alt="" fill sizes="96px" className="object-cover" />
-      ) : line.character_type ? (
-        <span className="absolute inset-0 grid place-items-center">
-          <FriendFace type={line.character_type} className="w-3/4" />
-        </span>
-      ) : null}
+      ) : (
+        <PicturePlaceholder className="size-1/3" />
+      )}
     </Link>
   );
 }

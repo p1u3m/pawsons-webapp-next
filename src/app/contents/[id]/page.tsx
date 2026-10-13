@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { FriendFace, characterHref } from "@/components/character-ui";
 import { LanguageTag } from "@/components/content-card";
 import { BackButton } from "@/components/paper-ui";
+import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { getCategories, getContent, getContents } from "@/lib/contents";
 import { getCharacter } from "@/lib/data";
 import { layoutOf, parseContentId } from "@/lib/posts";
@@ -46,11 +47,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               sizes="(max-width: 767px) 92vw, 380px"
               className="object-cover"
             />
-          ) : c ? (
-            <span className="absolute inset-0 grid place-items-center">
-              <FriendFace type={c.type} className="w-1/2" />
-            </span>
-          ) : null}
+          ) : (
+            <PicturePlaceholder />
+          )}
         </div>
         <div className="grid gap-4">
           <LanguageTag code={post.language} className="justify-self-start" />

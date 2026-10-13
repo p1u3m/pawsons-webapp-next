@@ -84,9 +84,7 @@ test("design page: a sold out product and one without a picture read clearly", a
   await expect(soldOut).toBeVisible();
   await expect(soldOut.getByText("หมด", { exact: true })).toBeVisible();
   const noPicture = page.getByTestId("product-card-nopicture");
-  await expect(noPicture.locator("img")).toHaveCount(1);
-  expect(
-    await noPicture.locator("img").evaluate((i: HTMLImageElement) => i.naturalWidth),
-  ).toBeGreaterThan(0);
+  await expect(noPicture.locator("img")).toHaveCount(0);
+  await expect(noPicture.locator("[data-placeholder] svg")).toBeVisible();
   await expect(noPicture.getByText("ทดสอบ")).toBeVisible();
 });

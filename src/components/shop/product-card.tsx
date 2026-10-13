@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FriendFace } from "@/components/character-ui";
+import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { houseVars } from "@/components/tiles";
 import { getCharacter } from "@/lib/data";
 import { productImageUrl } from "@/lib/shop/images";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const pill = "rounded-full bg-paper-soft px-2 py-0.5 font-semibold text-ink-soft";
 
 /**
- * One product: a square picture (or the character's face while it has none), the name,
+ * One product: a square picture (or a quiet icon while it has none), the name,
  * what it is and the price. Safe in server and client components.
  */
 export function ProductCard({
@@ -46,11 +46,9 @@ export function ProductCard({
             sizes="(max-width: 767px) 45vw, 240px"
             className={cn("object-cover", soldOut && "opacity-60")}
           />
-        ) : c ? (
-          <span className="absolute inset-0 grid place-items-center">
-            <FriendFace type={c.type} className="w-1/2" />
-          </span>
-        ) : null}
+        ) : (
+          <PicturePlaceholder />
+        )}
         {soldOut ? (
           <span className="absolute top-2 left-2 rounded-full bg-ink px-2.5 py-0.5 text-caption font-semibold text-cream">
             หมด

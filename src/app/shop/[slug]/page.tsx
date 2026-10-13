@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FriendFace, characterHref } from "@/components/character-ui";
 import { BackButton } from "@/components/paper-ui";
+import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { CartLink } from "@/components/shop/cart-link";
 import { getCharacter } from "@/lib/data";
@@ -48,11 +49,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               sizes="(max-width: 767px) 92vw, 380px"
               className="object-cover"
             />
-          ) : c ? (
-            <span className="absolute inset-0 grid place-items-center">
-              <FriendFace type={c.type} className="w-1/2" />
-            </span>
-          ) : null}
+          ) : (
+            <PicturePlaceholder />
+          )}
         </div>
         <div className="grid gap-4">
           <div className="flex flex-wrap gap-2">
