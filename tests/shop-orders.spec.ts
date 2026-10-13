@@ -284,3 +284,32 @@ test("cancelling an order that used a code gives the use back", async ({ page, c
     await admin.from("discount_codes").delete().eq("id", row!.id);
   }
 });
+
+test("an address with two identical lines shows both and raises no React warning", async ({
+  page,
+  context,
+}) => {
+  const id = await seedOrder(me!.id, {
+    status: "paid",
+    customer_name: "Same Lines",
+    shipping_address: {
+      line1: "test",
+      line2: "test",
+      city: "test",
+      state: "test",
+      postal_code: "56110",
+      country: "TH",
+    },
+    paid_at: new Date().toISOString(),
+  });
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
+  await signInBrowser(context, me!);
+  await page.goto(`/shop/orders/${id}`);
+  await expect(page.getByText("Same Lines")).toBeVisible();
+  await expect(page.getByText("test", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("test test 56110")).toBeVisible();
+  expect(problems.filter((p) => /same key|unique "key"/i.test(p))).toEqual([]);
+});
