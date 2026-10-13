@@ -1,0 +1,91 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { FriendFace, characterHref } from "@/components/character-ui";
+import { BackButton } from "@/components/paper-ui";
+import { getCategories, getContent, getContents } from "@/lib/contents";
+import { getCharacter } from "@/lib/data";
+import { layoutOf, parseContentId } from "@/lib/posts";
+
+// New posts appear without a rebuild: unknown ids render on demand, then are cached.
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return (await getContents()).map((post) => ({ id: String(post.id) }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const id = parseContentId((await params).id);
+  const post = id ? await getContent(id) : null;
+  return { title: post ? post.title.slice(0, 60) : "Contents" };
+}
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const id = parseContentId((await params).id);
+  if (id === null) notFound();
+  const [post, categories] = await Promise.all([getContent(id), getCategories()]);
+  if (!post) notFound();
+
+  const quote = layoutOf(post.category, categories) === "quote";
+  const c = getCharacter(post.character_type);
+
+  return (
+    <div className="wrap page-top pb-16">
+      <BackButton href="/contents" label="กลับไปหน้าเรื่องเล็ก ๆ" />
+      <article className="mx-auto mt-6 grid max-w-[920px] items-start gap-8 md:grid-cols-[minmax(0,380px)_1fr] md:gap-14">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-card-sm bg-paper-soft">
+          {post.cover_image_url ? (
+            <Image
+              src={post.cover_image_url}
+              alt=""
+              fill
+              preload
+              sizes="(max-width: 767px) 92vw, 380px"
+              className="object-cover"
+            />
+          ) : c ? (
+            <span className="absolute inset-0 grid place-items-center">
+              <FriendFace type={c.type} className="w-1/2" />
+            </span>
+          ) : null}
+        </div>
+        <div className="grid gap-4">
+          {quote ? (
+            <>
+              <h1 lang="en" className="text-[clamp(28px,3.6vw,40px)] leading-[1.35] text-balance">
+                “{post.title}”
+              </h1>
+              {post.quote_author ? (
+                <p lang="en" className="text-lead text-ink-muted">
+                  {post.quote_author}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <h1 className="text-[clamp(28px,3.6vw,40px)] leading-[1.25] text-balance">
+                {post.title}
+              </h1>
+              {post.body_1 ? (
+                <p className="text-lead text-ink-soft text-pretty">{post.body_1}</p>
+              ) : null}
+              {post.body_2 ? (
+                <p className="text-body text-ink-soft text-pretty">{post.body_2}</p>
+              ) : null}
+            </>
+          )}
+          {c ? (
+            <Link
+              href={characterHref(c)}
+              className="mt-2 inline-flex min-h-11 items-center gap-3 justify-self-start rounded-full bg-cream py-1.5 pr-4 pl-1.5 text-body-sm font-semibold press-card [--depth:3px]"
+            >
+              <FriendFace type={c.type} className="w-9 rounded-full" />
+              <span lang="en">{c.name}</span>
+              <span className="text-ink-muted">{c.type}</span>
+            </Link>
+          ) : null}
+        </div>
+      </article>
+    </div>
+  );
+}

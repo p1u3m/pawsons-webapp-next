@@ -68,3 +68,42 @@ test("design page: a post without a cover shows the character's face, not an emp
   ).toBeGreaterThan(0);
   await expect(card.getByText("INTJ")).toBeVisible();
 });
+
+test("a post page shows its title, who it is about and a way back", async ({ page }) => {
+  await page.goto("/contents");
+  const first = page.locator("main ul a[href^='/contents/']").first();
+  const href = (await first.getAttribute("href"))!;
+  await first.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /กลับ/ })).toHaveAttribute("href", "/contents");
+  await expect(page.locator("main a[href^='/characters/']")).toHaveCount(1);
+});
+
+test("a quote post shows the quote and its author; a situation shows its two lines", async ({
+  page,
+}) => {
+  await page.goto("/contents");
+  await page.getByRole("button", { name: "คำคม" }).click();
+  await page.locator("main ul a[href^='/contents/']").first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("“");
+  await page.goBack();
+  await page.getByRole("button", { name: "สถานการณ์" }).click();
+  await page.locator("main ul a[href^='/contents/']").first().click();
+  await expect(page.locator("main article p")).not.toHaveCount(0);
+});
+
+// This route keeps dynamicParams on, so posts added later get a page without a rebuild.
+// A production server renders an unknown id fully and answers 404. The dev server streams
+// every page (status fixed at 200 first), so there the check is the noindex not-found page.
+// Run with PW_PROD=1 against `next start -p 3100` to check the real status.
+const prod = process.env.PW_PROD === "1";
+
+for (const bad of ["abc", "0", "-1", "1.5", "99999999999", "2147483648", "999999"]) {
+  test(`a post id that cannot exist answers 404: /contents/${bad}`, async ({ page }) => {
+    const response = await page.goto(`/contents/${bad}`);
+    if (prod) expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "ดูเหมือนเราจะหลงทางนิดหน่อย" })).toBeVisible();
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).not.toHaveCount(0);
+  });
+}
