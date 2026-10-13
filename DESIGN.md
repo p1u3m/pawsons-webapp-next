@@ -87,7 +87,7 @@ character swap (GSAP, `HeroChibis`).
 - Characters shown as cards use `CharacterTile` (flat house tint behind the picture); faces use `FriendFace`; English keywords use `Keywords`.
 - `HeroChibis` is the one place that uses GSAP; under reduced motion the swap is a plain fade with no movement.
 - Contents: a list of `ContentCard`s (2 columns on phones, 4 from `md`) under filter chips (`chipButton`, yellow when on). A card is a 4:5 cover; a post without one shows the character's face instead. A post page puts the cover beside the title (or the quote and its author) and links to the character.
-- Sign-in sits at the end of the menu: a secondary pill "เข้าสู่ระบบ" when signed out, the person's picture (or initial) and "ออกจากระบบ" when signed in. On phones it shares the top row with the logo, which moves left at `tiny`.
+- Account sits at the end of the menu (`auth-control.tsx`). Signed out: a secondary pill "เข้าสู่ระบบ" on desktop, a fifth bottom-nav item on phones. Signed in: the person's picture (or initial) is a button that opens a small cream menu (name, email, "ออกจากระบบ"); on phones it is the fifth bottom-nav item labelled "บัญชี" and the menu opens upward. Sign-out lives only in that menu. The phone top bar holds the logo alone. The menu is the shadcn `dropdown-menu` (Base UI), so keyboard, Escape and focus return come with it.
 
 ## States
 

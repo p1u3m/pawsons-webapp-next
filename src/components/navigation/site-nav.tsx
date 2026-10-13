@@ -3,14 +3,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/lib/auth/use-auth";
 import { cn } from "@/lib/utils";
-import { AuthControl } from "./auth-control";
-import { isNavActive, NAV_LINKS } from "./nav-links";
+import { AuthMenu, AuthNavItem } from "./auth-control";
+import {
+  bottomNavDisc,
+  bottomNavItem,
+  navFocus as focus,
+  isNavActive,
+  NAV_LINKS,
+} from "./nav-links";
 
-const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green";
+type Auth = ReturnType<typeof useAuth>;
 
-/** Desktop (768px and up): floating cream bar with the logo and four links. */
-function Navbar() {
+/** Desktop (768px and up): floating cream bar with the logo, four links and the account. */
+function Navbar({ auth }: { auth: Auth }) {
   const pathname = usePathname();
   return (
     <div className="pointer-events-none sticky top-4 z-50 w-full px-4 max-md:hidden">
@@ -58,7 +65,7 @@ function Navbar() {
             })}
           </ul>
         </nav>
-        <AuthControl />
+        <AuthMenu auth={auth} />
       </header>
     </div>
   );
@@ -67,8 +74,7 @@ function Navbar() {
 /** Phones: the logo on its own row at the top (scrolls away). */
 function MobileTopBar() {
   return (
-    // The logo is centred; on the narrowest phones it moves left so the sign-in pill fits beside it.
-    <div className="relative flex h-14 items-center justify-center tiny:justify-between tiny:px-4 md:hidden">
+    <div className="flex h-14 items-center justify-center md:hidden">
       <Link
         href="/"
         aria-label="Pawsons หน้าแรก"
@@ -82,15 +88,12 @@ function MobileTopBar() {
           className="h-7 w-[125px] object-contain"
         />
       </Link>
-      <div className="absolute right-4 tiny:static">
-        <AuthControl />
-      </div>
     </div>
   );
 }
 
-/** Phones: floating bar at the bottom with the four links. */
-function BottomNav() {
+/** Phones: floating bar at the bottom with the four links and the account. */
+function BottomNav({ auth }: { auth: Auth }) {
   const pathname = usePathname();
   return (
     <nav
@@ -105,16 +108,10 @@ function BottomNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "group flex min-h-[60px] flex-col items-center justify-center gap-0.5 rounded-full",
-                  focus,
-                )}
+                className={cn(bottomNavItem, focus)}
               >
                 <span
-                  className={cn(
-                    "flex h-8 w-14 items-center justify-center rounded-full",
-                    active ? "bg-sun text-sun-ink" : "text-ink-muted",
-                  )}
+                  className={cn(bottomNavDisc, active ? "bg-sun text-sun-ink" : "text-ink-muted")}
                 >
                   <Icon size={22} aria-hidden="true" weight={active ? "fill" : "bold"} />
                 </span>
@@ -130,17 +127,22 @@ function BottomNav() {
             </li>
           );
         })}
+        <li className="flex-1">
+          <AuthNavItem auth={auth} />
+        </li>
       </ul>
     </nav>
   );
 }
 
 export function SiteNav() {
+  // One session read for both bars; public pages stay static because it runs in the browser.
+  const auth = useAuth();
   return (
     <>
-      <Navbar />
+      <Navbar auth={auth} />
       <MobileTopBar />
-      <BottomNav />
+      <BottomNav auth={auth} />
     </>
   );
 }
