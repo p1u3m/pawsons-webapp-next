@@ -1,0 +1,145 @@
+import { notFound } from "next/navigation";
+import { BackButton } from "@/components/paper-ui";
+import { OrderActions } from "@/components/shop/order-actions";
+import { OrderStatusPill } from "@/components/shop/order-status";
+import { SignInPrompt } from "@/components/shop/sign-in-prompt";
+import { formatBaht } from "@/lib/shop/money";
+import {
+  addressLines,
+  eventLabel,
+  formatDateTime,
+  parseOrderId,
+  shortOrderId,
+} from "@/lib/shop/orders";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata = { title: "ออเดอร์" };
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const id = parseOrderId((await params).id);
+  if (!id) notFound();
+
+  const supabase = await createClient();
+  const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+  const shell = (children: React.ReactNode) => (
+    <div className="wrap page-top pb-16">
+      <BackButton href="/shop/orders" label="กลับไปออเดอร์ของฉัน" />
+      <div className="mx-auto mt-6 grid max-w-[720px] gap-6">{children}</div>
+    </div>
+  );
+  if (!supabase || !user) return shell(<SignInPrompt next={`/shop/orders/${id}`} />);
+
+  // RLS lets a member read only their own orders: anything else comes back empty.
+  const [{ data: order }, { data: items }, { data: events }] = await Promise.all([
+    supabase.from("shop_orders").select("*").eq("id", id).maybeSingle(),
+    supabase
+      .from("shop_order_items")
+      .select("product_slug,title,unit_price_satang,quantity")
+      .eq("order_id", id)
+      .order("id"),
+    supabase
+      .from("shop_order_events")
+      .select("kind,created_at")
+      .eq("order_id", id)
+      .order("created_at"),
+  ]);
+  if (!order) notFound();
+
+  const address = addressLines(order.shipping_address);
+  const history = (events ?? []).flatMap((event) => {
+    const label = eventLabel(event.kind);
+    return label ? [{ label, at: event.created_at }] : [];
+  });
+  const card = "grid gap-3 rounded-card-sm bg-cream p-4 md:p-5";
+
+  return shell(
+    <>
+      <header className="grid gap-2">
+        <h1 className="text-[clamp(28px,3.6vw,40px)] leading-[1.25]">
+          ออเดอร์ #{shortOrderId(order.id)}
+        </h1>
+        <div className="flex flex-wrap items-center gap-3 text-body-sm text-ink-muted">
+          <OrderStatusPill status={order.status} fulfillment={order.fulfillment_status} />
+          <span>{formatDateTime(order.created_at)}</span>
+        </div>
+      </header>
+
+      {order.status === "pending" ? <OrderActions orderId={order.id} /> : null}
+
+      <section className={card} aria-labelledby="order-items">
+        <h2 id="order-items" className="text-title">
+          รายการ
+        </h2>
+        <ul className="grid gap-2">
+          {(items ?? []).map((item) => (
+            <li key={item.product_slug} className="flex justify-between gap-3 text-body">
+              <span className="min-w-0 wrap-break-word">
+                {item.title} × {item.quantity}
+              </span>
+              <span className="shrink-0 font-semibold">
+                {formatBaht(item.unit_price_satang * item.quantity)}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <dl className="grid gap-2 border-t border-line pt-3 text-body">
+          <div className="flex justify-between gap-3">
+            <dt>ยอดสินค้า</dt>
+            <dd>{formatBaht(order.subtotal_satang)}</dd>
+          </div>
+          {order.discount_satang > 0 ? (
+            <div className="flex justify-between gap-3 text-green-ink">
+              <dt>ส่วนลด ({order.discount_code})</dt>
+              <dd>-{formatBaht(order.discount_satang)}</dd>
+            </div>
+          ) : null}
+          <div className="flex justify-between gap-3">
+            <dt>ค่าส่ง</dt>
+            <dd>ส่งฟรี</dd>
+          </div>
+          <div className="flex justify-between gap-3 text-lead font-bold">
+            <dt>ยอดสุทธิ</dt>
+            <dd data-testid="order-total">{formatBaht(order.total_satang)}</dd>
+          </div>
+        </dl>
+      </section>
+
+      {address.length > 0 || order.customer_name ? (
+        <section className={card} aria-labelledby="order-ship">
+          <h2 id="order-ship" className="text-title">
+            จัดส่งถึง
+          </h2>
+          <p className="grid gap-1 text-body">
+            {order.customer_name ? (
+              <span className="font-semibold">{order.customer_name}</span>
+            ) : null}
+            {order.phone ? <span>{order.phone}</span> : null}
+            {address.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </p>
+          {order.tracking_number ? (
+            <p className="text-body-sm text-ink-muted">
+              พัสดุ: {order.carrier ? `${order.carrier} ` : ""}
+              {order.tracking_number}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      <section className={card} aria-labelledby="order-history">
+        <h2 id="order-history" className="text-title">
+          ความคืบหน้า
+        </h2>
+        <ol className="grid gap-1 text-body-sm">
+          {history.map((event, i) => (
+            <li key={i} className="flex justify-between gap-3">
+              <span className="font-semibold">{event.label}</span>
+              <span className="text-ink-muted">{formatDateTime(event.at)}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>,
+  );
+}
