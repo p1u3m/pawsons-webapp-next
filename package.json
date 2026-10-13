@@ -8,7 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "check:design": "node scripts/check-design.mjs",
-    "test:scripts": "node --test scripts/design-rules.test.mjs",
+    "test:scripts": "node --test scripts/*.test.mjs",
     "test": "playwright test",
     "shoot": "node scripts/shoot.mjs",
     "format": "prettier --write src tests scripts playwright.config.ts"
