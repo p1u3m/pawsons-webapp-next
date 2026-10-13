@@ -35,6 +35,6 @@ node scripts/seed-sample-listings.mjs --apply
 node scripts/seed-sample-listings.mjs --remove --apply
 ```
 
-While samples are on, the tests that count the real products and posts skip themselves.
+While samples are on, only the tests that count the real products and posts skip themselves (about 7); the rest still run. `--remove` deletes only rows that are exactly what the script made, never a real row that merely looks similar, and refuses to remove anything when it cannot read the orders.
 
 See `DESIGN.md` for the design system (live example at `/design`) and `docs/superpowers/` for the spec and plans.

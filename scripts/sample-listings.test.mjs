@@ -45,11 +45,51 @@ test("samplePosts needs at least one category", () => {
   assert.throws(() => samplePosts([]), /categor/);
 });
 
-test("only rows with the marker count as samples, so real rows are never removed", () => {
-  assert.equal(isSampleProduct({ slug: "sample-3", is_test: true }), true);
-  assert.equal(isSampleProduct({ slug: "sample-3", is_test: false }), false);
+test("only rows that are exactly what the script made count as samples", () => {
+  const first = sampleProducts()[0];
+  assert.equal(isSampleProduct({ slug: first.slug, is_test: true }), true);
+  assert.equal(isSampleProduct({ slug: first.slug, is_test: false }), false);
   assert.equal(isSampleProduct({ slug: "infp-sticker", is_test: true }), false);
-  assert.equal(isSamplePost({ title: "[ตัวอย่าง] เรื่องที่ 1" }), true);
-  assert.equal(isSamplePost({ title: "เรื่องจริง [ตัวอย่าง]" }), false);
-  assert.equal(isSamplePost({ title: "" }), false);
+  const post = samplePosts(["situation"])[0];
+  assert.equal(isSamplePost({ title: post.title, body_1: post.body_1 }), true);
+  assert.equal(isSamplePost({ title: "เรื่องจริง [ตัวอย่าง]", body_1: post.body_1 }), false);
+  assert.equal(isSamplePost({ title: "", body_1: "" }), false);
+});
+
+import { productsToInsert, safeToRemove } from "./lib/sample-listings.mjs";
+
+test("a real product or post that only looks like a sample is never treated as one", () => {
+  const generated = sampleProducts()[0];
+  // Same slug and flag as a generated sample: a sample.
+  assert.equal(isSampleProduct({ slug: generated.slug, is_test: true }), true);
+  // A real product that merely starts with the prefix is not.
+  assert.equal(isSampleProduct({ slug: "sample-real-thing", is_test: true }), false);
+  // A post with the marker in its title but not one of the generated titles is not.
+  assert.equal(
+    isSamplePost({ title: "[ตัวอย่าง] บทความจริงที่แอดมินเขียนเอง", body_1: "x" }),
+    false,
+  );
+  const post = samplePosts(["situation"])[0];
+  assert.equal(isSamplePost({ title: post.title, body_1: post.body_1 }), true);
+  // Right title but a body somebody edited: left alone.
+  assert.equal(isSamplePost({ title: post.title, body_1: "edited by hand" }), false);
+});
+
+test("removal fails closed: an unreadable orders query removes nothing, orders keep their products", () => {
+  assert.throws(() => safeToRemove(["sample-01"], null, { message: "network down" }), /order/i);
+  assert.deepEqual(
+    safeToRemove(["sample-01", "sample-02", "sample-03"], [{ product_slug: "sample-02" }], null),
+    ["sample-01", "sample-03"],
+  );
+  assert.deepEqual(safeToRemove(["sample-01"], [], null), ["sample-01"]);
+  assert.deepEqual(safeToRemove(["sample-01"], null, null), ["sample-01"]);
+});
+
+test("adding samples never overwrites an existing product, and refuses a real one in the way", () => {
+  const generated = sampleProducts(3);
+  assert.deepEqual(productsToInsert([], generated), generated);
+  const mine = [{ slug: generated[0].slug, is_test: true }];
+  assert.deepEqual(productsToInsert(mine, generated), generated.slice(1));
+  const real = [{ slug: generated[1].slug, is_test: false }];
+  assert.throws(() => productsToInsert(real, generated), /real product/);
 });

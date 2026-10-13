@@ -65,10 +65,38 @@ export function samplePosts(categorySlugs, count = 14) {
   });
 }
 
+// A row counts as a sample only when it is exactly what this script makes: the whole slug (or the
+// whole title and body) must match, not just the marker, so a real row that looks similar is safe.
+const SAMPLE_SLUGS = new Set(sampleProducts().map((p) => p.slug));
+const SAMPLE_BODIES = new Map(samplePosts(["x"]).map((p) => [p.title, p.body_1]));
+
 export const isSampleProduct = (row) =>
-  typeof row.slug === "string" &&
-  row.slug.startsWith(SAMPLE_PRODUCT_PREFIX) &&
-  row.is_test === true;
+  typeof row.slug === "string" && SAMPLE_SLUGS.has(row.slug) && row.is_test === true;
 
 export const isSamplePost = (row) =>
-  typeof row.title === "string" && row.title.startsWith(SAMPLE_POST_PREFIX);
+  typeof row.title === "string" &&
+  SAMPLE_BODIES.has(row.title) &&
+  SAMPLE_BODIES.get(row.title) === row.body_1;
+
+/**
+ * Slugs that may be removed: those no order mentions. An unreadable orders query is an error, never
+ * "no orders": removing is refused when we cannot see the orders.
+ */
+export function safeToRemove(slugs, orderRows, error) {
+  if (error)
+    throw new Error(`Cannot read the order items, so nothing is removed: ${error.message}`);
+  const ordered = new Set((orderRows ?? []).map((r) => r.product_slug));
+  return slugs.filter((slug) => !ordered.has(slug));
+}
+
+/** The generated products that are not on the shelf yet. A real product in the way is an error. */
+export function productsToInsert(existingRows, generated) {
+  const have = new Map(existingRows.map((r) => [r.slug, r]));
+  for (const product of generated) {
+    const row = have.get(product.slug);
+    if (row && row.is_test !== true) {
+      throw new Error(`"${product.slug}" is a real product; not overwriting it`);
+    }
+  }
+  return generated.filter((product) => !have.has(product.slug));
+}

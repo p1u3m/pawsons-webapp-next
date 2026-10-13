@@ -36,7 +36,7 @@ Read `DESIGN.md` for the design system and `docs/superpowers/specs/` for the des
 - The Stripe account is shared with the old shop: the webhook acts only on sessions whose metadata has `app = pawsons-next`.
 - `/shop/[slug]` answers a real 404 for slugs that cannot be sold (check with `PW_PROD=1` against `next start -p 3100`; the dev server streams 200). The per-visitor order pages show the not-found page with `noindex` but answer 200 (streaming).
 - `stripe@23` has no `payment_method_types` on Checkout sessions: use `allowed_payment_method_types`.
-- Extra product pictures are rows in `shop_product_images` (written only by `scripts/add-shop-product-image.mjs`, positions 1 to 5). Sample listings carry the markers `sample-` (slug) and `[ตัวอย่าง]` (post title): run `node scripts/seed-sample-listings.mjs --remove --apply` before `npm test` counts real data (the counting tests skip themselves while samples are on).
+- Extra product pictures are rows in `shop_product_images` (written only by `scripts/add-shop-product-image.mjs`, positions 1 to 5). Sample listings carry the markers `sample-` (slug) and `[ตัวอย่าง]` (post title): run `node scripts/seed-sample-listings.mjs --remove --apply` before `npm test` counts real data (only the tests that count real products and posts skip themselves while samples are on).
 
 ## Checks before finishing
 

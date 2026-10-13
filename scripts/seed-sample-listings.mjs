@@ -11,6 +11,8 @@ import {
   SAMPLE_PRODUCT_PREFIX,
   isSamplePost,
   isSampleProduct,
+  productsToInsert,
+  safeToRemove,
   samplePosts,
   sampleProducts,
 } from "./lib/sample-listings.mjs";
@@ -38,15 +40,18 @@ if (remove) {
     .like("slug", `${SAMPLE_PRODUCT_PREFIX}%`);
   check(pe, "Cannot list the sample products");
   const mine = products.filter(isSampleProduct).map((p) => p.slug);
-  const { data: ordered } = apply
-    ? await db.from("shop_order_items").select("product_slug").in("product_slug", mine)
-    : { data: [] };
-  const inOrders = new Set((ordered ?? []).map((r) => r.product_slug));
-  const removable = mine.filter((slug) => !inOrders.has(slug));
-  for (const slug of inOrders) console.log(`keeping ${slug}: an order mentions it`);
+  // Orders are read with the key in use; an unreadable answer stops the removal (never "no orders").
+  const { data: ordered, error: orderError } = await db
+    .from("shop_order_items")
+    .select("product_slug")
+    .in("product_slug", mine);
+  const removable = safeToRemove(mine, ordered, apply ? orderError : null);
+  for (const slug of mine.filter((s) => !removable.includes(s))) {
+    console.log(`keeping ${slug}: an order mentions it`);
+  }
   const { data: posts, error: oe } = await db
     .from("contents")
-    .select("id,title")
+    .select("id,title,body_1")
     .like("title", `${SAMPLE_POST_PREFIX}%`);
   check(oe, "Cannot list the sample posts");
   const postIds = posts.filter(isSamplePost).map((p) => p.id);
@@ -77,17 +82,26 @@ if (remove) {
     `${apply ? "adding" : "would add"} ${products.length} products and ${posts.length} posts (all marked as samples)`,
   );
   if (apply) {
-    check(
-      (await db.from("shop_products").upsert(products, { onConflict: "slug" })).error,
-      "Cannot write products",
-    );
+    const { data: onShelf, error: shelfError } = await db
+      .from("shop_products")
+      .select("slug,is_test")
+      .in(
+        "slug",
+        products.map((p) => p.slug),
+      );
+    check(shelfError, "Cannot read the shelf");
+    const fresh = productsToInsert(onShelf, products);
+    if (fresh.length)
+      check((await db.from("shop_products").insert(fresh)).error, "Cannot write products");
     const { data: have } = await db
       .from("contents")
       .select("title")
       .like("title", `${SAMPLE_POST_PREFIX}%`);
     const titles = new Set((have ?? []).map((r) => r.title));
-    const fresh = posts.filter((p) => !titles.has(p.title));
-    if (fresh.length) check((await db.from("contents").insert(fresh)).error, "Cannot write posts");
+    const freshPosts = posts.filter((p) => !titles.has(p.title));
+    if (freshPosts.length) {
+      check((await db.from("contents").insert(freshPosts)).error, "Cannot write posts");
+    }
     console.log(
       "done. Remember: tests that count products or posts skip themselves until you run --remove --apply",
     );
