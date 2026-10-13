@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { AuthControl } from "./auth-control";
 import { isNavActive, NAV_LINKS } from "./nav-links";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green";
@@ -57,6 +58,7 @@ function Navbar() {
             })}
           </ul>
         </nav>
+        <AuthControl />
       </header>
     </div>
   );
@@ -65,7 +67,8 @@ function Navbar() {
 /** Phones: the logo on its own row at the top (scrolls away). */
 function MobileTopBar() {
   return (
-    <div className="flex h-14 items-center justify-center md:hidden">
+    // The logo is centred; on the narrowest phones it moves left so the sign-in pill fits beside it.
+    <div className="relative flex h-14 items-center justify-center tiny:justify-between tiny:px-4 md:hidden">
       <Link
         href="/"
         aria-label="Pawsons หน้าแรก"
@@ -79,6 +82,9 @@ function MobileTopBar() {
           className="h-7 w-[125px] object-contain"
         />
       </Link>
+      <div className="absolute right-4 tiny:static">
+        <AuthControl />
+      </div>
     </div>
   );
 }

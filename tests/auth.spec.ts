@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { safeNext } from "../src/lib/auth/safe-next";
 import { loadSupabaseEnv } from "./helpers/env";
+import { avatarUrl, displayName } from "../src/lib/auth/display";
 
 test("safeNext keeps same-site paths and replaces everything else", () => {
   expect(safeNext("/contents")).toBe("/contents");
@@ -77,4 +78,50 @@ test("the sign-in result page speaks Thai and offers a way on", async ({ page })
   await expect(page.getByRole("link", { name: "กลับหน้าแรก" })).toHaveAttribute("href", "/");
   await page.goto("/auth/complete");
   await expect(page.getByRole("heading", { name: "เข้าสู่ระบบไม่สำเร็จ" })).toBeVisible();
+});
+
+test("displayName and avatarUrl cope with Google accounts that share little", () => {
+  expect(displayName({ email: "a@x.com", user_metadata: { full_name: "Ada Lovelace" } })).toBe(
+    "Ada Lovelace",
+  );
+  expect(displayName({ email: "a@x.com", user_metadata: { name: "Ada" } })).toBe("Ada");
+  expect(displayName({ email: "ada.l@x.com", user_metadata: {} })).toBe("ada.l");
+  expect(displayName({ email: null, user_metadata: {} })).toBe("เพื่อน");
+  expect(displayName({})).toBe("เพื่อน");
+  expect(displayName({ user_metadata: { full_name: "   " } })).toBe("เพื่อน");
+  expect(avatarUrl({ user_metadata: { avatar_url: "https://x.test/a.png" } })).toBe(
+    "https://x.test/a.png",
+  );
+  expect(avatarUrl({ user_metadata: { avatar_url: "javascript:alert(1)" } })).toBeNull();
+  expect(avatarUrl({ user_metadata: {} })).toBeNull();
+  expect(avatarUrl({})).toBeNull();
+});
+
+test("signed out: a sign-in link that brings the visitor back to this page, on phones and desktop", async ({
+  page,
+}) => {
+  await page.goto("/contents");
+  const signIn = page.getByRole("link", { name: "เข้าสู่ระบบ" });
+  await expect(signIn).toBeVisible();
+  await expect(signIn).toHaveAttribute("href", "/auth/google?next=%2Fcontents");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/houses");
+  await expect(page.getByRole("link", { name: "เข้าสู่ระบบ" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "เข้าสู่ระบบ" })).toHaveAttribute(
+    "href",
+    "/auth/google?next=%2Fhouses",
+  );
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("the sign-in link is a big enough target and has no sign-out button before sign-in", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const box = await page.getByRole("link", { name: "เข้าสู่ระบบ" }).boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+  await expect(page.getByRole("button", { name: "ออกจากระบบ" })).toHaveCount(0);
 });
