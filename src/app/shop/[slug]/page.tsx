@@ -6,11 +6,13 @@ import { BackButton } from "@/components/paper-ui";
 import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { CartLink } from "@/components/shop/cart-link";
+import { RecommendedProducts } from "@/components/shop/recommended-products";
 import { getCharacter } from "@/lib/data";
 import { productImageUrl } from "@/lib/shop/images";
 import { kindLabel } from "@/lib/shop/kinds";
 import { formatBaht } from "@/lib/shop/money";
 import { getProduct, getProducts } from "@/lib/shop/products";
+import { pickRecommended } from "@/lib/shop/recommend";
 
 // New products appear without a rebuild: unknown slugs render on demand, then are cached.
 export const revalidate = 300;
@@ -27,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
+  const recommended = pickRecommended(product, await getProducts());
 
   const c = product.character_type ? getCharacter(product.character_type) : undefined;
   const src = productImageUrl(product.image_path);
@@ -83,6 +86,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           ) : null}
         </div>
       </article>
+      <RecommendedProducts products={recommended} />
     </div>
   );
 }
