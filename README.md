@@ -7,12 +7,14 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-Routes: `/`, `/characters`, `/characters/[type]`, `/houses`, `/houses/[house]`, `/quiz`, `/results/[type]`, `/share/[type]`, `/contents`, `/contents/[id]`, the sign-in routes `/auth/google`, `/auth/callback`, `/auth/complete`, and `/design` (style guide). `/shop` comes in a later phase.
+Routes: `/`, `/characters`, `/characters/[type]`, `/houses`, `/houses/[house]`, `/quiz`, `/results/[type]`, `/share/[type]`, `/contents`, `/contents/[id]`, the sign-in routes `/auth/google`, `/auth/callback`, `/auth/complete`, and `/design` (style guide). The shop adds `/shop`, `/shop/[slug]`, `/shop/cart`, `/shop/orders`, `/shop/orders/[id]`, `/shop/order-result` and the Stripe webhook `/api/stripe/webhook`.
 
 ## Setup
 
 Copy `.env.local.example` to `.env.local` and fill in the project URL and publishable key (Supabase Dashboard, Project Settings, API Keys). Without it the site still builds and runs, with an empty contents page and sign-in turned off.
 
 Google sign-in: create an OAuth client (Web application) in Google Cloud Console with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, enable the Google provider in Supabase (Authentication, Sign In / Providers) with its client ID and secret, and add `http://localhost:3000/**` to the redirect URLs (Authentication, URL Configuration).
+
+Shop payments: put `STRIPE_MODE=sandbox`, a test secret key in `STRIPE_API_KEY` and the webhook signing secret in `STRIPE_WEBHOOK_SECRET` in `.env.local` (and in Vercel). On your machine run `stripe listen --forward-to localhost:3000/api/stripe/webhook` and use the `whsec_` it prints; for the deployed site create a webhook endpoint at `<site>/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. Without these the shop can still be browsed; paying shows a polite message. Test card: `4242 4242 4242 4242`, any future date and CVC.
 
 See `DESIGN.md` for the design system (live example at `/design`) and `docs/superpowers/` for the spec and plans.
