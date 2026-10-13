@@ -38,6 +38,7 @@ export type Database = {
           cover_image_url: string | null;
           created_at: string;
           id: number;
+          language: string;
           quote_author: string | null;
           situation_no: number | null;
           title: string;
@@ -50,6 +51,7 @@ export type Database = {
           cover_image_url?: string | null;
           created_at?: string;
           id?: number;
+          language?: string;
           quote_author?: string | null;
           situation_no?: number | null;
           title: string;
@@ -62,6 +64,7 @@ export type Database = {
           cover_image_url?: string | null;
           created_at?: string;
           id?: number;
+          language?: string;
           quote_author?: string | null;
           situation_no?: number | null;
           title?: string;

@@ -3,8 +3,26 @@ import Link from "next/link";
 import { FriendFace } from "@/components/character-ui";
 import { houseVars } from "@/components/tiles";
 import { getCharacter } from "@/lib/data";
-import type { ContentRow, PostLayout } from "@/lib/posts";
+import { languageOf, type ContentRow } from "@/lib/posts";
 import { cn } from "@/lib/utils";
+
+/** A small pill naming the language a post is written in, in that language. */
+export function LanguageTag({ code, className }: { code: string; className?: string }) {
+  const language = languageOf(code);
+  if (!language) return null;
+  return (
+    <span
+      lang={language.code}
+      data-language={language.code}
+      className={cn(
+        "shrink-0 rounded-full bg-paper-soft px-2 py-0.5 text-caption font-semibold text-ink-soft",
+        className,
+      )}
+    >
+      {language.label}
+    </span>
+  );
+}
 
 /**
  * One post: a 4:5 picture (or the character's face while it has none), the
@@ -12,12 +30,10 @@ import { cn } from "@/lib/utils";
  */
 export function ContentCard({
   post,
-  layout,
   className,
   ...rest
 }: {
   post: ContentRow;
-  layout: PostLayout;
   className?: string;
   "data-testid"?: string;
 }) {
@@ -50,20 +66,24 @@ export function ContentCard({
       {/* grid-cols-1 caps the track at the card width: a long title wraps instead of widening it. */}
       <span className="grid grid-cols-1 gap-1.5 px-1.5 pt-2.5 pb-1.5 md:px-2 md:pt-3.5 md:pb-2">
         <span
-          lang={layout === "quote" ? "en" : undefined}
+          lang={post.language === "en" ? "en" : undefined}
           className="line-clamp-3 text-body font-bold text-pretty wrap-break-word"
         >
           {post.title}
         </span>
-        <span className="flex items-center justify-between gap-2 text-caption text-ink-muted">
+        <span className="grid gap-1.5 text-caption text-ink-muted">
           <span lang="en" className="truncate">
             {post.quote_author ?? c?.name}
           </span>
-          {c ? (
-            <span className="shrink-0 rounded-full bg-(--band) px-2 py-0.5 font-bold text-(--house-ink)">
-              {c.type}
-            </span>
-          ) : null}
+          {/* Under the name, not on the cover: many covers carry their own words in the corners. */}
+          <span className="flex flex-wrap items-center gap-1">
+            <LanguageTag code={post.language} />
+            {c ? (
+              <span className="shrink-0 rounded-full bg-(--band) px-2 py-0.5 font-bold text-(--house-ink)">
+                {c.type}
+              </span>
+            ) : null}
+          </span>
         </span>
       </span>
     </Link>

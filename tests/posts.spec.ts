@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { layoutOf, parseContentId, type CategoryRow } from "../src/lib/posts";
+import { languageOf, layoutOf, parseContentId, type CategoryRow } from "../src/lib/posts";
 
 test("parseContentId accepts only whole positive 32-bit numbers", () => {
   expect(parseContentId("17")).toBe(17);
@@ -30,4 +30,11 @@ test("layoutOf falls back to the situation layout", () => {
   expect(layoutOf("situation", categories)).toBe("situation");
   expect(layoutOf("gone", categories)).toBe("situation");
   expect(layoutOf("quote", [])).toBe("situation");
+});
+
+test("languageOf names each language in itself and knows only th and en", () => {
+  expect(languageOf("th")).toEqual({ code: "th", label: "ไทย" });
+  expect(languageOf("en")).toEqual({ code: "en", label: "English" });
+  expect(languageOf("jp")).toBeNull();
+  expect(languageOf("")).toBeNull();
 });

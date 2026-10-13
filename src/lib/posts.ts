@@ -17,3 +17,16 @@ export function parseContentId(raw: string): number | null {
 export function layoutOf(slug: string, categories: readonly CategoryRow[]): PostLayout {
   return categories.find((c) => c.slug === slug)?.layout === "quote" ? "quote" : "situation";
 }
+
+/** The languages a post can be written in, each named in itself. */
+export const LANGUAGES = [
+  { code: "th", label: "ไทย" },
+  { code: "en", label: "English" },
+] as const;
+
+export type Language = (typeof LANGUAGES)[number];
+
+/** The language for a code from the database, or null for one the site does not know. */
+export function languageOf(code: string): Language | null {
+  return LANGUAGES.find((l) => l.code === code) ?? null;
+}

@@ -57,6 +57,7 @@ const samplePost: ContentRow = {
   quote_author: null,
   cover_image_url: null,
   created_at: "2026-01-01T00:00:00Z",
+  language: "th",
 };
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
@@ -157,7 +158,6 @@ export default function DesignPage() {
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           <li>
             <ContentCard
-              layout="situation"
               post={{
                 ...samplePost,
                 id: 1,
@@ -169,11 +169,11 @@ export default function DesignPage() {
           </li>
           <li>
             <ContentCard
-              layout="quote"
               post={{
                 ...samplePost,
                 id: 2,
                 category: "quote",
+                language: "en",
                 cover_image_url: "/characters/01_INTJ.png",
                 character_type: "INTJ",
                 title: "Not all those who wander are lost.",
@@ -184,7 +184,6 @@ export default function DesignPage() {
           <li>
             <ContentCard
               data-testid="content-card-nocover"
-              layout="situation"
               post={{
                 ...samplePost,
                 id: 3,

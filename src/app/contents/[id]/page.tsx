@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FriendFace, characterHref } from "@/components/character-ui";
+import { LanguageTag } from "@/components/content-card";
 import { BackButton } from "@/components/paper-ui";
 import { getCategories, getContent, getContents } from "@/lib/contents";
 import { getCharacter } from "@/lib/data";
@@ -28,6 +29,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   const quote = layoutOf(post.category, categories) === "quote";
   const c = getCharacter(post.character_type);
+  // The page is Thai; mark an English post so it is read and hyphenated as English.
+  const lang = post.language === "en" ? "en" : undefined;
 
   return (
     <div className="wrap page-top pb-16">
@@ -50,20 +53,21 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           ) : null}
         </div>
         <div className="grid gap-4">
+          <LanguageTag code={post.language} className="justify-self-start" />
           {quote ? (
             <>
-              <h1 lang="en" className="text-[clamp(28px,3.6vw,40px)] leading-[1.35] text-balance">
+              <h1 lang={lang} className="text-[clamp(28px,3.6vw,40px)] leading-[1.35] text-balance">
                 “{post.title}”
               </h1>
               {post.quote_author ? (
-                <p lang="en" className="text-lead text-ink-muted">
+                <p lang={lang} className="text-lead text-ink-muted">
                   {post.quote_author}
                 </p>
               ) : null}
             </>
           ) : (
             <>
-              <h1 className="text-[clamp(28px,3.6vw,40px)] leading-[1.25] text-balance">
+              <h1 lang={lang} className="text-[clamp(28px,3.6vw,40px)] leading-[1.25] text-balance">
                 {post.title}
               </h1>
               {post.body_1 ? (
