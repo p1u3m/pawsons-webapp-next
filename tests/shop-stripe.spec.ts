@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { test, expect } from "@playwright/test";
 import Stripe from "stripe";
-import { createOrderSession } from "../src/lib/shop/checkout";
+import { couponIdFor, createOrderSession, releaseOrderCoupon } from "../src/lib/shop/checkout";
 import { adminClient } from "./helpers/admin";
 import { loadSupabaseEnv } from "./helpers/env";
 import { createTestUser, deleteTestUser, signedInClient } from "./helpers/test-user";
@@ -38,6 +38,7 @@ test("Stripe amount_total equals total_satang with and without a discount, and c
   };
   const sessions: string[] = [];
   const coupons: string[] = [];
+  const couponOrders: string[] = [];
   try {
     const { client } = await signedInClient(user);
     await admin.from("discount_codes").insert([
@@ -86,7 +87,15 @@ test("Stripe amount_total equals total_satang with and without a discount, and c
         testMode: true,
       });
       sessions.push(session.id);
-      if (couponId) coupons.push(couponId);
+      if (couponId) {
+        coupons.push(couponId);
+        couponOrders.push(order!.id);
+        expect(couponId, `${c.name}: the coupon id comes from the order id`).toBe(
+          couponIdFor(order!.id),
+        );
+        const made = await stripe.coupons.retrieve(couponId);
+        expect(made.amount_off, c.name).toBe(c.discount);
+      }
 
       const fresh = await stripe.checkout.sessions.retrieve(session.id);
       expect(fresh.currency, c.name).toBe("thb");
@@ -117,6 +126,16 @@ test("Stripe amount_total equals total_satang with and without a discount, and c
       expect(cancelled.data).toBe(true);
     }
     expect(await stockOf(admin)).toEqual(before);
+
+    // A cancelled order's coupon is removed from Stripe by the order id alone, and once is enough.
+    expect(couponOrders).toHaveLength(3);
+    for (const orderId of couponOrders) {
+      await releaseOrderCoupon(stripe, orderId);
+      await expect(stripe.coupons.retrieve(couponIdFor(orderId))).rejects.toMatchObject({
+        code: "resource_missing",
+      });
+      await releaseOrderCoupon(stripe, orderId);
+    }
     const { data: used } = await admin
       .from("discount_codes")
       .select("code,used_count")
