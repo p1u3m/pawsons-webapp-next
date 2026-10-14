@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { ContentCard } from "@/components/content-card";
-import { ChipLink } from "@/components/paper-ui";
+import { ChipLink, SectionTitle } from "@/components/paper-ui";
 import { ProductCard } from "@/components/shop/product-card";
 import type { ContentRow } from "@/lib/posts";
 import type { ProductRow } from "@/lib/shop/types";
@@ -26,9 +26,7 @@ export function CharacterRelated({
   const query = `character=${type}`;
   return (
     <section aria-labelledby="related-title" className="grid gap-8 pb-12 md:gap-10 md:pb-16">
-      <h2 id="related-title" className="text-title md:text-heading">
-        เรื่องราวและของจาก {name}
-      </h2>
+      <SectionTitle id="related-title">เรื่องราวและของจาก {name}</SectionTitle>
       {posts.length > 0 ? (
         <div className="grid gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

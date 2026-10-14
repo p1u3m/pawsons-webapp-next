@@ -20,10 +20,7 @@ test("character tiles go to the profile and the profile shows its sections", asy
   await expect(page).toHaveURL(/\/characters\/infp$/);
   await expect(page.getByRole("heading", { level: 1, name: /Kumo/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "รู้จัก Kumo" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "ค้นหาเพื่อนของคุณ" })).toHaveAttribute(
-    "href",
-    "/quiz",
-  );
+  await expect(page.getByRole("link", { name: "เริ่มทำควิซ" })).toHaveAttribute("href", "/quiz");
   // Four house mates, the current one marked.
   const mates = page
     .getByRole("region", { name: /Clover House/ })
@@ -75,11 +72,13 @@ test("all 16 profiles render with their own name", async ({ page }) => {
   }
 });
 
-test("each profile and list has at most one pattern tile", async ({ page }) => {
+test("a profile has two pattern tiles, far apart (hero and closing invite); the list has none", async ({
+  page,
+}) => {
   await page.goto("/characters");
   await expect(page.locator(".pattern-tile")).toHaveCount(0);
   await page.goto("/characters/infp");
-  await expect(page.locator(".pattern-tile")).toHaveCount(1);
+  await expect(page.locator(".pattern-tile")).toHaveCount(2);
 });
 
 const allTypes = [

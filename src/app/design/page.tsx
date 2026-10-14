@@ -320,7 +320,7 @@ export default function DesignPage() {
               <span className="rounded-full bg-cream px-4 py-1.5 text-lead font-semibold shadow-soft">
                 INFP
               </span>
-              <Keywords label={`Keywords of ${house.name}`} words={["gentle", "dreamy"]} />
+              <Keywords label={`Keywords of ${house.name}`} words={["gentle", "dreamy"]} onTint />
             </div>
           ))}
         </div>

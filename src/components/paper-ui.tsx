@@ -37,6 +37,19 @@ export function ChipLink({ className, ...props }: ComponentProps<typeof Link>) {
   );
 }
 
+/** A section heading as a pill in the house ink with cream text (needs houseVars on an ancestor), so it stands apart from the body copy. */
+export function SectionTitle({ className, ...props }: ComponentProps<"h2">) {
+  return (
+    <h2
+      className={cn(
+        "w-fit self-start justify-self-start rounded-full bg-(--house-ink) px-5 py-2 text-title text-cream md:text-heading",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 /** A filter chip. aria-pressed marks the one that is on. */
 export const chipButton =
   "inline-flex min-h-11 items-center rounded-full bg-paper-soft px-4 text-body-sm font-semibold text-ink-soft hover:bg-cream aria-pressed:bg-sun aria-pressed:text-sun-ink";

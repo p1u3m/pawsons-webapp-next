@@ -61,7 +61,7 @@ One main button: `pillButton()`, a yellow pill (`bg-sun text-sun-ink`) on a warm
 
 The house pattern (`public/patterns/house-*.svg`) goes on at most one tile per screen, through the
 `pattern-tile` utility (set `--band` and `--pattern` with `houseVars()`). Strength is the single
-`--pattern-opacity`. Never in cards, products, carts, forms or shelves. There are no wavy edges.
+`--pattern-opacity`. Never in cards, products, carts, forms or shelves. There are no wavy edges. A character profile has two (the hero and the closing quiz invite), a full page apart, never on one screen.
 
 ## Layout
 

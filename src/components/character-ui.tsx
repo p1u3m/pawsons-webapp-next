@@ -55,10 +55,13 @@ export function Keywords({
   words,
   label,
   className,
+  onTint = false,
 }: {
   words: readonly string[];
   label: string;
   className?: string;
+  /** On a house-coloured tile: cream chips. Otherwise (a cream tile) chips take the house tint. */
+  onTint?: boolean;
 }) {
   return (
     <ul aria-label={label} className={cn("flex flex-wrap gap-2", className)}>
@@ -66,7 +69,10 @@ export function Keywords({
         <li
           key={word}
           lang="en"
-          className="rounded-full bg-paper-soft px-3.5 py-1 text-body-sm font-medium text-(--house-ink)"
+          className={cn(
+            "rounded-full px-3.5 py-1 text-body-sm font-medium text-(--house-ink)",
+            onTint ? "bg-cream" : "bg-(--band)",
+          )}
         >
           {word}
         </li>

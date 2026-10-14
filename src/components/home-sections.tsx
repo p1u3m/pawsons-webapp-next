@@ -6,6 +6,7 @@ import { pillButton, textLink } from "@/components/pill-button";
 import { LinkTile, TextTile, houseVars } from "@/components/tiles";
 import { characters, getCharacter, houseSigilSrc, houses } from "@/lib/data";
 import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
+import { cn } from "@/lib/utils";
 
 const sampleType = "INFP";
 
@@ -194,17 +195,31 @@ export function ShareTeaser() {
   );
 }
 
-/** The closing nudge back to the quiz. */
-export function QuizInvite() {
+/**
+ * The closing nudge back to the quiz. With `house` it takes the house pattern and ink of the
+ * surrounding page (needs houseVars on an ancestor), otherwise the dandelion tint.
+ */
+export function QuizInvite({ house = false }: { house?: boolean }) {
   return (
-    <TextTile aria-labelledby="invite-title" className="bg-dandelion shadow-none md:p-14">
+    <TextTile
+      aria-labelledby="invite-title"
+      className={cn(
+        "shadow-none md:p-14",
+        house ? "pattern-tile bg-transparent text-(--house-ink)" : "bg-dandelion",
+      )}
+    >
       <h2
         id="invite-title"
         className="text-[clamp(32px,6vw,48px)] leading-[1.1] tracking-[-0.02em] text-balance"
       >
         พร้อมเจอเพื่อนของคุณหรือยัง?
       </h2>
-      <p className="max-w-[36ch] text-body text-ink-soft text-pretty">
+      <p
+        className={cn(
+          "max-w-[36ch] text-body text-pretty",
+          house ? "text-(--house-ink)" : "text-ink-soft",
+        )}
+      >
         ใช้เวลาไม่กี่นาที แล้วค่อย ๆ ทำความรู้จักตัวเองไปพร้อมกัน
       </p>
       <Link href="/quiz" className={pillButton()}>

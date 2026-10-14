@@ -5,11 +5,11 @@ import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons
 import { CharacterRelated } from "@/components/character-related";
 import { CharacterSections } from "@/components/character-sections";
 import { characterHref, FriendFace, Keywords } from "@/components/character-ui";
-import { BackButton, ChipLink } from "@/components/paper-ui";
-import { pillButton } from "@/components/pill-button";
+import { BackButton, ChipLink, SectionTitle } from "@/components/paper-ui";
+import { QuizInvite } from "@/components/home-sections";
 import { HouseTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
 import { getContentsOfCharacter } from "@/lib/contents";
-import { characters, getCharacter, houseEmblemSrc } from "@/lib/data";
+import { characters, getCharacter, houseEmblemSrc, houseSigilSrc } from "@/lib/data";
 import { getProductsOfCharacter } from "@/lib/shop/products";
 import { getCharacterDetail, getCharacterSections, getHouseDetail } from "@/lib/details";
 
@@ -65,8 +65,8 @@ export default async function Page({ params }: { params: Promise<{ type: string 
               lang="en"
               className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[clamp(48px,6vw,72px)] leading-[1.06] text-(--house-ink)"
             >
-              {c.name}
-              <span className="rounded-tile border border-line-strong px-3 py-2 text-body leading-none font-medium">
+              <span className="[text-box:trim-both_cap_alphabetic]">{c.name}</span>
+              <span className="rounded-full border border-line-strong px-4 py-3 text-body leading-none font-semibold tracking-wider [text-box:trim-both_cap_alphabetic]">
                 {c.type}
               </span>
             </h1>
@@ -80,19 +80,25 @@ export default async function Page({ params }: { params: Promise<{ type: string 
               </p>
               <p className="text-body">{detail.tagline_th}</p>
             </div>
-            <Link href="/quiz" className={pillButton()}>
-              ค้นหาเพื่อนของคุณ
+            <Link
+              href={`/houses/${c.house.id}`}
+              className="flex w-full items-center gap-4 rounded-card-sm bg-(--band) p-3 pr-5 text-(--house-ink) press-card [--depth:3px]"
+            >
+              <Image
+                src={houseSigilSrc(c.house)}
+                alt=""
+                width={72}
+                height={72}
+                className="size-16 shrink-0 md:size-[72px]"
+              />
+              <span className="grid min-w-0 flex-1">
+                <small className="text-caption">บ้านของ {c.name}</small>
+                <strong lang="en" className="text-[clamp(22px,3vw,30px)] leading-tight">
+                  {c.house.name} House
+                </strong>
+              </span>
+              <ArrowUpRightIcon size={24} aria-hidden="true" className="shrink-0" />
             </Link>
-            <div className="flex flex-wrap gap-3">
-              <ChipLink href={`/contents?character=${c.type}`}>
-                เรื่องเล่าของ {c.name}
-                <ArrowRightIcon size={16} aria-hidden="true" />
-              </ChipLink>
-              <ChipLink href={`/shop?character=${c.type}`}>
-                พา {c.name} กลับบ้าน
-                <ArrowUpRightIcon size={16} aria-hidden="true" />
-              </ChipLink>
-            </div>
           </TextTile>
         </div>
 
@@ -100,9 +106,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
           aria-labelledby="about-title"
           className="grid gap-4 py-12 md:grid-cols-[0.65fr_1.35fr] md:gap-12 md:py-16"
         >
-          <h2 id="about-title" className="text-title md:text-heading">
-            รู้จัก {c.name}
-          </h2>
+          <SectionTitle id="about-title">รู้จัก {c.name}</SectionTitle>
           <p className="max-w-[70ch] text-lead text-ink-soft">{detail.desc}</p>
         </section>
 
@@ -123,9 +127,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
         </figure>
 
         <section aria-labelledby="sections-title" className="grid gap-6 pb-12 md:gap-8 md:pb-16">
-          <h2 id="sections-title" className="text-title md:text-heading">
-            เจาะลึก {c.name}
-          </h2>
+          <SectionTitle id="sections-title">เจาะลึก {c.name}</SectionTitle>
           <CharacterSections name={c.name} sections={sections} labelledBy="sections-title" />
         </section>
       </div>
@@ -152,7 +154,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
               {house.sub}
             </p>
             <p className="text-lead text-(--house-ink)">“{house.motto_th}”</p>
-            <Keywords words={house.keywords} label="บุคลิกของบ้าน" />
+            <Keywords words={house.keywords} label="บุคลิกของบ้าน" onTint />
             <ChipLink href={`/houses/${c.house.id}`}>
               รู้จักบ้าน {c.house.name}
               <ArrowUpRightIcon size={16} aria-hidden="true" />
@@ -193,6 +195,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
 
       <div className="wrap pt-12 md:pt-16">
         <CharacterRelated name={c.name} type={c.type} posts={posts} products={products} />
+        <QuizInvite house />
       </div>
 
       <nav aria-label="ตัวละครก่อนหน้าและถัดไป" className="wrap grid grid-cols-2 gap-4 pt-8 pb-16">
