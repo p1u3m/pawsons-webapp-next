@@ -28,6 +28,10 @@ export async function startCheckout(input: {
   const user = supabase ? (await supabase.auth.getUser()).data.user : null;
   if (!supabase || !user) return { ok: false, reason: "not_signed_in" };
 
+  // STRIPE_MODE and the database's live flag are two switches: sell nothing while they disagree.
+  const { data: dbLive, error: modeError } = await supabase.rpc("shop_is_live");
+  if (modeError || dbLive !== (stripeMode() === "live")) return { ok: false, reason: "not_ready" };
+
   const { data: orderId, error } = await supabase.rpc("shop_place_order", {
     p_items: items,
     p_code: code.kind === "ok" ? code.code : undefined,

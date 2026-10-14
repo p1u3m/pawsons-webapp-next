@@ -405,6 +405,7 @@ export type Database = {
         };
         Returns: string;
       };
+      shop_is_live: { Args: never; Returns: boolean };
       shop_place_order: {
         Args: { p_code?: string; p_items: Json };
         Returns: string;

@@ -224,6 +224,7 @@ begin
   assert (select count(*) from (values
       ('public.shop_quote(jsonb,text)', true, true, true),
       ('public.shop_place_order(jsonb,text)', false, true, true),
+      ('public.shop_is_live()', false, true, true),
       ('public.shop_cancel_my_order(uuid)', false, true, true),
       ('public.shop_attach_session(uuid,text,text)', false, true, true),
       ('public.shop_mark_paid(uuid,text,integer,text,text,text,jsonb)', false, false, true),
@@ -232,7 +233,7 @@ begin
     ) as t(fn, can_anon, can_member, can_service)
     where has_function_privilege('anon', t.fn, 'execute') = t.can_anon
       and has_function_privilege('authenticated', t.fn, 'execute') = t.can_member
-      and has_function_privilege('service_role', t.fn, 'execute') = t.can_service) = 7,
+      and has_function_privilege('service_role', t.fn, 'execute') = t.can_service) = 8,
     'function privileges differ from the design';
 
   raise exception 'TEST_OK';
