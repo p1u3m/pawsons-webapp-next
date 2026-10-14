@@ -59,7 +59,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
         </div>
         {/* One kind needs no filter. */}
         {kinds.length > 1 ? (
-          <div role="group" aria-label="กรองตามชนิด" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="กรองตามชนิด" className="flex flex-wrap gap-2 max-md:hidden">
             {[ALL, ...kinds].map((k) => (
               <button
                 key={k}
@@ -73,11 +73,36 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
             ))}
           </div>
         ) : null}
-        <div className="flex items-center justify-between gap-3">
-          <p role="status" className="text-body-sm text-ink-muted">
+        <div className="grid grid-cols-2 items-end gap-3 md:flex md:items-center md:justify-between md:gap-4">
+          <p role="status" className="col-span-2 text-body-sm text-ink-muted md:col-span-1">
             {shown.length} รายการ
           </p>
-          <SelectField label="เรียงตาม" value={sort} options={SORT_OPTIONS} onChange={setSort} />
+          <div className="contents md:flex md:items-center md:gap-4">
+            {/* The chips above are for wide screens; a phone gets one menu instead of rows of chips. */}
+            {kinds.length > 1 ? (
+              <div className="min-w-0 md:hidden">
+                <SelectField
+                  stacked
+                  label="หมวด"
+                  value={kind}
+                  options={[
+                    { key: ALL, label: "ทั้งหมด" },
+                    ...kinds.map((k) => ({ key: k, label: kindLabel(k) })),
+                  ]}
+                  onChange={setKind}
+                />
+              </div>
+            ) : null}
+            <div className="min-w-0">
+              <SelectField
+                stacked
+                label="เรียงตาม"
+                value={sort}
+                options={SORT_OPTIONS}
+                onChange={setSort}
+              />
+            </div>
+          </div>
         </div>
       </div>
       {shown.length === 0 ? (
