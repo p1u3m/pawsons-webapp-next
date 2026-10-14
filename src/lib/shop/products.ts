@@ -43,3 +43,20 @@ export async function getProductImagePaths(slug: string): Promise<string[]> {
     .order("sort_order");
   return error || !data ? [] : data.map((row) => row.path);
 }
+
+/** Up to `count` products of one character: what is in stock first, then shelf order. */
+export async function getProductsOfCharacter(type: string, count = 4): Promise<ProductRow[]> {
+  const supabase = createPublicClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("shop_products")
+    .select("*")
+    .eq("active", true)
+    .eq("character_type", type.toUpperCase())
+    .order("sort_order")
+    .order("slug");
+  if (error || !data) return [];
+  const inStock = data.filter((p) => p.stock_qty > 0);
+  const soldOut = data.filter((p) => p.stock_qty <= 0);
+  return [...inStock, ...soldOut].slice(0, count);
+}

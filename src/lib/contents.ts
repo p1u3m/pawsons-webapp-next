@@ -28,3 +28,16 @@ export async function getContent(id: number): Promise<ContentRow | null> {
   const { data, error } = await supabase.from("contents").select("*").eq("id", id).maybeSingle();
   return error || !data ? null : data;
 }
+
+/** The newest `count` posts about one character. */
+export async function getContentsOfCharacter(type: string, count = 4): Promise<ContentRow[]> {
+  const supabase = createPublicClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("contents")
+    .select("*")
+    .eq("character_type", type.toUpperCase())
+    .order("id", { ascending: false })
+    .limit(count);
+  return error || !data ? [] : data;
+}

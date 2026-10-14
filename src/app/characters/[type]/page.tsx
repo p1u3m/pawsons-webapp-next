@@ -2,17 +2,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { CharacterRelated } from "@/components/character-related";
 import { CharacterSections } from "@/components/character-sections";
 import { characterHref, FriendFace, Keywords } from "@/components/character-ui";
 import { BackButton, ChipLink } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
 import { HouseTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
+import { getContentsOfCharacter } from "@/lib/contents";
 import { characters, getCharacter, houseEmblemSrc } from "@/lib/data";
+import { getProductsOfCharacter } from "@/lib/shop/products";
 import { getCharacterDetail, getCharacterSections, getHouseDetail } from "@/lib/details";
 
 export function generateStaticParams() {
   return characters.map((c) => ({ type: c.type.toLowerCase() }));
 }
+
+// The related posts and products are read with the public client, so the page stays static and
+// refreshes at most every 5 minutes (like /shop and /contents).
+export const revalidate = 300;
 
 // Unknown types are a real 404 (not a 200 page that says "not found").
 export const dynamicParams = false;
@@ -27,6 +34,10 @@ export default async function Page({ params }: { params: Promise<{ type: string 
   if (!c) notFound();
   const detail = getCharacterDetail(c.type);
   const sections = getCharacterSections(c.type);
+  const [posts, products] = await Promise.all([
+    getContentsOfCharacter(c.type),
+    getProductsOfCharacter(c.type),
+  ]);
   const house = getHouseDetail(c.house.id);
   const mates = characters.filter((x) => x.house.id === c.house.id);
   const index = characters.findIndex((x) => x.type === c.type);
@@ -179,6 +190,10 @@ export default async function Page({ params }: { params: Promise<{ type: string 
           ))}
         </ul>
       </HouseTile>
+
+      <div className="wrap pt-12 md:pt-16">
+        <CharacterRelated name={c.name} type={c.type} posts={posts} products={products} />
+      </div>
 
       <nav aria-label="ตัวละครก่อนหน้าและถัดไป" className="wrap grid grid-cols-2 gap-4 pt-8 pb-16">
         <Link href={characterHref(previous)} className="flex min-h-11 items-center gap-3 py-3">
