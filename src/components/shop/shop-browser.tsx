@@ -82,7 +82,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value as SortKey)}
-                className="min-h-11 appearance-none rounded-full border border-ink/10 bg-paper pr-10 pl-4 text-body font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+                className="min-h-11 appearance-none rounded-full border border-ink/10 bg-paper pr-10 pl-4 text-body font-semibold text-ink md:text-body-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option key={option.key} value={option.key}>
