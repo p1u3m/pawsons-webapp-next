@@ -188,6 +188,7 @@ test("the result page shows the order's real state, waits while pending, and upd
   await page.goto(`/shop/order-result?order=${id}`);
   await expect(page.getByRole("heading", { name: "รอยืนยันการชำระเงิน" })).toBeVisible();
   await expect(page.getByText("กำลังรอการยืนยันการชำระเงิน")).toBeVisible();
+  await expect(page.getByTestId("success-badge")).toHaveCount(0);
   await admin
     .from("shop_orders")
     .update({ status: "paid", paid_at: new Date().toISOString() })
@@ -195,6 +196,7 @@ test("the result page shows the order's real state, waits while pending, and upd
   await expect(page.getByRole("heading", { name: "ชำระเงินแล้ว ขอบคุณนะ" })).toBeVisible({
     timeout: 15_000,
   });
+  await expect(page.getByTestId("success-badge")).toBeVisible();
   await expect(page.getByRole("link", { name: "ดูออเดอร์" })).toHaveAttribute(
     "href",
     `/shop/orders/${id}`,

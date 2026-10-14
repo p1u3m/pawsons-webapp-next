@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { pillButton } from "@/components/pill-button";
 import { OrderResultPoller } from "@/components/shop/order-result-poller";
 import { SignInPrompt } from "@/components/shop/sign-in-prompt";
-import { EmptyState } from "@/components/states";
+import { EmptyState, SuccessBadge } from "@/components/states";
 import { parseOrderId } from "@/lib/shop/orders";
 import { createClient } from "@/lib/supabase/server";
 
@@ -47,6 +47,7 @@ export default async function Page({
     return (
       <EmptyState
         title="ชำระเงินแล้ว ขอบคุณนะ"
+        icon={<SuccessBadge />}
         action={link(`/shop/orders/${order.id}`, "ดูออเดอร์")}
       >
         เราได้รับเงินเรียบร้อย และจะจัดของส่งให้เร็วที่สุด
