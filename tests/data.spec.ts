@@ -33,6 +33,7 @@ test("every character and house has its images and details", () => {
   }
   for (const h of houses) {
     expect(pub(`houses/${h.sigil}`), h.sigil).toBe(true);
+    expect(pub(`houses/emblems/${h.id}.webp`), `emblem ${h.id}`).toBe(true);
     expect(pub(`patterns/house-${h.id}.svg`), h.id).toBe(true);
     expect(getHouseDetail(h.id).keywords.length, h.id).toBeGreaterThan(0);
   }

@@ -51,7 +51,11 @@ export const houses = [
 
 export type House = (typeof houses)[number];
 
+/** The small flat sigil (SVG): for icons, circles and the share card. */
 export const houseSigilSrc = (house: House) => `/houses/${house.sigil}`;
+
+/** The full coloured emblem (webp, 700 x 1000): for the large pictures on house and character pages. */
+export const houseEmblemSrc = (house: House) => `/houses/emblems/${house.id}.webp`;
 
 const entries = [
   [

@@ -5,7 +5,7 @@ import { CharacterTile, Keywords } from "@/components/character-ui";
 import { BackButton } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
 import { HouseTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
-import { characters, houses, houseSigilSrc } from "@/lib/data";
+import { characters, houses, houseEmblemSrc } from "@/lib/data";
 import { getHouseDetail } from "@/lib/details";
 
 export function generateStaticParams() {
@@ -35,12 +35,13 @@ export default async function Page({ params }: { params: Promise<{ house: string
         <div className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4">
           <PatternTile className="grid min-h-[260px] place-items-center p-6 md:min-h-[400px]">
             <Image
-              src={houseSigilSrc(house)}
+              src={houseEmblemSrc(house)}
               alt={`ตราบ้าน ${house.name}`}
-              width={380}
-              height={380}
+              width={700}
+              height={1000}
+              unoptimized
               preload
-              className="h-auto w-[60%] max-w-[300px]"
+              className="h-auto w-[55%] max-w-[260px]"
             />
           </PatternTile>
           <TextTile className="content-center">

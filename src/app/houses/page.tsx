@@ -4,7 +4,7 @@ import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { characterHref, FriendFace } from "@/components/character-ui";
 import { ChipLink } from "@/components/paper-ui";
 import { HouseTile, houseVars } from "@/components/tiles";
-import { characters, houses, houseSigilSrc } from "@/lib/data";
+import { characters, houses, houseEmblemSrc, houseSigilSrc } from "@/lib/data";
 
 export const metadata = { title: "Four houses" };
 
@@ -57,11 +57,12 @@ export default function Page() {
           >
             <div className="grid items-center gap-6 md:grid-cols-[0.8fr_1.2fr] md:gap-12">
               <Image
-                src={houseSigilSrc(house)}
+                src={houseEmblemSrc(house)}
                 alt=""
-                width={300}
-                height={300}
-                className="mx-auto h-auto w-[160px] md:w-[min(100%,240px)]"
+                width={700}
+                height={1000}
+                unoptimized
+                className="mx-auto h-auto w-[150px] md:w-[min(100%,210px)]"
               />
               <div className="grid justify-items-start gap-3 text-(--house-ink)">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

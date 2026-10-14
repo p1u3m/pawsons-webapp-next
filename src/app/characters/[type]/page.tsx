@@ -7,7 +7,7 @@ import { characterHref, FriendFace, Keywords } from "@/components/character-ui";
 import { BackButton, ChipLink } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
 import { HouseTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
-import { characters, getCharacter, houseSigilSrc } from "@/lib/data";
+import { characters, getCharacter, houseEmblemSrc } from "@/lib/data";
 import { getCharacterDetail, getCharacterSections, getHouseDetail } from "@/lib/details";
 
 export function generateStaticParams() {
@@ -122,11 +122,12 @@ export default async function Page({ params }: { params: Promise<{ type: string 
       <HouseTile aria-labelledby="house-title">
         <div className="grid items-center gap-6 md:grid-cols-[0.7fr_1.3fr] md:gap-12">
           <Image
-            src={houseSigilSrc(c.house)}
+            src={houseEmblemSrc(c.house)}
             alt={`ตราประจำบ้าน ${c.house.name}`}
-            width={300}
-            height={300}
-            className="mx-auto h-auto w-[180px] md:w-[min(100%,260px)]"
+            width={700}
+            height={1000}
+            unoptimized
+            className="mx-auto h-auto w-[150px] md:w-[min(100%,210px)]"
           />
           <div className="grid justify-items-start gap-3">
             <h2
