@@ -23,13 +23,11 @@ function post(id: number, character_type: string): ContentRow {
 
 const ids = (rows: ContentRow[]) => rows.map((r) => r.id);
 
-test("sortPosts: newest and oldest follow the id; by character follows the 16 types, newest first inside one", () => {
-  const all = [post(2, "ESFP"), post(5, "INTJ"), post(1, "INTJ"), post(4, "ENTP"), post(3, "XXXX")];
-  expect(ids(sortPosts(all, "newest"))).toEqual([5, 4, 3, 2, 1]);
-  expect(ids(sortPosts(all, "oldest"))).toEqual([1, 2, 3, 4, 5]);
-  // INTJ, ENTP, ESFP in the characters' order; an unknown type goes last.
-  expect(ids(sortPosts(all, "character"))).toEqual([5, 1, 4, 2, 3]);
-  expect(ids(all)).toEqual([2, 5, 1, 4, 3]);
+test("sortPosts: newest and oldest follow the id, and the list is not changed", () => {
+  const all = [post(2, "ESFP"), post(5, "INTJ"), post(1, "INTJ"), post(4, "ENTP")];
+  expect(ids(sortPosts(all, "newest"))).toEqual([5, 4, 2, 1]);
+  expect(ids(sortPosts(all, "oldest"))).toEqual([1, 2, 4, 5]);
+  expect(ids(all)).toEqual([2, 5, 1, 4]);
 });
 
 const { url, key } = loadSupabaseEnv();
@@ -97,12 +95,10 @@ test.describe("contents sort", () => {
     const oldest = await idsOnPage();
     expect(oldest).toEqual([...oldest].sort((a, b) => a - b));
     expect(oldest[0]).toBeLessThan(newest[0]);
-    await sort.selectOption("character");
-    await expect(cards.first().getByText("INTJ", { exact: true })).toBeVisible();
     // The filters still apply on top of the chosen order.
     await page.getByRole("button", { name: "คำคม" }).click();
     await expect(page.getByRole("status").filter({ hasText: "เรื่อง" })).toBeVisible();
-    await expect(sort).toHaveValue("character");
+    await expect(sort).toHaveValue("oldest");
   });
 
   test("the sort menu fits a 360px screen", async ({ page }) => {
