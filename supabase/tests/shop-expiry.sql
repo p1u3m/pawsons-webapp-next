@@ -19,11 +19,11 @@ begin
   values ('ZZEXP', 'amount', 500, 5, 0, true);
 
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
-  o_old := public.shop_place_order('[{"slug":"zz-e","quantity":2}]', 'ZZEXP', false);
-  o_new := public.shop_place_order('[{"slug":"zz-e","quantity":1}]', null, false);
-  o_sess := public.shop_place_order('[{"slug":"zz-e","quantity":1}]', null, false);
-  o_ancient := public.shop_place_order('[{"slug":"zz-e","quantity":1}]', null, false);
-  o_paid := public.shop_place_order('[{"slug":"zz-e","quantity":1}]', null, false);
+  o_old := public.shop_place_order('[{"slug":"zz-e","quantity":2}]', 'ZZEXP');
+  o_new := public.shop_place_order('[{"slug":"zz-e","quantity":1}]', null);
+  o_sess := public.shop_place_order('[{"slug":"zz-e","quantity":1}]', null);
+  o_ancient := public.shop_place_order('[{"slug":"zz-e","quantity":1}]', null);
+  o_paid := public.shop_place_order('[{"slug":"zz-e","quantity":1}]', null);
   assert (select stock_qty from public.shop_products where slug = 'zz-e') = 4, 'stock held';
 
   update public.shop_orders set stripe_session_id = 'zz-s1' where id = o_sess;

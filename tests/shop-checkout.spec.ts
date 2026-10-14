@@ -210,6 +210,7 @@ test("every way checkout can fail has a calm Thai message without an em dash", (
     "not_signed_in",
     "invalid_code",
     "unavailable",
+    "too_many_pending",
     "stripe_error",
     "error",
   ] as const) {

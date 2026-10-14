@@ -31,11 +31,11 @@ export async function startCheckout(input: {
   const { data: orderId, error } = await supabase.rpc("shop_place_order", {
     p_items: items,
     p_code: code.kind === "ok" ? code.code : undefined,
-    p_live: stripeMode() === "live",
   });
   if (error || typeof orderId !== "string") {
     if (error?.message === "invalid_code") return { ok: false, reason: "invalid_code" };
     if (error?.message === "unavailable") return { ok: false, reason: "unavailable" };
+    if (error?.message === "too_many_pending") return { ok: false, reason: "too_many_pending" };
     return { ok: false, reason: "error" };
   }
 

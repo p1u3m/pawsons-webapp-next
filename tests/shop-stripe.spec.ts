@@ -61,7 +61,6 @@ test("Stripe amount_total equals total_satang with and without a discount, and c
       const placed = await client.rpc("shop_place_order", {
         p_items: ITEMS,
         p_code: c.code ?? undefined,
-        p_live: false,
       });
       expect(placed.error, c.name).toBeNull();
       const orderId = placed.data as string;

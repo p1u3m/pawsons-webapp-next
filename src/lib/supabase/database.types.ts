@@ -406,7 +406,7 @@ export type Database = {
         Returns: string;
       };
       shop_place_order: {
-        Args: { p_code?: string; p_items: Json; p_live?: boolean };
+        Args: { p_code?: string; p_items: Json };
         Returns: string;
       };
       shop_quote: { Args: { p_code?: string; p_items: Json }; Returns: Json };

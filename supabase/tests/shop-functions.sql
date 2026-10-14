@@ -73,7 +73,7 @@ begin
 
   -- 2. visitors cannot place or cancel orders, and members cannot mark paid
   execute 'set local role anon';
-  begin perform public.shop_place_order('[{"slug":"zz-a","quantity":1}]', null, false);
+  begin perform public.shop_place_order('[{"slug":"zz-a","quantity":1}]', null);
     raise exception 'FAIL: anon placed an order';
   exception when insufficient_privilege then null; end;
   execute 'reset role';
@@ -81,7 +81,7 @@ begin
   -- 3. place an order: stock, totals, snapshot, code count, history
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
-  oid := public.shop_place_order('[{"slug":"zz-a","quantity":2}]', 'ZZPCT10', false);
+  oid := public.shop_place_order('[{"slug":"zz-a","quantity":2}]', 'ZZPCT10');
   begin perform public.shop_mark_paid(oid, 'cs_x', 9000, null, null, null, null);
     raise exception 'FAIL: member marked an order paid';
   exception when insufficient_privilege then null; end;
@@ -100,23 +100,42 @@ begin
   -- 4. an order that cannot be filled changes nothing at all
   execute 'set local role authenticated';
   res := null;
-  begin perform public.shop_place_order('[{"slug":"zz-a","quantity":2},{"slug":"zz-b","quantity":3}]', 'ZZAMT500', false);
+  begin perform public.shop_place_order('[{"slug":"zz-a","quantity":2},{"slug":"zz-b","quantity":3}]', 'ZZAMT500');
   exception when raise_exception then res := sqlerrm; end;
   assert res = 'unavailable', 'too many of one product, got ' || coalesce(res, 'null');
   res := null;
-  begin perform public.shop_place_order('[{"slug":"zz-a","quantity":1}]', 'ZZUSED', false);
+  begin perform public.shop_place_order('[{"slug":"zz-a","quantity":1}]', 'ZZUSED');
   exception when raise_exception then res := sqlerrm; end;
   assert res = 'invalid_code', 'used-up code, got ' || coalesce(res, 'null');
   res := null;
-  begin perform public.shop_place_order('[{"slug":"zz-off","quantity":1}]', null, false);
+  begin perform public.shop_place_order('[{"slug":"zz-off","quantity":1}]', null);
   exception when raise_exception then res := sqlerrm; end;
   assert res = 'unavailable', 'inactive product';
   res := null;
-  begin perform public.shop_place_order('[{"slug":"zz-b","quantity":1}]', null, true);
+  execute 'reset role';
+  update private.shop_settings set live = true;
+  execute 'set local role authenticated';
+  begin perform public.shop_place_order('[{"slug":"zz-b","quantity":1}]', null);
   exception when raise_exception then res := sqlerrm; end;
   assert res = 'unavailable', 'a test product cannot be bought in live mode';
+  execute 'reset role';
+  update private.shop_settings set live = false;
+  execute 'set local role authenticated';
+  begin perform public.shop_place_order('[{"slug":"zz-b","quantity":1}]', null);
+    raise exception 'ROLLBACK_PROBE';
+  exception when raise_exception then res := sqlerrm; end;
+  assert res = 'ROLLBACK_PROBE', 'a test product can be bought outside live mode, got ' || coalesce(res, 'null');
   res := null;
-  begin perform public.shop_place_order('[{"slug":"zz-a","quantity":99}]', null, false);
+  -- a member holds at most 5 unpaid orders (the probe is rolled back by its own handler)
+  begin
+    for n in 1..4 loop perform public.shop_place_order('[{"slug":"zz-r","quantity":1}]', null); end loop;
+    begin perform public.shop_place_order('[{"slug":"zz-r","quantity":1}]', null);
+    exception when raise_exception then res := sqlerrm; end;
+    raise exception 'ROLLBACK_PROBE';
+  exception when raise_exception then null; end;
+  assert res = 'too_many_pending', 'sixth pending order, got ' || coalesce(res, 'null');
+  res := null;
+  begin perform public.shop_place_order('[{"slug":"zz-a","quantity":99}]', null);
   exception when raise_exception then res := sqlerrm; end;
   assert res = 'invalid_items', 'quantity out of range';
   execute 'reset role';
@@ -150,7 +169,7 @@ begin
 
   -- 7. payment confirmation by the webhook (service role only)
   execute 'set local role authenticated';
-  oid2 := public.shop_place_order('[{"slug":"zz-a","quantity":1}]', null, false);
+  oid2 := public.shop_place_order('[{"slug":"zz-a","quantity":1}]', null);
   assert public.shop_attach_session(oid2, 'cs_test_pay', 'https://pay.test/pay') = true, 'attach second order';
   execute 'reset role';
   execute 'set local role service_role';
@@ -178,7 +197,7 @@ begin
 
   -- 8. expiry cancels a pending order; money that arrives after a cancel never re-opens it
   execute 'set local role authenticated';
-  oid := public.shop_place_order('[{"slug":"zz-a","quantity":2}]', 'ZZLIM', false);
+  oid := public.shop_place_order('[{"slug":"zz-a","quantity":2}]', 'ZZLIM');
   assert public.shop_attach_session(oid, 'cs_test_exp', 'https://pay.test/exp') = true, 'attach third order';
   execute 'reset role';
   assert (select used_count from public.discount_codes where code = 'ZZLIM') = 1, 'limited code used';
@@ -204,7 +223,7 @@ begin
   -- 10. who may call what: the only public door is the quote; payment changes are the service role's alone
   assert (select count(*) from (values
       ('public.shop_quote(jsonb,text)', true, true, true),
-      ('public.shop_place_order(jsonb,text,boolean)', false, true, true),
+      ('public.shop_place_order(jsonb,text)', false, true, true),
       ('public.shop_cancel_my_order(uuid)', false, true, true),
       ('public.shop_attach_session(uuid,text,text)', false, true, true),
       ('public.shop_mark_paid(uuid,text,integer,text,text,text,jsonb)', false, false, true),
