@@ -87,7 +87,7 @@ const allTypes = [
   "istj", "isfj", "estj", "esfj", "istp", "isfp", "estp", "esfp",
 ]; // prettier-ignore
 
-test("every profile has four picture cards, each with its animated and still picture", async ({
+test("every profile has four picture cards, each with its animated picture", async ({
   page,
   request,
 }) => {
@@ -97,37 +97,23 @@ test("every profile has four picture cards, each with its animated and still pic
     await expect(cards, type).toHaveCount(4);
     await expect(cards.locator("h3"), type).toHaveCount(4);
     for (let i = 1; i <= 4; i++) {
-      for (const suffix of ["", ".poster"]) {
-        const res = await request.get(
-          `/characters/reference/extra/${type.toUpperCase()}-${i}${suffix}.webp`,
-        );
-        expect(res.status(), `${type}-${i}${suffix}`).toBe(200);
-        expect(res.headers()["content-type"]).toBe("image/webp");
-      }
+      const res = await request.get(`/characters/reference/extra/${type.toUpperCase()}-${i}.webp`);
+      expect(res.status(), `${type}-${i}`).toBe(200);
+      expect(res.headers()["content-type"]).toBe("image/webp");
     }
   }
 });
 
-test.describe("picture cards and motion", () => {
-  test.use({ reducedMotion: "no-preference" });
-  test("the animated picture is used when motion is allowed", async ({ page }) => {
-    await page.goto("/characters/intj");
-    const img = page.locator("#sections-title ~ ul img").first();
-    await img.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => img.evaluate((e: HTMLImageElement) => e.currentSrc))
-      .toMatch(/INTJ-1\.webp$/);
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test.describe(`picture cards, reduced motion: ${reducedMotion}`, () => {
+    test.use({ reducedMotion });
+    test("the animated picture is always used", async ({ page }) => {
+      await page.goto("/characters/intj");
+      const img = page.locator("#sections-title ~ ul img").first();
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((e: HTMLImageElement) => e.currentSrc))
+        .toMatch(/INTJ-1\.webp$/);
+    });
   });
-});
-
-test.describe("picture cards under reduced motion", () => {
-  test.use({ reducedMotion: "reduce" });
-  test("the still picture is used", async ({ page }) => {
-    await page.goto("/characters/intj");
-    const img = page.locator("#sections-title ~ ul img").first();
-    await img.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => img.evaluate((e: HTMLImageElement) => e.currentSrc))
-      .toMatch(/INTJ-1\.poster\.webp$/);
-  });
-});
+}

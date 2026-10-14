@@ -75,13 +75,12 @@ z-index: navbar and bottom nav `z-50`, skip link `z-100`. Inside one component a
 State changes only: colour, shadow and a small lift, 160ms ease-out
 (`--default-transition-duration`). No bounces, springs, parallax, loops or scroll reveals. Under
 `prefers-reduced-motion` every transition is instant. The exceptions are the home
-character swap (GSAP, `HeroChibis`) and the animated webp pictures of the character profile cards
-(`CharacterSections`; under reduced motion a still first frame is used).
+character swap (GSAP, `HeroChibis`) and the animated webp pictures (the home chibis and the character profile cards). Animated webp always plays: browsers cannot pause it and the site does not swap in stills, so the two places behave alike.
 
 ## Pages
 
 - Home: a text tile (`bg-dandelion`, flat) and the one pattern tile with `HeroChibis`; then three steps, the four houses as `LinkTile`s in their colours, a sample share card on a house tint, and a closing quiz invite. A "see all houses" link sits beside the houses heading. Sections live in `home-sections.tsx`. The yellow button appears only in the hero and the closing invite.
-- Character profile: `PatternTile` portrait, `TextTile` copy, the quote, four picture cards (`CharacterSections`: a cream `Card` with a house-tint picture panel and a short text, alternating sides; kinds are The Why, The Vibe, At Their Best, The Catch, Common Myth, four of the five per character in picture order; copy in `character-sections.json`, pictures `public/characters/reference/extra/TYPE-N.webp` with a `.poster.webp` still), a flat `HouseTile` for the house and its mates.
+- Character profile: `PatternTile` portrait, `TextTile` copy, the quote, four picture cards (`CharacterSections`: a cream `Card` with a house-tint picture panel and a short text, alternating sides; kinds are The Why, The Vibe, At Their Best, The Catch, Common Myth, four of the five per character in picture order; copy in `character-sections.json`, pictures `public/characters/reference/extra/TYPE-N.webp`), a flat `HouseTile` for the house and its mates.
 - House art: two versions per house. The coloured emblem (`houseEmblemSrc`, `public/houses/emblems/ID.webp`, 700 x 1000, transparent) is the large picture on the house profile, the house sections of `/houses` and the house tile of a character profile. The flat sigil (`houseSigilSrc`, SVG) is the icon: the picker circles, list headings, home tiles and the share card.
 - House profile: `PatternTile` with the house emblem, `TextTile` copy, `CharacterTile` members.
 - Result: one `PatternTile` with the character. Lists (`/characters`, `/houses`) have no pattern tile.

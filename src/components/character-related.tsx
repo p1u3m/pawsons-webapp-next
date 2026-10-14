@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { ContentCard } from "@/components/content-card";
 import { ChipLink } from "@/components/paper-ui";
 import { ProductCard } from "@/components/shop/product-card";
@@ -35,7 +35,7 @@ export function CharacterRelated({
             <h3 className="text-title">เรื่องเล่าของ {name}</h3>
             <ChipLink href={`/contents?${query}`}>
               ดูทั้งหมด
-              <ArrowRightIcon size={16} aria-hidden="true" />
+              <ArrowUpRightIcon size={16} aria-hidden="true" />
             </ChipLink>
           </div>
           <ul className={list}>
