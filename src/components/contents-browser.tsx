@@ -5,6 +5,8 @@ import { ContentCard } from "@/components/content-card";
 import { LoadMore } from "@/components/load-more";
 import { chipButton } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
+import { SortSelect } from "@/components/sort-select";
+import { POST_SORT_OPTIONS, sortPosts, type PostSortKey } from "@/lib/contents-sort";
 import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
 import { usePaged } from "@/lib/use-paged";
 
@@ -64,12 +66,16 @@ export function ContentsBrowser({
 }) {
   const [category, setCategory] = useState(ALL);
   const [language, setLanguage] = useState(ALL);
-  const shown = posts.filter(
-    (p) =>
-      (category === ALL || p.category === category) &&
-      (language === ALL || p.language === language),
+  const [sort, setSort] = useState<PostSortKey>("newest");
+  const shown = sortPosts(
+    posts.filter(
+      (p) =>
+        (category === ALL || p.category === category) &&
+        (language === ALL || p.language === language),
+    ),
+    sort,
   );
-  const paged = usePaged(shown, `${category}|${language}`);
+  const paged = usePaged(shown, `${category}|${language}|${sort}`);
 
   // An option with no posts at all would lead nowhere.
   const categoryOptions: Option[] = [
@@ -116,9 +122,12 @@ export function ContentsBrowser({
             />
           ) : null}
         </div>
-        <p role="status" className="text-body-sm text-ink-muted">
-          {shown.length} เรื่อง
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p role="status" className="text-body-sm text-ink-muted">
+            {shown.length} เรื่อง
+          </p>
+          <SortSelect value={sort} options={POST_SORT_OPTIONS} onChange={setSort} />
+        </div>
       </div>
       {shown.length === 0 ? (
         <div className="grid justify-items-center gap-3 rounded-card-sm bg-paper-soft px-6 py-12 text-center">

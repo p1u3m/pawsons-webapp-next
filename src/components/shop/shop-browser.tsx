@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { CaretDownIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { LoadMore } from "@/components/load-more";
 import { chipButton } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
+import { SortSelect } from "@/components/sort-select";
 import { ProductCard } from "@/components/shop/product-card";
 import { kindLabel } from "@/lib/shop/kinds";
 import { matchesQuery } from "@/lib/shop/search";
@@ -76,28 +77,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
           <p role="status" className="text-body-sm text-ink-muted">
             {shown.length} รายการ
           </p>
-          <label className="flex items-center gap-2 text-body-sm font-semibold text-ink-soft">
-            เรียงตาม
-            <span className="relative grid">
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
-                className="min-h-11 appearance-none rounded-full border border-ink/10 bg-paper pr-10 pl-4 text-body font-semibold text-ink md:text-body-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.key} value={option.key}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <CaretDownIcon
-                size={16}
-                weight="bold"
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-soft"
-              />
-            </span>
-          </label>
+          <SortSelect value={sort} options={SORT_OPTIONS} onChange={setSort} />
         </div>
       </div>
       {shown.length === 0 ? (
