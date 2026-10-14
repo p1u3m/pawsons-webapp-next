@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { LoadMore } from "@/components/load-more";
 import { chipButton } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
 import { ProductCard } from "@/components/shop/product-card";
 import { kindLabel } from "@/lib/shop/kinds";
 import { matchesQuery } from "@/lib/shop/search";
+import { SORT_OPTIONS, sortProducts, type SortKey } from "@/lib/shop/sort";
 import type { ProductRow } from "@/lib/shop/types";
 import { usePaged } from "@/lib/use-paged";
 
@@ -18,8 +19,12 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
   const [kind, setKind] = useState(ALL);
   const [query, setQuery] = useState("");
   const kinds = [...new Set(products.map((p) => p.kind))];
-  const shown = products.filter((p) => (kind === ALL || p.kind === kind) && matchesQuery(p, query));
-  const paged = usePaged(shown, `${kind}|${query.trim().toLowerCase()}`);
+  const [sort, setSort] = useState<SortKey>("shelf");
+  const shown = sortProducts(
+    products.filter((p) => (kind === ALL || p.kind === kind) && matchesQuery(p, query)),
+    sort,
+  );
+  const paged = usePaged(shown, `${kind}|${query.trim().toLowerCase()}|${sort}`);
 
   return (
     <>
@@ -37,7 +42,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             autoComplete="off"
-            placeholder="ค้นหาสินค้า เช่น INFP หรือ โปสการ์ด"
+            placeholder="ค้นหา เช่น INFP, โปสการ์ด"
             className="min-h-12 w-full rounded-full border border-ink/10 bg-paper pr-12 pl-11 text-body text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
@@ -67,9 +72,33 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
             ))}
           </div>
         ) : null}
-        <p role="status" className="text-body-sm text-ink-muted">
-          {shown.length} รายการ
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p role="status" className="text-body-sm text-ink-muted">
+            {shown.length} รายการ
+          </p>
+          <label className="flex items-center gap-2 text-body-sm font-semibold text-ink-soft">
+            เรียงตาม
+            <span className="relative grid">
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SortKey)}
+                className="min-h-11 appearance-none rounded-full border border-ink/10 bg-paper pr-10 pl-4 text-body font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <CaretDownIcon
+                size={16}
+                weight="bold"
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-soft"
+              />
+            </span>
+          </label>
+        </div>
       </div>
       {shown.length === 0 ? (
         <div className="grid justify-items-center gap-4 py-12 text-center">
