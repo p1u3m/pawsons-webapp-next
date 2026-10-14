@@ -154,22 +154,24 @@ export default async function Page({ params }: { params: Promise<{ type: string 
               <Link
                 href={characterHref(m)}
                 aria-current={m.type === c.type ? "page" : undefined}
-                className="flex min-h-11 flex-col gap-2 rounded-tile bg-cream p-3 text-(--house-ink) hover:-translate-y-0.5 aria-[current=page]:outline-2 aria-[current=page]:outline-(--house-ink)"
+                className="flex min-h-11 flex-col gap-3 rounded-card-sm bg-cream p-4 text-(--house-ink) hover:-translate-y-0.5"
               >
-                <span className="relative block aspect-square">
+                <span className="relative mx-auto block aspect-square w-3/5">
                   <Image
                     src={m.image}
                     alt=""
                     fill
-                    sizes="(max-width: 767px) 40vw, 200px"
+                    sizes="(max-width: 767px) 25vw, 120px"
                     className="object-contain"
                   />
                 </span>
-                <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <strong lang="en" className="text-lead">
                     {m.name}
                   </strong>
-                  <span className="text-caption">{m.type}</span>
+                  <span className="rounded-full px-2 py-0.5 text-caption [[aria-current=page]_&]:bg-(--house-ink) [[aria-current=page]_&]:text-cream">
+                    {m.type}
+                  </span>
                 </span>
               </Link>
             </li>
