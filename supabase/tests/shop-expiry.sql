@@ -27,18 +27,18 @@ begin
   assert (select stock_qty from public.shop_products where slug = 'zz-e') = 4, 'stock held';
 
   update public.shop_orders set stripe_session_id = 'zz-s1' where id = o_sess;
-  update public.shop_orders set stripe_session_id = 'zz-s2', created_at = now() - interval '49 hours' where id = o_ancient;
+  update public.shop_orders set stripe_session_id = 'zz-s2', created_at = now() - interval '61 minutes' where id = o_ancient;
   update public.shop_orders set status = 'paid', created_at = now() - interval '3 days' where id = o_paid;
-  update public.shop_orders set created_at = now() - interval '16 minutes' where id = o_old;
-  update public.shop_orders set created_at = now() - interval '14 minutes' where id = o_new;
-  update public.shop_orders set created_at = now() - interval '2 hours' where id = o_sess;
+  update public.shop_orders set created_at = now() - interval '61 minutes' where id = o_old;
+  update public.shop_orders set created_at = now() - interval '59 minutes' where id = o_new;
+  update public.shop_orders set created_at = now() - interval '30 minutes' where id = o_sess;
 
   n := private.expire_stale_orders();
-  assert n = 2, 'expired the sessionless old order and the 48h one, got ' || n;
+  assert n = 2, 'expired the sessionless old order and the one with a session, got ' || n;
   assert (select status from public.shop_orders where id = o_old) = 'canceled', 'old sessionless canceled';
-  assert (select status from public.shop_orders where id = o_ancient) = 'canceled', 'ancient canceled';
-  assert (select status from public.shop_orders where id = o_new) = 'pending', 'fresh stays';
-  assert (select status from public.shop_orders where id = o_sess) = 'pending', 'session order within 48h stays';
+  assert (select status from public.shop_orders where id = o_ancient) = 'canceled', 'old order with a session canceled';
+  assert (select status from public.shop_orders where id = o_new) = 'pending', 'order under an hour stays';
+  assert (select status from public.shop_orders where id = o_sess) = 'pending', 'session order within the hour stays';
   assert (select status from public.shop_orders where id = o_paid) = 'paid', 'paid stays';
   select stock_qty into stock from public.shop_products where slug = 'zz-e';
   assert stock = 7, 'stock given back for 2 + 1 units, got ' || stock;
