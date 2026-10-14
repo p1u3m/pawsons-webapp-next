@@ -1,0 +1,147 @@
+// The shop's catalogue, built from the product pictures (one file each in the pictures folder).
+const CHARACTERS = {
+  ESFP: "Hanni",
+  ISFP: "Wendy",
+  ESTP: "Axel",
+  ENTP: "Felix",
+  INFP: "Kumo",
+  ESFJ: "Julian",
+};
+
+// [file, character type, slug part, kind, Thai item name, price in baht, stock]
+const ROWS = [
+  ["53b5a631-a601-4ab5-a334-239706bbc325.jpg", "ESFP", "plush", "plush", "ตุ๊กตา", 590, 20],
+  ["3199aa63-d7ac-4280-a494-bf008358c71f.jpg", "ESFP", "mug", "mug", "แก้วมัค", 250, 30],
+  ["3beb75fa-cce3-4675-8e74-6dfeacc7516f.jpg", "ESFP", "bottle", "bottle", "กระบอกน้ำ", 450, 25],
+  [
+    "3e12bdc4-3cdc-491e-9094-a5c17d348442.jpg",
+    "ESFP",
+    "notebook",
+    "stationery",
+    "สมุดสันห่วง",
+    159,
+    40,
+  ],
+  [
+    "19a8c0e7-dee2-48e3-bafe-f1dabe7492af.jpg",
+    "ESFP",
+    "phone-case",
+    "phone",
+    "เคสโทรศัพท์",
+    350,
+    30,
+  ],
+  [
+    "746aa8c9-bfa7-4578-bfcd-7b3f41509ba6.jpg",
+    "ESFP",
+    "keychain",
+    "keychain",
+    "พวงกุญแจอะคริลิก",
+    129,
+    50,
+  ],
+  ["80f08ebd-e6f0-4d06-8d37-c024cd6be53a.jpg", "ESFP", "tote", "bag", "ถุงผ้า", 220, 40],
+  ["a8aef406-afc1-4aaa-8ea7-be800a949459.jpg", "ESFP", "tee", "apparel", "เสื้อยืด", 390, 30],
+  [
+    "1c0bab95-d3f8-49e2-b1b8-7774eba97aa9.jpg",
+    "ISFP",
+    "slippers",
+    "apparel",
+    "รองเท้าสลิปเปอร์",
+    450,
+    20,
+  ],
+  ["61fa8c10-e0c6-4461-b96b-326561c37a13.jpg", "ISFP", "pillow", "plush", "หมอนตุ๊กตา", 490, 20],
+  ["bb8ce68c-b5bd-4230-ba10-1f66933b272f.jpg", "ISFP", "earbud-case", "phone", "เคสหูฟัง", 280, 30],
+  [
+    "bf1b58ee-30c7-436b-a26e-b26a93f6d162.jpg",
+    "ISFP",
+    "acrylic-stand",
+    "keychain",
+    "สแตนดี้อะคริลิก",
+    159,
+    40,
+  ],
+  ["22e40b9f-3455-481a-bbe4-2c5f8332de7d.jpg", "ESTP", "socks", "apparel", "ถุงเท้า", 129, 50],
+  ["5874b567-0f99-4024-ab81-f3aad1d568bb.jpg", "ESTP", "mousepad", "desk", "แผ่นรองเมาส์", 190, 30],
+  ["db006637-b93a-4faa-90ef-7bf854ebb2b6.jpg", "ESTP", "pouch", "bag", "กระเป๋าซิปใบเล็ก", 190, 30],
+  ["e9b53bdf-c228-45a2-969b-5c19e3809950.jpg", "ESTP", "cap", "apparel", "หมวกแก๊ป", 350, 25],
+  [
+    "5a1c7f2a-574c-4bb1-888d-77c1d6b0b729.jpg",
+    "ENTP",
+    "hoodie",
+    "apparel",
+    "เสื้อฮู้ดดี้",
+    790,
+    20,
+  ],
+  ["67713542-2a13-45ed-ac8c-688fc5be0c9d.jpg", "ENTP", "skateboard", "desk", "สเกตบอร์ด", 1890, 10],
+  [
+    "a4e10907-60ea-4151-8263-8ec577e246c2.jpg",
+    "ENTP",
+    "luggage-tag",
+    "keychain",
+    "ป้ายติดกระเป๋า",
+    149,
+    40,
+  ],
+  [
+    "b9aef06c-f716-4478-b589-89c577a3b4cd.jpg",
+    "ENTP",
+    "phone-grip",
+    "phone",
+    "กริปตุ๊กตาติดมือถือ",
+    169,
+    40,
+  ],
+  [
+    "4782ff62-ebb3-4245-a941-fc5fa73c1a98.jpg",
+    "INFP",
+    "night-lamp",
+    "home",
+    "โคมไฟกลางคืน",
+    690,
+    15,
+  ],
+  ["7e28cc95-e40f-41bb-bac6-240c88eb7787.jpg", "INFP", "candle", "home", "เทียนหอม", 390, 25],
+  ["bdd27cca-40a1-4d2b-a670-a635cb515921.jpg", "INFP", "umbrella", "bag", "ร่มพับ", 420, 20],
+  ["fbcc0860-74ac-486b-bc89-66118c40da12.jpg", "INFP", "eye-mask", "home", "ผ้าปิดตา", 199, 30],
+  ["56d4d2c2-8dda-405a-a5ba-26e380f26205.jpg", "ESFJ", "headband", "apparel", "ที่คาดผม", 199, 30],
+  ["87f58f4a-e7c4-408e-b3d8-189c34b1f725.jpg", "ESFJ", "hand-fan", "home", "พัดลมมือถือ", 350, 25],
+  ["bd884fe5-e538-4f2b-a177-bcbf8e7f8054.jpg", "ESFJ", "lunchbox", "home", "กล่องข้าว", 290, 25],
+  ["e3adc055-7568-4691-92c7-b4009c266abc.jpg", "ESFJ", "coaster", "desk", "ที่รองแก้ว", 129, 40],
+];
+
+export const KIND_LABELS = {
+  plush: "ตุ๊กตา",
+  mug: "แก้วมัค",
+  bottle: "กระบอกน้ำ",
+  stationery: "เครื่องเขียน",
+  phone: "ของใช้มือถือ",
+  keychain: "พวงกุญแจและของสะสม",
+  bag: "กระเป๋าและร่ม",
+  apparel: "เสื้อผ้าและของสวมใส่",
+  desk: "ของใช้บนโต๊ะ",
+  home: "ของใช้ในบ้าน",
+};
+
+export function catalog() {
+  return ROWS.map(([file, type, part, kind, thai, baht, stock], i) => {
+    const name = CHARACTERS[type];
+    return {
+      file,
+      product: {
+        slug: `${name.toLowerCase()}-${part}`,
+        title: `${thai} ${name}`,
+        description: `${thai}ลายน้องตัวละคร ${name} (${type}) จาก Pawsons`,
+        kind,
+        character_type: type,
+        price_satang: baht * 100,
+        stock_qty: stock,
+        active: true,
+        is_test: false,
+        sort_order: i + 1,
+      },
+    };
+  });
+}
