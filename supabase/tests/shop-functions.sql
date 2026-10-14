@@ -229,11 +229,12 @@ begin
       ('public.shop_attach_session(uuid,text,text)', false, true, true),
       ('public.shop_mark_paid(uuid,text,integer,text,text,text,jsonb)', false, false, true),
       ('public.shop_expire_order(uuid,text)', false, false, true),
-      ('private.cancel_order(uuid,text)', false, false, false)
+      ('private.cancel_order(uuid,text)', false, false, false),
+      ('private.code_usable(public.discount_codes)', false, false, false)
     ) as t(fn, can_anon, can_member, can_service)
     where has_function_privilege('anon', t.fn, 'execute') = t.can_anon
       and has_function_privilege('authenticated', t.fn, 'execute') = t.can_member
-      and has_function_privilege('service_role', t.fn, 'execute') = t.can_service) = 8,
+      and has_function_privilege('service_role', t.fn, 'execute') = t.can_service) = 9,
     'function privileges differ from the design';
 
   raise exception 'TEST_OK';
