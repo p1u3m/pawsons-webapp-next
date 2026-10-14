@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { countPosts, shown } from "./helpers/content-counts";
 import { sortPosts } from "../src/lib/contents-sort";
 import type { ContentRow } from "../src/lib/posts";
 import { loadSupabaseEnv } from "./helpers/env";
@@ -32,6 +33,48 @@ test("sortPosts: newest and oldest follow the id; by character follows the 16 ty
 });
 
 const { url, key } = loadSupabaseEnv();
+
+test.describe("contents character filter", () => {
+  test.skip(!url || !key, "needs .env.local with the Supabase URL and publishable key");
+
+  test("choosing a character shows only its posts, with the other filters and the sort", async ({
+    page,
+  }) => {
+    await skipWhenSamplesPresent();
+    await page.goto("/contents");
+    const cards = page.locator("main ul a[href^='/contents/']");
+    const count = page.getByRole("status").filter({ hasText: "เรื่อง" });
+    const character = page.getByLabel(/^ตัวละคร/);
+    await expect(character).toHaveValue("all");
+    await character.selectOption("INTJ");
+    const intj = await countPosts({ character: "INTJ" });
+    await expect(count).toHaveText(`${intj} เรื่อง`);
+    await expect(cards).toHaveCount(shown(intj));
+    for (const badge of await cards.getByText("INTJ", { exact: true }).all()) {
+      await expect(badge).toBeVisible();
+    }
+    await expect(cards.getByText("INTJ", { exact: true })).toHaveCount(shown(intj));
+    // Together with the category and the sort.
+    await page.getByRole("button", { name: "คำคม" }).click();
+    await page.getByLabel("เรียงตาม").selectOption("oldest");
+    const quotes = await countPosts({ character: "INTJ", category: "quote" });
+    await expect(count).toHaveText(`${quotes} เรื่อง`);
+    await expect(character).toHaveValue("INTJ");
+    // Back to everyone.
+    await character.selectOption("all");
+    await page.getByRole("button", { name: "ทั้งหมด", exact: true }).click();
+    await expect(count).toHaveText(`${await countPosts()} เรื่อง`);
+  });
+
+  test("the two menus fit a 360px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/contents");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+    await expect(page.getByLabel(/^ตัวละคร/)).toBeVisible();
+  });
+});
 
 test.describe("contents sort", () => {
   test.skip(!url || !key, "needs .env.local with the Supabase URL and publishable key");

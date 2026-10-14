@@ -5,9 +5,10 @@ import { ContentCard } from "@/components/content-card";
 import { LoadMore } from "@/components/load-more";
 import { chipButton } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
-import { SortSelect } from "@/components/sort-select";
+import { SelectField } from "@/components/select-field";
 import { POST_SORT_OPTIONS, sortPosts, type PostSortKey } from "@/lib/contents-sort";
 import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
+import { characters } from "@/lib/data";
 import { usePaged } from "@/lib/use-paged";
 
 const ALL = "all";
@@ -66,16 +67,18 @@ export function ContentsBrowser({
 }) {
   const [category, setCategory] = useState(ALL);
   const [language, setLanguage] = useState(ALL);
+  const [character, setCharacter] = useState(ALL);
   const [sort, setSort] = useState<PostSortKey>("newest");
   const shown = sortPosts(
     posts.filter(
       (p) =>
         (category === ALL || p.category === category) &&
-        (language === ALL || p.language === language),
+        (language === ALL || p.language === language) &&
+        (character === ALL || p.character_type === character),
     ),
     sort,
   );
-  const paged = usePaged(shown, `${category}|${language}|${sort}`);
+  const paged = usePaged(shown, `${category}|${language}|${character}|${sort}`);
 
   // An option with no posts at all would lead nowhere.
   const categoryOptions: Option[] = [
@@ -93,9 +96,18 @@ export function ContentsBrowser({
     })),
   ];
 
+  // Only characters that have a post, in the characters' own order.
+  const characterOptions = [
+    { key: ALL, label: "ทุกตัวละคร" },
+    ...characters
+      .filter((c) => posts.some((p) => p.character_type === c.type))
+      .map((c) => ({ key: c.type, label: `${c.type} · ${c.name}` })),
+  ];
+
   function reset() {
     setCategory(ALL);
     setLanguage(ALL);
+    setCharacter(ALL);
   }
 
   return (
@@ -126,13 +138,26 @@ export function ContentsBrowser({
           <p role="status" className="text-body-sm text-ink-muted">
             {shown.length} เรื่อง
           </p>
-          <SortSelect value={sort} options={POST_SORT_OPTIONS} onChange={setSort} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <SelectField
+              label="ตัวละคร"
+              value={character}
+              options={characterOptions}
+              onChange={setCharacter}
+            />
+            <SelectField
+              label="เรียงตาม"
+              value={sort}
+              options={POST_SORT_OPTIONS}
+              onChange={setSort}
+            />
+          </div>
         </div>
       </div>
       {shown.length === 0 ? (
         <div className="grid justify-items-center gap-3 rounded-card-sm bg-paper-soft px-6 py-12 text-center">
           <p className="text-lead font-semibold">ยังไม่มีเรื่องที่ตรงกับตัวกรองนี้</p>
-          <p className="text-body-sm text-ink-muted">ลองเลือกหมวดหรือภาษาอื่นดูนะ</p>
+          <p className="text-body-sm text-ink-muted">ลองเลือกหมวด ภาษา หรือตัวละครอื่นดูนะ</p>
           <button
             type="button"
             onClick={reset}

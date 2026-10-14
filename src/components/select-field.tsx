@@ -1,18 +1,20 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
 
-/** The "เรียงตาม" menu shared by the lists: a native select, so it works with every keyboard and screen reader. */
-export function SortSelect<K extends string>({
+/** A labelled menu shared by the lists ("เรียงตาม", "ตัวละคร"): a native select, so it works with every keyboard and screen reader. */
+export function SelectField<K extends string>({
+  label,
   value,
   options,
   onChange,
 }: {
+  label: string;
   value: K;
   options: readonly { key: K; label: string }[];
   onChange: (key: K) => void;
 }) {
   return (
     <label className="flex items-center gap-2 text-body-sm font-semibold text-ink-soft">
-      เรียงตาม
+      {label}
       <span className="relative grid">
         <select
           value={value}

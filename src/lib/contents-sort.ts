@@ -6,7 +6,7 @@ export type PostSortKey = "newest" | "oldest" | "character";
 export const POST_SORT_OPTIONS: { key: PostSortKey; label: string }[] = [
   { key: "newest", label: "ล่าสุด" },
   { key: "oldest", label: "เก่าสุด" },
-  { key: "character", label: "ตัวละคร (ตามประเภท)" },
+  { key: "character", label: "ประเภท INTJ ไป ESFP" },
 ];
 
 const typeOrder = new Map(characters.map((c, i) => [c.type, i]));

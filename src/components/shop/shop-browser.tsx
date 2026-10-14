@@ -5,7 +5,7 @@ import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { LoadMore } from "@/components/load-more";
 import { chipButton } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
-import { SortSelect } from "@/components/sort-select";
+import { SelectField } from "@/components/select-field";
 import { ProductCard } from "@/components/shop/product-card";
 import { kindLabel } from "@/lib/shop/kinds";
 import { matchesQuery } from "@/lib/shop/search";
@@ -77,7 +77,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
           <p role="status" className="text-body-sm text-ink-muted">
             {shown.length} รายการ
           </p>
-          <SortSelect value={sort} options={SORT_OPTIONS} onChange={setSort} />
+          <SelectField label="เรียงตาม" value={sort} options={SORT_OPTIONS} onChange={setSort} />
         </div>
       </div>
       {shown.length === 0 ? (
