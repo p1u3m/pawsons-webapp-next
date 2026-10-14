@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { releaseOrderCoupon } from "@/lib/shop/checkout";
 import { parseOrderId } from "@/lib/shop/orders";
 import { getStripeClient, isStripeReady } from "@/lib/stripe/server";
 import { createClient } from "@/lib/supabase/server";
@@ -46,6 +47,7 @@ export async function cancelOrder(
   }
   const { error } = await supabase.rpc("shop_cancel_my_order", { p_order_id: id });
   if (error) return { ok: false, reason: "error" };
+  if (isStripeReady()) await releaseOrderCoupon(getStripeClient(), id);
   revalidatePath("/shop/orders");
   revalidatePath(`/shop/orders/${id}`);
   return { ok: true };
@@ -69,6 +71,7 @@ export async function resumePayment(
   if (session?.status === "complete") return { ok: false, reason: "already_paid" };
   // The session ran out: give the stock back and let the shopper start again.
   await supabase.rpc("shop_cancel_my_order", { p_order_id: id });
+  await releaseOrderCoupon(getStripeClient(), id);
   revalidatePath("/shop/orders");
   revalidatePath(`/shop/orders/${id}`);
   return { ok: false, reason: "expired" };

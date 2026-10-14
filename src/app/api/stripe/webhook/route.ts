@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { releaseOrderCoupon } from "@/lib/shop/checkout";
 import { handleStripeEvent, type MarkPaidResult, type WebhookDeps } from "@/lib/shop/webhook";
 import { getStripeClient, isStripeReady } from "@/lib/stripe/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -27,6 +28,7 @@ function depsFor(db: SupabaseClient<Database>): WebhookDeps {
         p_session_id: sessionId,
       });
       if (error) throw new Error("shop_expire_order failed");
+      if (data === true) await releaseOrderCoupon(getStripeClient(), orderId);
       return data === true;
     },
   };

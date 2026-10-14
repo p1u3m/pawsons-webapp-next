@@ -6,11 +6,14 @@ import {
   buildSessionParams,
   createOrderSession,
   expectedTotal,
+  releaseOrderCoupon,
   linesSubtotal,
   type CheckoutLine,
   type CheckoutOrder,
 } from "../src/lib/shop/checkout";
 import { checkoutMessage } from "../src/lib/shop/messages";
+
+const COUPON = "pawsons-11111111-1111-4111-8111-111111111111";
 
 const lines: CheckoutLine[] = [
   { title: "INFP · Sticker", unit_price_satang: 5900, quantity: 2 },
@@ -42,7 +45,7 @@ function fakeStripe(failSession = false) {
       create: async (params: Stripe.CouponCreateParams, options: unknown) => {
         calls.coupon = params;
         calls.couponOptions = options;
-        return { id: "co_test" };
+        return { id: params.id };
       },
       del: async (id: string) => {
         calls.deleted.push(id);
@@ -168,8 +171,9 @@ test("a coupon is made once for a discount and never for none, with idempotency 
     duration: "once",
     max_redemptions: 1,
   });
-  expect(result.couponId).toBe("co_test");
-  expect(some.calls.session?.discounts).toEqual([{ coupon: "co_test" }]);
+  expect(result.couponId).toBe(COUPON);
+  expect(some.calls.coupon?.id).toBe(COUPON);
+  expect(some.calls.session?.discounts).toEqual([{ coupon: COUPON }]);
   expect(some.calls.couponOptions).toEqual({
     idempotencyKey: "coupon-11111111-1111-4111-8111-111111111111",
   });
@@ -188,7 +192,7 @@ test("the coupon is removed again when the session cannot be made, and nothing i
       testMode: true,
     }),
   ).rejects.toThrow("boom");
-  expect(failing.calls.deleted).toEqual(["co_test"]);
+  expect(failing.calls.deleted).toEqual([COUPON]);
 
   const wrong = fakeStripe();
   await expect(
@@ -218,4 +222,21 @@ test("every way checkout can fail has a calm Thai message without an em dash", (
     expect(message.length, reason).toBeGreaterThan(10);
     expect(message, reason).not.toContain("—");
   }
+});
+
+test("a cancelled order's coupon is removed by the order id, and a failure is ignored", async () => {
+  const ok = fakeStripe();
+  await releaseOrderCoupon(ok.stripe, "11111111-1111-4111-8111-111111111111");
+  expect(ok.calls.deleted).toEqual([COUPON]);
+
+  const stripe = {
+    coupons: {
+      del: async () => {
+        throw new Error("No such coupon");
+      },
+    },
+  } as unknown as Stripe;
+  await expect(
+    releaseOrderCoupon(stripe, "11111111-1111-4111-8111-111111111111"),
+  ).resolves.toBeUndefined();
 });

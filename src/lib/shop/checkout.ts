@@ -13,6 +13,11 @@ export type CheckoutOrder = {
   total_satang: number;
 };
 
+/** The coupon of an order has an id the order's id gives, so a cancel can remove it without storing it. */
+export function couponIdFor(orderId: string): string {
+  return `pawsons-${orderId}`;
+}
+
 export type CheckoutLine = { title: string; unit_price_satang: number; quantity: number };
 
 export function linesSubtotal(lines: CheckoutLine[]): number {
@@ -84,6 +89,7 @@ export async function createOrderSession(
   if (order.discount_satang > 0) {
     const coupon = await stripe.coupons.create(
       {
+        id: couponIdFor(order.id),
         amount_off: order.discount_satang,
         currency: "thb",
         duration: "once",
@@ -104,4 +110,9 @@ export async function createOrderSession(
     if (couponId) await stripe.coupons.del(couponId).catch(() => {});
     throw error;
   }
+}
+
+/** An order that ended unpaid will never use its coupon; remove it. Best effort: a leftover coupon is harmless. */
+export async function releaseOrderCoupon(stripe: Stripe, orderId: string): Promise<void> {
+  await stripe.coupons.del(couponIdFor(orderId)).catch(() => {});
 }
