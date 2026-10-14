@@ -49,23 +49,23 @@ test.describe("shop search box", () => {
     const cards = page.locator("main ul a[href^='/shop/']");
     const count = page.getByRole("status").filter({ hasText: "รายการ" });
     const box = page.getByRole("searchbox", { name: "ค้นหาสินค้า" });
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(12);
     await box.fill("infp");
-    await expect(cards).toHaveCount(1);
-    await expect(count).toHaveText("1 รายการ");
+    await expect(cards).toHaveCount(4);
+    await expect(count).toHaveText("4 รายการ");
     await box.fill("");
-    await expect(cards).toHaveCount(8);
-    await page.getByRole("button", { name: "สติ๊กเกอร์" }).click();
-    await box.fill("โปสการ์ด");
+    await expect(cards).toHaveCount(12);
+    await page.getByRole("button", { name: "ตุ๊กตา", exact: true }).click();
+    await box.fill("แก้วมัค");
     await expect(cards).toHaveCount(0);
     await expect(page.getByText("ไม่พบสินค้าที่ค้นหา")).toBeVisible();
     await page.getByRole("button", { name: "ล้างการค้นหา" }).click();
     await expect(box).toHaveValue("");
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(12);
     await box.fill("esfj");
     await page.getByRole("button", { name: "ล้างคำค้น" }).click();
     await expect(box).toHaveValue("");
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(12);
   });
 
   test("the search box fits a 360px screen", async ({ page }) => {

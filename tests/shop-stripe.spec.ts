@@ -14,10 +14,10 @@ test.skip(
   "needs a sandbox STRIPE_API_KEY and SUPABASE_SERVICE_ROLE_KEY in .env.local",
 );
 
-const SLUGS = ["infp-sticker", "intp-postcard"];
+const SLUGS = ["kumo-eye-mask", "julian-coaster"];
 const ITEMS = [
-  { slug: "infp-sticker", quantity: 2 },
-  { slug: "intp-postcard", quantity: 1 },
+  { slug: "kumo-eye-mask", quantity: 2 },
+  { slug: "julian-coaster", quantity: 1 },
 ];
 
 async function stockOf(admin: SupabaseClient) {
@@ -48,16 +48,16 @@ test("Stripe amount_total equals total_satang with and without a discount, and c
     ]);
     const before = await stockOf(admin);
 
-    // 19700 satang before any discount: 2 x 5900 + 1 x 7900.
+    // 52700 satang before any discount: 2 x 19900 + 1 x 12900.
     const cases = [
       { name: "no code", code: null, discount: 0 },
-      { name: "percent", code: codes.percent, discount: 1970 },
+      { name: "percent", code: codes.percent, discount: 5270 },
       { name: "fixed amount", code: codes.fixed, discount: 500 },
-      { name: "largest possible (leaves 10 baht)", code: codes.big, discount: 18700 },
+      { name: "largest possible (leaves 10 baht)", code: codes.big, discount: 51700 },
     ];
     for (const c of cases) {
       const quote = await client.rpc("shop_quote", { p_items: ITEMS, p_code: c.code ?? undefined });
-      expect(quote.data.total_satang, `${c.name}: the cart quote`).toBe(19700 - c.discount);
+      expect(quote.data.total_satang, `${c.name}: the cart quote`).toBe(52700 - c.discount);
 
       const placed = await client.rpc("shop_place_order", {
         p_items: ITEMS,
@@ -74,7 +74,7 @@ test("Stripe amount_total equals total_satang with and without a discount, and c
         .from("shop_order_items")
         .select("title,unit_price_satang,quantity")
         .eq("order_id", orderId);
-      expect(order!.subtotal_satang, c.name).toBe(19700);
+      expect(order!.subtotal_satang, c.name).toBe(52700);
       expect(order!.discount_satang, c.name).toBe(c.discount);
       expect(order!.total_satang, `${c.name}: the order matches the quote`).toBe(
         quote.data.total_satang,
@@ -117,8 +117,8 @@ test("Stripe amount_total equals total_satang with and without a discount, and c
 
     // Everything that was reserved is held now; cancelling returns all of it.
     const held = await stockOf(admin);
-    expect(held["infp-sticker"]).toBe(before["infp-sticker"] - 8);
-    expect(held["intp-postcard"]).toBe(before["intp-postcard"] - 4);
+    expect(held["kumo-eye-mask"]).toBe(before["kumo-eye-mask"] - 8);
+    expect(held["julian-coaster"]).toBe(before["julian-coaster"] - 4);
     const { data: pending } = await client.from("shop_orders").select("id").eq("status", "pending");
     expect(pending).toHaveLength(4);
     for (const order of pending!) {

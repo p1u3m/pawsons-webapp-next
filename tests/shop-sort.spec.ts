@@ -43,18 +43,20 @@ test.describe("shop sort", () => {
     const prices = page.locator("main ul a[href^='/shop/']");
     const sort = page.getByLabel("เรียงตาม");
     const read = async () =>
-      (await prices.allInnerTexts()).map((t) => Number(/฿(\d+)/.exec(t)?.[1] ?? NaN));
+      (await prices.allInnerTexts()).map((t) =>
+        Number(/฿([\d,]+)/.exec(t)?.[1].replace(",", "") ?? NaN),
+      );
     await sort.selectOption("price-asc");
     const asc = await read();
-    expect(asc).toHaveLength(8);
+    expect(asc).toHaveLength(12);
     expect(asc).toEqual([...asc].sort((a, b) => a - b));
     await sort.selectOption("price-desc");
     const desc = await read();
     expect(desc).toEqual([...desc].sort((a, b) => b - a));
-    await page.getByRole("searchbox", { name: "ค้นหาสินค้า" }).fill("โปสการ์ด");
-    await expect(prices).toHaveCount(4);
+    await page.getByRole("searchbox", { name: "ค้นหาสินค้า" }).fill("ถุงเท้า");
+    await expect(prices).toHaveCount(1);
     await sort.selectOption("shelf");
-    await expect(prices).toHaveCount(4);
+    await expect(prices).toHaveCount(1);
   });
 
   test("the sort menu fits a 360px screen", async ({ page }) => {

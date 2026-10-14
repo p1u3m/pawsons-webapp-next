@@ -10,22 +10,22 @@ const CART = "pawsons-cart-v1";
 const prod = process.env.PW_PROD === "1";
 
 test("product page: name, price, a way back, and the character", async ({ page }) => {
-  await page.goto("/shop/infp-sticker");
+  await page.goto("/shop/kumo-eye-mask");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("INFP");
-  await expect(page.getByText("฿59").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Kumo");
+  await expect(page.getByText("฿199").first()).toBeVisible();
   await expect(page.getByRole("link", { name: /กลับ/ })).toHaveAttribute("href", "/shop");
   await expect(page.locator("main a[href^='/characters/']")).toHaveCount(1);
 });
 
 test("product page: adding puts the exact quantity in the cart", async ({ page }) => {
-  await page.goto("/shop/infp-sticker");
+  await page.goto("/shop/kumo-eye-mask");
   await page.getByRole("button", { name: "เพิ่มจำนวน" }).click({ force: true });
   await expect(page.getByRole("group", { name: "จำนวน" }).locator("output")).toHaveText("2");
   await page.getByRole("button", { name: "ใส่ตะกร้า" }).click();
   await expect(page.getByText("ใส่ตะกร้าแล้ว")).toBeVisible();
   expect(await page.evaluate((k) => localStorage.getItem(k), CART)).toBe(
-    JSON.stringify([{ slug: "infp-sticker", quantity: 2 }]),
+    JSON.stringify([{ slug: "kumo-eye-mask", quantity: 2 }]),
   );
   await expect(page.getByRole("link", { name: "ตะกร้า 2 ชิ้น" })).toBeVisible();
 });
@@ -34,17 +34,17 @@ test("product page: the quantity stops at 10 and at what the cart already holds"
   page,
 }) => {
   await page.addInitScript(
-    (k) => localStorage.setItem(k, JSON.stringify([{ slug: "infp-sticker", quantity: 4 }])),
+    (k) => localStorage.setItem(k, JSON.stringify([{ slug: "kumo-eye-mask", quantity: 4 }])),
     CART,
   );
-  await page.goto("/shop/infp-sticker");
+  await page.goto("/shop/kumo-eye-mask");
   const output = page.getByRole("group", { name: "จำนวน" }).locator("output");
   for (let i = 0; i < 12; i++)
     await page.getByRole("button", { name: "เพิ่มจำนวน" }).click({ force: true });
   await expect(output).toHaveText("6");
   await page.getByRole("button", { name: "ใส่ตะกร้า" }).click();
   expect(await page.evaluate((k) => localStorage.getItem(k), CART)).toBe(
-    JSON.stringify([{ slug: "infp-sticker", quantity: 10 }]),
+    JSON.stringify([{ slug: "kumo-eye-mask", quantity: 10 }]),
   );
   await expect(page.getByText("มีในตะกร้าครบจำนวนที่ซื้อได้แล้ว")).toBeVisible();
   await expect(page.getByRole("button", { name: "ใส่ตะกร้า" })).toHaveCount(0);
@@ -85,7 +85,7 @@ for (const bad of ["no-such-product", "Bad_Slug", "cart-x", "-start", "a".repeat
 }
 
 test("product page: other products to look at, never the same one", async ({ page }) => {
-  await page.goto("/shop/infp-sticker");
+  await page.goto("/shop/kumo-eye-mask");
   const section = page.getByRole("region", { name: "สินค้าอื่นที่น่าสนใจ" });
   await expect(section).toBeVisible();
   const links = section.locator("a[href^='/shop/']");
@@ -93,6 +93,6 @@ test("product page: other products to look at, never the same one", async ({ pag
   expect(count).toBeGreaterThanOrEqual(1);
   expect(count).toBeLessThanOrEqual(4);
   for (const href of await links.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
-    expect(href).not.toBe("/shop/infp-sticker");
+    expect(href).not.toBe("/shop/kumo-eye-mask");
   }
 });

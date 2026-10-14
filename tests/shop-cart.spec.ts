@@ -29,15 +29,15 @@ test("cart: an empty cart is calm and points back to the shop", async ({ page })
 
 test("cart: lines, free shipping and totals come from the database", async ({ page }) => {
   await seedCart([
-    { slug: "infp-sticker", quantity: 2 },
-    { slug: "intp-postcard", quantity: 1 },
+    { slug: "kumo-eye-mask", quantity: 2 },
+    { slug: "julian-coaster", quantity: 1 },
   ])(page);
   await page.goto("/shop/cart");
   const lines = page.getByTestId("cart-line");
   await expect(lines).toHaveCount(2);
-  await expect(lines.first()).toContainText("INFP");
-  await expect(lines.first()).toContainText("฿118");
-  await expect(page.getByTestId("cart-total")).toHaveText("฿197");
+  const kumo = lines.filter({ hasText: "Kumo" });
+  await expect(kumo).toContainText("฿398");
+  await expect(page.getByTestId("cart-total")).toHaveText("฿527");
   await expect(page.getByTestId("cart-summary")).toContainText("ส่งฟรี");
 });
 
@@ -45,18 +45,22 @@ test("cart: changing and removing lines updates the saved cart and the totals", 
   page,
 }) => {
   await seedCart([
-    { slug: "infp-sticker", quantity: 2 },
-    { slug: "intp-postcard", quantity: 1 },
+    { slug: "kumo-eye-mask", quantity: 2 },
+    { slug: "julian-coaster", quantity: 1 },
   ])(page);
   await page.goto("/shop/cart");
-  await expect(page.getByTestId("cart-total")).toHaveText("฿197");
-  await page.getByRole("button", { name: "เพิ่มจำนวน" }).first().click();
-  await expect(page.getByTestId("cart-total")).toHaveText("฿256");
+  await expect(page.getByTestId("cart-total")).toHaveText("฿527");
+  await page
+    .getByTestId("cart-line")
+    .filter({ hasText: "Kumo" })
+    .getByRole("button", { name: "เพิ่มจำนวน" })
+    .click();
+  await expect(page.getByTestId("cart-total")).toHaveText("฿726");
   expect(await page.evaluate((k) => localStorage.getItem(k), CART)).toContain('"quantity":3');
-  await page.getByRole("button", { name: /เอา INTP.*ออกจากตะกร้า/ }).click();
+  await page.getByRole("button", { name: /เอา .*Julian.*ออกจากตะกร้า/ }).click();
   await expect(page.getByTestId("cart-line")).toHaveCount(1);
-  await expect(page.getByTestId("cart-total")).toHaveText("฿177");
-  await page.getByRole("button", { name: /เอา INFP.*ออกจากตะกร้า/ }).click();
+  await expect(page.getByTestId("cart-total")).toHaveText("฿597");
+  await page.getByRole("button", { name: /เอา .*Kumo.*ออกจากตะกร้า/ }).click();
   await expect(page.getByText("ตะกร้ายังว่างอยู่")).toBeVisible();
 });
 
@@ -87,7 +91,7 @@ test("cart: a product that is gone or short on stock is fixed with a note", asyn
     await seedCart([
       { slug, quantity: 3 },
       { slug: "does-not-exist", quantity: 2 },
-      { slug: "infp-sticker", quantity: 1 },
+      { slug: "kumo-eye-mask", quantity: 1 },
     ])(page);
     await page.goto("/shop/cart");
     await expect(page.getByText("ปรับตะกร้าตามของที่เหลืออยู่แล้ว")).toBeVisible();
@@ -99,7 +103,7 @@ test("cart: a product that is gone or short on stock is fixed with a note", asyn
     expect(saved).toEqual(
       expect.arrayContaining([
         { slug, quantity: 1 },
-        { slug: "infp-sticker", quantity: 1 },
+        { slug: "kumo-eye-mask", quantity: 1 },
       ]),
     );
     expect(saved).toHaveLength(2);
@@ -116,16 +120,16 @@ test("cart: a visitor is asked to sign in before a code is checked, and sees no 
   const code = `E2E${randomUUID().slice(0, 8).toUpperCase()}`;
   await admin!.from("discount_codes").insert({ code, kind: "percent", value: 10 });
   try {
-    await seedCart([{ slug: "infp-sticker", quantity: 2 }])(page);
+    await seedCart([{ slug: "kumo-eye-mask", quantity: 2 }])(page);
     await page.goto("/shop/cart");
-    await expect(page.getByTestId("cart-total")).toHaveText("฿118");
+    await expect(page.getByTestId("cart-total")).toHaveText("฿398");
     for (const typed of [code, "NOSUCHCODE"]) {
       await page.getByLabel("โค้ดส่วนลด").fill(typed);
       await page.getByRole("button", { name: "ใช้โค้ด" }).click();
       await expect(page.getByText("เข้าสู่ระบบก่อน")).toBeVisible();
       await expect(page.getByText("โค้ดนี้ใช้ไม่ได้")).toHaveCount(0);
       await expect(page.getByTestId("cart-discount")).toHaveCount(0);
-      await expect(page.getByTestId("cart-total")).toHaveText("฿118");
+      await expect(page.getByTestId("cart-total")).toHaveText("฿398");
     }
   } finally {
     await admin!.from("discount_codes").delete().eq("code", code);
@@ -143,20 +147,20 @@ test("cart: signed in, a discount code takes money off, and a wrong one says so"
   await admin!.from("discount_codes").insert({ code, kind: "percent", value: 10 });
   try {
     await signInBrowser(context, user);
-    await seedCart([{ slug: "infp-sticker", quantity: 2 }])(page);
+    await seedCart([{ slug: "kumo-eye-mask", quantity: 2 }])(page);
     await page.goto("/shop/cart");
-    await expect(page.getByTestId("cart-total")).toHaveText("฿118");
+    await expect(page.getByTestId("cart-total")).toHaveText("฿398");
     await page.getByLabel("โค้ดส่วนลด").fill("not a code!");
     await page.getByRole("button", { name: "ใช้โค้ด" }).click();
     await expect(page.getByText("โค้ดนี้ใช้ไม่ได้")).toBeVisible();
     await page.getByLabel("โค้ดส่วนลด").fill("NOSUCHCODE");
     await page.getByRole("button", { name: "ใช้โค้ด" }).click();
     await expect(page.getByText("โค้ดนี้ใช้ไม่ได้")).toBeVisible();
-    await expect(page.getByTestId("cart-total")).toHaveText("฿118");
+    await expect(page.getByTestId("cart-total")).toHaveText("฿398");
     await page.getByLabel("โค้ดส่วนลด").fill(code.toLowerCase());
     await page.getByRole("button", { name: "ใช้โค้ด" }).click();
-    await expect(page.getByTestId("cart-discount")).toContainText("฿11.80");
-    await expect(page.getByTestId("cart-total")).toHaveText("฿106.20");
+    await expect(page.getByTestId("cart-discount")).toContainText("฿39.80");
+    await expect(page.getByTestId("cart-total")).toHaveText("฿358.20");
   } finally {
     await deleteTestUser(user);
     await admin!.from("discount_codes").delete().eq("code", code);
@@ -165,9 +169,9 @@ test("cart: signed in, a discount code takes money off, and a wrong one says so"
 
 test("cart: paying without an account sends the visitor to sign in and back", async ({ page }) => {
   test.skip(!hasStripe, "needs a sandbox STRIPE_API_KEY in .env.local");
-  await seedCart([{ slug: "infp-sticker", quantity: 1 }])(page);
+  await seedCart([{ slug: "kumo-eye-mask", quantity: 1 }])(page);
   await page.goto("/shop/cart");
-  await expect(page.getByTestId("cart-total")).toHaveText("฿59");
+  await expect(page.getByTestId("cart-total")).toHaveText("฿199");
   const signIn = page.waitForRequest((r) => r.url().includes("/auth/google?next=%2Fshop%2Fcart"));
   await page.getByRole("button", { name: "ชำระเงิน" }).click();
   await signIn;
@@ -195,9 +199,9 @@ test.describe("signed in with real Stripe checkout", () => {
     test.skip(!hasStripe || !user, setupError || "needs a sandbox STRIPE_API_KEY in .env.local");
     const admin = adminClient()!;
     await signInBrowser(context, user!);
-    await seedCart([{ slug: "infp-sticker", quantity: 1 }])(page);
+    await seedCart([{ slug: "kumo-eye-mask", quantity: 1 }])(page);
     await page.goto("/shop/cart");
-    await expect(page.getByTestId("cart-total")).toHaveText("฿59");
+    await expect(page.getByTestId("cart-total")).toHaveText("฿199");
     await page.getByRole("button", { name: "ชำระเงิน" }).click();
     await page.waitForURL(/checkout\.stripe\.com/, { timeout: 45_000 });
 
@@ -207,7 +211,7 @@ test.describe("signed in with real Stripe checkout", () => {
       .eq("user_id", user!.id);
     expect(orders).toHaveLength(1);
     expect(orders![0].status).toBe("pending");
-    expect(orders![0].total_satang).toBe(5900);
+    expect(orders![0].total_satang).toBe(19900);
     expect(orders![0].stripe_session_id).toMatch(/^cs_test_/);
     expect(orders![0].stripe_checkout_url).toContain("checkout.stripe.com");
     expect(orders![0].stock_reserved).toBe(true);

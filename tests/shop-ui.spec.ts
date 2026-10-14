@@ -5,12 +5,14 @@ import { skipWhenSamplesPresent } from "./helpers/samples";
 const { url, key } = loadSupabaseEnv();
 test.skip(!url || !key, "needs .env.local with the Supabase URL and publishable key");
 
-test("shop: one h1, eight products, each with a price and a link to its page", async ({ page }) => {
+test("shop: one h1, twelve products on the first page, each with a price and a link to its page", async ({
+  page,
+}) => {
   await skipWhenSamplesPresent();
   await page.goto("/shop");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   const cards = page.locator("main ul a[href^='/shop/']");
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(12);
   for (const href of await cards.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
     expect(href).toMatch(/^\/shop\/[a-z0-9][a-z0-9-]*$/);
   }
@@ -24,19 +26,19 @@ test("shop: the kind chips filter the list and the count follows", async ({ page
   const all = page.getByRole("button", { name: "ทั้งหมด", exact: true });
   const count = page.getByRole("status").filter({ hasText: "รายการ" });
   await expect(all).toHaveAttribute("aria-pressed", "true");
-  await expect(count).toHaveText("8 รายการ");
-  await page.getByRole("button", { name: "สติ๊กเกอร์" }).click();
-  await expect(cards).toHaveCount(4);
-  await expect(count).toHaveText("4 รายการ");
-  await expect(page.getByRole("button", { name: "สติ๊กเกอร์" })).toHaveAttribute(
+  await expect(count).toHaveText("28 รายการ");
+  await page.getByRole("button", { name: "ตุ๊กตา", exact: true }).click();
+  await expect(cards).toHaveCount(2);
+  await expect(count).toHaveText("2 รายการ");
+  await expect(page.getByRole("button", { name: "ตุ๊กตา", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await expect(all).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: "โปสการ์ด" }).click();
-  await expect(cards).toHaveCount(4);
+  await page.getByRole("button", { name: "แก้วมัค", exact: true }).click();
+  await expect(cards).toHaveCount(1);
   await all.click();
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(12);
 });
 
 test("shop: pictures load and the page never scrolls sideways at 360px", async ({ page }) => {
