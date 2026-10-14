@@ -2,12 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { CharacterSections } from "@/components/character-sections";
 import { characterHref, FriendFace, Keywords } from "@/components/character-ui";
 import { BackButton, ChipLink } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
 import { HouseTile, PatternTile, TextTile, houseVars } from "@/components/tiles";
 import { characters, getCharacter, houseSigilSrc } from "@/lib/data";
-import { getCharacterDetail, getHouseDetail } from "@/lib/details";
+import { getCharacterDetail, getCharacterSections, getHouseDetail } from "@/lib/details";
 
 export function generateStaticParams() {
   return characters.map((c) => ({ type: c.type.toLowerCase() }));
@@ -25,6 +26,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
   const c = getCharacter((await params).type);
   if (!c) notFound();
   const detail = getCharacterDetail(c.type);
+  const sections = getCharacterSections(c.type);
   const house = getHouseDetail(c.house.id);
   const mates = characters.filter((x) => x.house.id === c.house.id);
   const index = characters.findIndex((x) => x.type === c.type);
@@ -108,6 +110,13 @@ export default async function Page({ params }: { params: Promise<{ type: string 
             <span>{detail.author_th}</span>
           </figcaption>
         </figure>
+
+        <section aria-labelledby="sections-title" className="grid gap-6 pb-12 md:gap-8 md:pb-16">
+          <h2 id="sections-title" className="text-title md:text-heading">
+            เจาะลึก {c.name}
+          </h2>
+          <CharacterSections name={c.name} sections={sections} labelledBy="sections-title" />
+        </section>
       </div>
 
       <HouseTile aria-labelledby="house-title">
