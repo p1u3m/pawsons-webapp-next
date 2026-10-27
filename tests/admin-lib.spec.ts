@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { toCsv } from "../src/lib/admin/csv";
 import { parseDiscountInput } from "../src/lib/admin/discount-input";
 import { parseProductInput } from "../src/lib/admin/product-input";
 
@@ -116,4 +117,20 @@ test("a discount form refuses codes the shop cannot use", () => {
   expect(bad({ kind: "free" })).toBe(false);
   expect(bad({ max_uses: "0" })).toBe(false);
   expect(bad({ expires: "31/12/2026" })).toBe(false);
+});
+
+test("CSV: quotes, line breaks, Excel's Thai and formula-looking cells", () => {
+  const csv = toCsv([
+    ["ออเดอร์", "ยอด"],
+    ['say "hi", ok', 59],
+    ["บรรทัด 1\nบรรทัด 2", null],
+    ["=HYPERLINK(1)", "+1", "-2", "@a"],
+  ]);
+  expect(csv.startsWith("﻿")).toBe(true);
+  expect(csv.slice(1).split("\r\n")).toEqual([
+    "ออเดอร์,ยอด",
+    '"say ""hi"", ok",59',
+    '"บรรทัด 1\nบรรทัด 2",',
+    "'=HYPERLINK(1),'+1,'-2,'@a",
+  ]);
 });

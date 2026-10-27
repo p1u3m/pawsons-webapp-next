@@ -114,3 +114,32 @@ test("an admin's own order pages show only the admin's own orders", async ({ pag
   await page.goto(`/shop/order-result?order=${id}`);
   await expect(page.getByText("ดูเหมือนเราจะหลงทางนิดหน่อย")).toBeVisible();
 });
+
+test("orders download as CSV with the list's filters, for admins only", async ({
+  page,
+  context,
+}) => {
+  const id = await seedOrder(users.member!.id, {
+    status: "paid",
+    paid_at: new Date().toISOString(),
+    phone: "0812345678",
+  });
+  await signInBrowser(context, users.admin!);
+  await page.goto("/admin/orders?status=all&q=e2e-admin-orders");
+  const href = await page.getByRole("link", { name: "ส่งออก CSV" }).getAttribute("href");
+  expect(href).toBe("/admin/orders/export?status=all&q=e2e-admin-orders");
+
+  const response = await page.request.get(href!);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/csv");
+  expect(response.headers()["content-disposition"]).toContain("attachment");
+  const body = await response.text();
+  expect(body).toContain(short(id));
+  expect(body).toContain("Kumo Eye Mask x 2");
+  expect(body).toContain("0812345678");
+
+  await context.clearCookies();
+  await signInBrowser(context, users.member!);
+  const denied = await page.request.get(href!, { maxRedirects: 0 });
+  expect(denied.status()).toBe(307);
+});

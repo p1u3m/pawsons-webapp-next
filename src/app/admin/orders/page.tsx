@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/ssr";
 import {
   AdminHeader,
   AdminPager,
@@ -8,6 +9,7 @@ import {
   FilterTabs,
   SearchBox,
   StatusBadge,
+  adminButton,
   adminCard,
   adminTable,
   listHref,
@@ -16,7 +18,7 @@ import {
   wideOnly,
 } from "@/components/admin/admin-ui";
 import { requireAdmin } from "@/lib/admin/auth";
-import { ORDER_FILTERS, orderBadge, parseOrderFilter } from "@/lib/admin/orders";
+import { ORDER_FILTERS, orderBadge, orderConditions, parseOrderFilter } from "@/lib/admin/orders";
 import { formatBaht } from "@/lib/shop/money";
 import { cn } from "@/lib/utils";
 import { ORDERS_PER_PAGE, formatDateTime, shortOrderId } from "@/lib/shop/orders";
@@ -38,21 +40,16 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
     .select("id,status,fulfillment_status,customer_name,email,total_satang,created_at", {
       count: "exact",
     });
-  if (status === "to_ship")
-    query = query.eq("status", "paid").eq("fulfillment_status", "unfulfilled");
-  else if (status !== "all") query = query.eq("status", status);
-  if (q) {
-    const like = `%${q.replace(/[%_,()\\]/g, " ")}%`;
-    query = query.or(`email.ilike.${like},customer_name.ilike.${like}`);
-  }
-  // Waiting orders oldest first (who has waited longest); everything else newest first.
-  const oldestFirst = status === "to_ship";
+  const where = orderConditions(status, q);
+  if (where.status) query = query.eq("status", where.status);
+  if (where.fulfillment) query = query.eq("fulfillment_status", where.fulfillment);
+  if (where.or) query = query.or(where.or);
   const {
     data: orders,
     count,
     error,
   } = await query
-    .order("created_at", { ascending: oldestFirst })
+    .order("created_at", { ascending: where.oldestFirst })
     .range(from, from + ORDERS_PER_PAGE - 1);
   if (error) throw new Error("orders unavailable");
   const pages = Math.max(1, Math.ceil((count ?? 0) / ORDERS_PER_PAGE));
@@ -63,7 +60,19 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
 
   return (
     <>
-      <AdminHeader title="ออเดอร์" description={`${count ?? 0} รายการ`} />
+      <AdminHeader
+        title="ออเดอร์"
+        description={`${count ?? 0} รายการ`}
+        action={
+          // A plain link: the browser downloads the file the route sends.
+          <a
+            href={listHref("/admin/orders/export", { status, q })}
+            className={adminButton("secondary")}
+          >
+            <DownloadSimpleIcon aria-hidden="true" /> ส่งออก CSV
+          </a>
+        }
+      />
       <div className="grid gap-3">
         <FilterTabs label="สถานะออเดอร์" items={tabs} current={status} />
         <SearchBox label="ค้นหาอีเมลหรือชื่อลูกค้า" defaultValue={q} keep={{ status }} />

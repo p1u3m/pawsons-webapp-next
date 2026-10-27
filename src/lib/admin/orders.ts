@@ -54,3 +54,18 @@ const SHIP_ERRORS: Record<string, string> = {
 export function shipErrorMessage(message: string | undefined): string {
   return (message && SHIP_ERRORS[message]) || "บันทึกไม่สำเร็จ ลองอีกครั้ง";
 }
+
+/**
+ * What a list filter and search mean as column conditions, shared by the order list and its
+ * CSV export so the file always holds exactly what the list shows.
+ */
+export function orderConditions(status: OrderFilter, q: string) {
+  const search = q.replace(/[%_,()\\]/g, " ").trim();
+  return {
+    status: status === "to_ship" ? "paid" : status === "all" ? null : status,
+    fulfillment: status === "to_ship" ? "unfulfilled" : null,
+    or: search ? `email.ilike.%${search}%,customer_name.ilike.%${search}%` : null,
+    // Waiting orders oldest first (who has waited longest); everything else newest first.
+    oldestFirst: status === "to_ship",
+  };
+}
