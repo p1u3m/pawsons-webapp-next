@@ -60,7 +60,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Phones: the logo and where you are. */}
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-line bg-paper/95 px-4 md:hidden">
         <Link href="/admin" className={cn("flex min-h-11 items-center gap-2 rounded-tile", focus)}>
-          <Image src="/logos/Logo_main.svg" width={84} height={20} alt="pawsons" />
+          <Image
+            src="/logos/Logo_main.svg"
+            width={84}
+            height={20}
+            alt="pawsons"
+            preload
+            className="h-5 w-[84px] object-contain"
+          />
           <span className="text-caption font-semibold text-ink-muted">Admin</span>
         </Link>
         {current ? (
@@ -74,7 +81,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
           href="/admin"
           className={cn("flex min-h-11 items-center gap-2 rounded-tile px-2 pb-3", focus)}
         >
-          <Image src="/logos/Logo_main.svg" width={96} height={22} alt="pawsons" />
+          <Image
+            src="/logos/Logo_main.svg"
+            width={96}
+            height={22}
+            alt="pawsons"
+            preload
+            className="h-[22px] w-24 object-contain"
+          />
           <span className="text-caption font-semibold text-ink-muted">Admin</span>
         </Link>
         <nav aria-label="เมนูแอดมิน">

@@ -1,16 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { deletePost, savePost } from "@/app/admin/contents/actions";
+import { useState } from "react";
+import { savePost } from "@/app/admin/contents/actions";
 import { characters } from "@/lib/data";
 import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
 import {
   FormNotice,
-  Notice,
   SaveBar,
   SavePanel,
   adminButton,
-  adminCard,
   adminHint,
   adminInput,
   adminLabel,
@@ -197,55 +195,9 @@ export function PostForm({
             />
           </div>
         </section>
-
-        {post ? <DeletePost id={post.id} /> : null}
       </aside>
 
       <SaveBar notice={<FormNotice state={state} />}>{buttons}</SaveBar>
     </form>
-  );
-}
-
-function DeletePost({ id }: { id: number }) {
-  const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState("");
-  const [pending, start] = useTransition();
-  return (
-    <section className={`${adminCard} grid justify-items-start gap-3`} aria-label="ลบโพสต์">
-      {confirming ? (
-        <>
-          <p className="text-body-sm text-ink-soft">
-            ลบแล้วกู้คืนไม่ได้ ลิงก์ของโพสต์นี้จะใช้ไม่ได้อีก
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled={pending}
-              className={adminButton("danger")}
-              onClick={() =>
-                start(async () => {
-                  const result = await deletePost(id);
-                  if (result?.error) setError(result.error);
-                })
-              }
-            >
-              {pending ? "กำลังลบ…" : "ยืนยันลบ"}
-            </button>
-            <button
-              type="button"
-              className={adminButton("secondary")}
-              onClick={() => setConfirming(false)}
-            >
-              ไม่ลบ
-            </button>
-          </div>
-        </>
-      ) : (
-        <button type="button" className={adminButton("danger")} onClick={() => setConfirming(true)}>
-          ลบโพสต์
-        </button>
-      )}
-      {error ? <Notice tone="error">{error}</Notice> : null}
-    </section>
   );
 }

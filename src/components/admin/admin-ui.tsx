@@ -23,6 +23,8 @@ const buttonTones = {
   primary: "bg-ink text-cream hover:bg-ink-soft",
   secondary: "border border-line-strong bg-cream text-ink hover:bg-paper-soft",
   danger: "bg-danger-tint text-danger-ink hover:bg-danger hover:text-cream",
+  /** Rare and destructive, kept out of the way: text until hovered. */
+  quiet: "px-3 text-danger-ink hover:bg-danger-tint",
 };
 
 export function adminButton(tone: keyof typeof buttonTones = "primary") {
