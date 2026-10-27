@@ -384,6 +384,29 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_cancel_order: { Args: { p_order_id: string }; Returns: boolean };
+      admin_members: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string };
+        Returns: {
+          avatar_url: string;
+          created_at: string;
+          display_name: string;
+          email: string;
+          id: string;
+          orders_paid: number;
+          role: string;
+          total_count: number;
+        }[];
+      };
+      admin_overview: { Args: never; Returns: Json };
+      admin_set_role: {
+        Args: { p_role: string; p_user: string };
+        Returns: undefined;
+      };
+      admin_ship_order: {
+        Args: { p_carrier: string; p_order_id: string; p_tracking: string };
+        Returns: undefined;
+      };
       shop_attach_session: {
         Args: { p_order_id: string; p_session_id: string; p_url: string };
         Returns: boolean;
