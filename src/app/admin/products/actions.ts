@@ -1,0 +1,65 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getAdmin } from "@/lib/admin/auth";
+import { NO_ACCESS, dbErrorMessage, type FormState } from "@/lib/admin/form";
+import { parseProductInput } from "@/lib/admin/product-input";
+
+function revalidateProduct(slug: string, characterType: string | null) {
+  revalidatePath("/admin");
+  revalidatePath("/admin/products");
+  revalidatePath(`/admin/products/${slug}`);
+  revalidatePath("/shop");
+  revalidatePath(`/shop/${slug}`);
+  if (characterType) revalidatePath(`/characters/${characterType.toLowerCase()}`);
+}
+
+/** Creates a product (slug null) or saves an existing one, with its extra pictures 1 to 5. */
+export async function saveProduct(
+  slug: string | null,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const admin = await getAdmin();
+  if (!admin) return { error: NO_ACCESS };
+  const parsed = parseProductInput(form, { isNew: slug === null });
+  if (!parsed.ok) return { error: parsed.error };
+  const { extra, slug: newSlug, ...fields } = parsed.value;
+  const { supabase } = admin;
+
+  const target = slug ?? newSlug!;
+  if (slug === null) {
+    const { error } = await supabase.from("shop_products").insert({ slug: target, ...fields });
+    if (error) {
+      return {
+        error: error.code === "23505" ? "มีสินค้าที่ใช้ชื่อในลิงก์นี้แล้ว" : dbErrorMessage(error),
+      };
+    }
+  } else {
+    const { data, error } = await supabase
+      .from("shop_products")
+      .update(fields)
+      .eq("slug", target)
+      .select("slug");
+    if (error) return { error: dbErrorMessage(error) };
+    if (!data?.length) return { error: "ไม่พบสินค้านี้" };
+  }
+
+  // Extra pictures: replace the set, numbered in the order of the form.
+  const { error: clearError } = await supabase
+    .from("shop_product_images")
+    .delete()
+    .eq("product_slug", target);
+  const { error: imagesError } = extra.length
+    ? await supabase
+        .from("shop_product_images")
+        .insert(extra.map((path, i) => ({ product_slug: target, path, sort_order: i + 1 })))
+    : { error: null };
+  revalidateProduct(target, fields.character_type);
+  if (clearError || imagesError)
+    return { error: "บันทึกสินค้าแล้ว แต่บันทึกรูปเพิ่มเติมไม่สำเร็จ" };
+
+  if (slug === null) redirect(`/admin/products/${target}?saved=1`);
+  return { ok: true, message: "บันทึกแล้ว" };
+}

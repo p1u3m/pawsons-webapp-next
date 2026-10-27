@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { cancelOrderAsAdmin, shipOrder } from "@/app/admin/orders/actions";
-import type { FormState } from "@/lib/admin/form";
 import { Notice, adminButton, adminInput, adminLabel } from "./admin-ui";
+import { useAdminForm } from "./use-admin-form";
 
 export function ShipForm({
   orderId,
@@ -14,12 +14,9 @@ export function ShipForm({
   carrier: string | null;
   tracking: string | null;
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    shipOrder.bind(null, orderId),
-    {},
-  );
+  const { state, onSubmit, pending } = useAdminForm(shipOrder.bind(null, orderId));
   return (
-    <form action={action} className="grid gap-3">
+    <form onSubmit={onSubmit} className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={adminLabel}>
           ขนส่ง

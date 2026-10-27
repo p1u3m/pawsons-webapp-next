@@ -1,0 +1,93 @@
+import { randomUUID } from "node:crypto";
+import { test, expect } from "@playwright/test";
+import { adminClient } from "./helpers/admin";
+import { useAdminAndMember } from "./helpers/test-admin";
+import { signInBrowser } from "./helpers/test-user";
+
+const users = useAdminAndMember();
+const slug = `e2e-${randomUUID().slice(0, 8)}`;
+const title = `E2E Product ${slug.slice(4)}`;
+
+test.afterAll(async () => {
+  const db = adminClient();
+  if (!db) return;
+  const { data } = await db.storage.from("shop-product-images").list(slug);
+  if (data?.length) {
+    await db.storage.from("shop-product-images").remove(data.map((f) => `${slug}/${f.name}`));
+  }
+  await db.from("shop_products").delete().eq("slug", slug);
+});
+
+test("an admin adds a product with a picture, edits its stock and the shop shows it", async ({
+  page,
+  context,
+}) => {
+  await signInBrowser(context, users.admin!);
+  await page.goto("/admin/products");
+  await page.getByRole("link", { name: "เพิ่มสินค้า" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "เพิ่มสินค้า" })).toBeVisible();
+
+  await page.getByLabel("ชื่อในลิงก์").fill(slug);
+  await page.getByLabel("ชื่อสินค้า").fill(title);
+  await page.getByLabel("หมวด").selectOption("mug");
+  await page.getByLabel("ตัวละคร").selectOption("INFP");
+  await page.getByLabel("ราคา (บาท)").fill("99");
+  await page.getByLabel("สต็อก").fill("3");
+  await page.getByLabel("รูปหลัก").setInputFiles("public/characters/faces/ENFP.png");
+  await expect(page.getByTestId("image-preview-image_path")).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "บันทึก" }).click();
+
+  await expect(page).toHaveURL(`/admin/products/${slug}?saved=1`);
+  await expect(page.getByRole("status")).toContainText("บันทึกแล้ว");
+  const { data: created } = await adminClient()!
+    .from("shop_products")
+    .select("price_satang,stock_qty,character_type,image_path,active")
+    .eq("slug", slug)
+    .single();
+  expect(created).toMatchObject({
+    price_satang: 9900,
+    stock_qty: 3,
+    character_type: "INFP",
+    active: true,
+  });
+  expect(created?.image_path).toMatch(new RegExp(`^${slug}/`));
+
+  await page.getByLabel("สต็อก").fill("7");
+  await page.getByRole("button", { name: "บันทึก" }).click();
+  await expect
+    .poll(async () => {
+      const { data } = await adminClient()!
+        .from("shop_products")
+        .select("stock_qty")
+        .eq("slug", slug)
+        .single();
+      return data?.stock_qty;
+    })
+    .toBe(7);
+  await expect(page.getByRole("button", { name: "บันทึก" })).toBeEnabled();
+  await expect(page.getByRole("status")).toContainText("บันทึกแล้ว");
+
+  await page.goto("/admin/products?q=" + slug);
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
+
+  await page.goto(`/shop/${slug}`);
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+});
+
+test("a price the shop cannot take shows an error and saves nothing", async ({ page, context }) => {
+  await signInBrowser(context, users.admin!);
+  await page.goto("/admin/products/new");
+  const bad = `${slug}-bad`;
+  await page.getByLabel("ชื่อในลิงก์").fill(bad);
+  await page.getByLabel("ชื่อสินค้า").fill("Too cheap");
+  await page.getByLabel("หมวด").selectOption("mug");
+  await page.getByLabel("ราคา (บาท)").fill("5");
+  await page.getByLabel("สต็อก").fill("1");
+  await page.getByRole("button", { name: "บันทึก" }).click();
+  await expect(page.getByText("ราคาต้องอยู่ระหว่าง 10 ถึง 100,000 บาท")).toBeVisible();
+  const { count } = await adminClient()!
+    .from("shop_products")
+    .select("slug", { count: "exact", head: true })
+    .eq("slug", bad);
+  expect(count).toBe(0);
+});

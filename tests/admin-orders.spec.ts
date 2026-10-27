@@ -35,11 +35,16 @@ test("an admin ships a paid order and the member sees the parcel number", async 
   page,
   context,
 }) => {
-  const id = await seedOrder(users.member!.id, { status: "paid", paid_at: new Date().toISOString() });
+  const id = await seedOrder(users.member!.id, {
+    status: "paid",
+    paid_at: new Date().toISOString(),
+  });
   await signInBrowser(context, users.admin!);
   await page.goto("/admin/orders");
   await page.getByRole("link", { name: `#${short(id)}` }).click();
-  await expect(page.getByRole("heading", { level: 1, name: `ออเดอร์ #${short(id)}` })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: `ออเดอร์ #${short(id)}` }),
+  ).toBeVisible();
   await expect(page.getByText("Kumo Eye Mask")).toBeVisible();
   await page.getByLabel("ขนส่ง").fill("Kerry");
   await page.getByLabel("เลขพัสดุ").fill("TH123");
@@ -52,7 +57,11 @@ test("an admin ships a paid order and the member sees the parcel number", async 
     .select("fulfillment_status,carrier,tracking_number")
     .eq("id", id)
     .single();
-  expect(data).toEqual({ fulfillment_status: "shipped", carrier: "Kerry", tracking_number: "TH123" });
+  expect(data).toEqual({
+    fulfillment_status: "shipped",
+    carrier: "Kerry",
+    tracking_number: "TH123",
+  });
 
   await context.clearCookies();
   await signInBrowser(context, users.member!);

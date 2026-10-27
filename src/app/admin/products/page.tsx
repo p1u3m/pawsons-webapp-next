@@ -1,0 +1,151 @@
+import Image from "next/image";
+import Link from "next/link";
+import { PlusIcon } from "@phosphor-icons/react/ssr";
+import {
+  AdminHeader,
+  AdminPager,
+  EmptyRows,
+  FilterTabs,
+  SearchBox,
+  StatusBadge,
+  adminButton,
+  adminCard,
+  adminTable,
+  listHref,
+  pageParam,
+  textParam,
+} from "@/components/admin/admin-ui";
+import { requireAdmin } from "@/lib/admin/auth";
+import { productImageUrl } from "@/lib/shop/images";
+import { kindLabel } from "@/lib/shop/kinds";
+import { formatBaht } from "@/lib/shop/money";
+
+export const metadata = { title: "สินค้า" };
+
+const PER_PAGE = 30;
+const LOW_STOCK = 3;
+const FILTERS = [
+  { value: "all", label: "ทั้งหมด" },
+  { value: "active", label: "เปิดขาย" },
+  { value: "hidden", label: "ปิดการขาย" },
+  { value: "low", label: "ใกล้หมด" },
+] as const;
+
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+export default async function AdminProducts({ searchParams }: { searchParams: Search }) {
+  const { supabase } = await requireAdmin();
+  const params = await searchParams;
+  const raw = textParam(params.stock) === "low" ? "low" : textParam(params.show);
+  const show = FILTERS.find((f) => f.value === raw)?.value ?? "all";
+  const q = textParam(params.q).slice(0, 80);
+  const page = pageParam(params.page);
+  const from = (page - 1) * PER_PAGE;
+
+  let query = supabase
+    .from("shop_products")
+    .select("slug,title,kind,price_satang,stock_qty,active,image_path", { count: "exact" });
+  if (show === "active") query = query.eq("active", true);
+  if (show === "hidden") query = query.eq("active", false);
+  if (show === "low") query = query.eq("active", true).lte("stock_qty", LOW_STOCK);
+  if (q) {
+    const like = `%${q.replace(/[%_,()\\]/g, " ")}%`;
+    query = query.or(`title.ilike.${like},slug.ilike.${like}`);
+  }
+  const {
+    data: products,
+    count,
+    error,
+  } = await query
+    .order("sort_order")
+    .order("title")
+    .range(from, from + PER_PAGE - 1);
+  if (error) throw new Error("products unavailable");
+  const pages = Math.max(1, Math.ceil((count ?? 0) / PER_PAGE));
+  const tabs = FILTERS.map((f) => ({
+    ...f,
+    href: listHref("/admin/products", { show: f.value, q }),
+  }));
+
+  return (
+    <>
+      <AdminHeader
+        title="สินค้า"
+        description={`${count ?? 0} รายการ`}
+        action={
+          <Link href="/admin/products/new" className={adminButton()}>
+            <PlusIcon aria-hidden="true" /> เพิ่มสินค้า
+          </Link>
+        }
+      />
+      <div className="grid gap-3">
+        <FilterTabs label="กรองสินค้า" items={tabs} current={show} />
+        <SearchBox label="ค้นหาชื่อสินค้า" defaultValue={q} keep={{ show }} />
+      </div>
+      {products && products.length > 0 ? (
+        <div className={adminCard}>
+          <table className={adminTable}>
+            <thead>
+              <tr>
+                <th>สินค้า</th>
+                <th>หมวด</th>
+                <th>ราคา</th>
+                <th>สต็อก</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((p) => {
+                const src = productImageUrl(p.image_path);
+                return (
+                  <tr key={p.slug}>
+                    <td>
+                      <Link
+                        href={`/admin/products/${p.slug}`}
+                        className="flex items-center gap-3 font-semibold underline"
+                      >
+                        {src ? (
+                          <Image
+                            src={src}
+                            alt=""
+                            width={40}
+                            height={40}
+                            className="size-10 shrink-0 rounded-tile object-cover"
+                          />
+                        ) : (
+                          <span className="size-10 shrink-0 rounded-tile bg-paper-soft" />
+                        )}
+                        {p.title}
+                      </Link>
+                    </td>
+                    <td data-label="หมวด">{kindLabel(p.kind)}</td>
+                    <td data-label="ราคา">{formatBaht(p.price_satang)}</td>
+                    <td data-label="สต็อก">
+                      {p.stock_qty === 0 ? (
+                        <StatusBadge tone="danger">หมด</StatusBadge>
+                      ) : p.stock_qty <= LOW_STOCK ? (
+                        <StatusBadge tone="amber">{p.stock_qty}</StatusBadge>
+                      ) : (
+                        p.stock_qty
+                      )}
+                    </td>
+                    <td data-label="สถานะ">
+                      {p.active ? (
+                        <StatusBadge tone="green">เปิดขาย</StatusBadge>
+                      ) : (
+                        <StatusBadge tone="neutral">ปิดการขาย</StatusBadge>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <EmptyRows>ไม่พบสินค้า</EmptyRows>
+      )}
+      <AdminPager page={page} pages={pages} path="/admin/products" params={{ show, q }} />
+    </>
+  );
+}

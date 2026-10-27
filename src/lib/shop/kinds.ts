@@ -17,3 +17,6 @@ const LABELS: Record<string, string> = {
 export function kindLabel(kind: string): string {
   return LABELS[kind] ?? kind;
 }
+
+/** Every product kind with its Thai name, in menu order (for the admin form). */
+export const KINDS = Object.entries(LABELS).map(([value, label]) => ({ value, label }));

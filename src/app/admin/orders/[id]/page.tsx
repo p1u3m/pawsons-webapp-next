@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CaretLeftIcon } from "@phosphor-icons/react/ssr";
 import { AdminHeader, EmptyRows, StatusBadge, adminCard } from "@/components/admin/admin-ui";
+import { BackLink } from "@/components/admin/back-link";
 import { CancelOrderButton, ShipForm } from "@/components/admin/order-controls";
 import { requireAdmin } from "@/lib/admin/auth";
 import { adminEventLabel, orderBadge } from "@/lib/admin/orders";
@@ -8,17 +8,6 @@ import { formatBaht } from "@/lib/shop/money";
 import { addressLines, formatDateTime, parseOrderId, shortOrderId } from "@/lib/shop/orders";
 
 export const metadata = { title: "ออเดอร์" };
-
-function Back() {
-  return (
-    <Link
-      href="/admin/orders"
-      className="flex w-fit items-center gap-1 text-body-sm text-ink-muted hover:text-ink"
-    >
-      <CaretLeftIcon aria-hidden="true" /> ออเดอร์ทั้งหมด
-    </Link>
-  );
-}
 
 export default async function AdminOrder({ params }: { params: Promise<{ id: string }> }) {
   const { supabase } = await requireAdmin();
@@ -42,7 +31,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
   if (!order) {
     return (
       <>
-        <Back />
+        <BackLink href="/admin/orders">ออเดอร์ทั้งหมด</BackLink>
         <EmptyRows>ไม่พบออเดอร์นี้</EmptyRows>
       </>
     );
@@ -55,7 +44,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <Back />
+      <BackLink href="/admin/orders">ออเดอร์ทั้งหมด</BackLink>
       <AdminHeader
         title={`ออเดอร์ #${shortOrderId(order.id)}`}
         description={`สั่งเมื่อ ${formatDateTime(order.created_at)}`}
