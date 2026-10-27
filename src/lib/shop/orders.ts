@@ -24,6 +24,7 @@ const EVENTS: Record<string, string> = {
   created: "สร้างออเดอร์",
   paid: "ชำระเงินแล้ว",
   canceled: "ยกเลิกออเดอร์",
+  shipped: "จัดส่งแล้ว",
 };
 
 /** The Thai name of an order event. Events that are only for the shop's own checks return null. */

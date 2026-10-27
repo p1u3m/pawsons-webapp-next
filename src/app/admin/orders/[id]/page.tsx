@@ -1,0 +1,184 @@
+import Link from "next/link";
+import { CaretLeftIcon } from "@phosphor-icons/react/ssr";
+import { AdminHeader, EmptyRows, StatusBadge, adminCard } from "@/components/admin/admin-ui";
+import { CancelOrderButton, ShipForm } from "@/components/admin/order-controls";
+import { requireAdmin } from "@/lib/admin/auth";
+import { adminEventLabel, orderBadge } from "@/lib/admin/orders";
+import { formatBaht } from "@/lib/shop/money";
+import { addressLines, formatDateTime, parseOrderId, shortOrderId } from "@/lib/shop/orders";
+
+export const metadata = { title: "ออเดอร์" };
+
+function Back() {
+  return (
+    <Link
+      href="/admin/orders"
+      className="flex w-fit items-center gap-1 text-body-sm text-ink-muted hover:text-ink"
+    >
+      <CaretLeftIcon aria-hidden="true" /> ออเดอร์ทั้งหมด
+    </Link>
+  );
+}
+
+export default async function AdminOrder({ params }: { params: Promise<{ id: string }> }) {
+  const { supabase } = await requireAdmin();
+  const id = parseOrderId((await params).id);
+  const [{ data: order }, { data: items }, { data: events }] = id
+    ? await Promise.all([
+        supabase.from("shop_orders").select("*").eq("id", id).maybeSingle(),
+        supabase
+          .from("shop_order_items")
+          .select("product_slug,title,unit_price_satang,quantity")
+          .eq("order_id", id)
+          .order("id"),
+        supabase
+          .from("shop_order_events")
+          .select("id,kind,actor,created_at")
+          .eq("order_id", id)
+          .order("created_at"),
+      ])
+    : [{ data: null }, { data: null }, { data: null }];
+
+  if (!order) {
+    return (
+      <>
+        <Back />
+        <EmptyRows>ไม่พบออเดอร์นี้</EmptyRows>
+      </>
+    );
+  }
+
+  const badge = orderBadge(order.status, order.fulfillment_status);
+  const address = addressLines(order.shipping_address);
+  const section = `${adminCard} grid content-start gap-3`;
+  const heading = "text-lead font-bold";
+
+  return (
+    <>
+      <Back />
+      <AdminHeader
+        title={`ออเดอร์ #${shortOrderId(order.id)}`}
+        description={`สั่งเมื่อ ${formatDateTime(order.created_at)}`}
+        action={
+          <span data-testid="order-badge">
+            <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
+          </span>
+        }
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
+        <div className="grid content-start gap-4">
+          <section className={section} aria-labelledby="items">
+            <h2 id="items" className={heading}>
+              รายการสินค้า
+            </h2>
+            <ul className="grid gap-2 text-body-sm">
+              {(items ?? []).map((item) => (
+                <li key={item.product_slug} className="flex justify-between gap-3">
+                  <span>
+                    <Link href={`/admin/products/${item.product_slug}`} className="underline">
+                      {item.title}
+                    </Link>{" "}
+                    <span className="text-ink-muted">x {item.quantity}</span>
+                  </span>
+                  <span>{formatBaht(item.unit_price_satang * item.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="grid gap-1 border-t border-line pt-3 text-body-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-ink-muted">รวมสินค้า</dt>
+                <dd>{formatBaht(order.subtotal_satang)}</dd>
+              </div>
+              {order.discount_satang > 0 ? (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-muted">ส่วนลด {order.discount_code ?? ""}</dt>
+                  <dd>-{formatBaht(order.discount_satang)}</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between gap-3 font-bold">
+                <dt>ยอดชำระ</dt>
+                <dd>{formatBaht(order.total_satang)}</dd>
+              </div>
+            </dl>
+          </section>
+
+          {order.status === "paid" ? (
+            <section className={section} aria-labelledby="shipping">
+              <h2 id="shipping" className={heading}>
+                การจัดส่ง
+              </h2>
+              <ShipForm
+                orderId={order.id}
+                carrier={order.carrier}
+                tracking={order.tracking_number}
+              />
+            </section>
+          ) : null}
+
+          {order.status === "pending" ? (
+            <section className={section} aria-labelledby="cancel">
+              <h2 id="cancel" className={heading}>
+                ยังไม่ชำระเงิน
+              </h2>
+              <p className="text-body-sm text-ink-muted">
+                ออเดอร์ที่ค้างเกิน 1 ชั่วโมงจะยกเลิกเองอยู่แล้ว ยกเลิกเองได้ถ้าลูกค้าขอ
+              </p>
+              <CancelOrderButton orderId={order.id} />
+            </section>
+          ) : null}
+        </div>
+
+        <div className="grid content-start gap-4">
+          <section className={section} aria-labelledby="customer">
+            <h2 id="customer" className={heading}>
+              ลูกค้า
+            </h2>
+            <dl className="grid gap-2 text-body-sm break-words">
+              <div>
+                <dt className="text-ink-muted">ชื่อ</dt>
+                <dd>{order.customer_name ?? "-"}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">อีเมล</dt>
+                <dd className="break-all">{order.email ?? "-"}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">โทร</dt>
+                <dd>{order.phone ?? "-"}</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">ที่อยู่จัดส่ง</dt>
+                <dd>
+                  {address.length > 0
+                    ? address.map((line, index) => (
+                        <span key={index} className="block">
+                          {line}
+                        </span>
+                      ))
+                    : "-"}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className={section} aria-labelledby="history">
+            <h2 id="history" className={heading}>
+              ประวัติ
+            </h2>
+            <ol className="grid gap-2 text-body-sm">
+              {(events ?? []).map((event) => (
+                <li key={event.id} className="grid">
+                  <span>{adminEventLabel(event.kind, event.actor)}</span>
+                  <span className="text-caption text-ink-muted">
+                    {formatDateTime(event.created_at)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}

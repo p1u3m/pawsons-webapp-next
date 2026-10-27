@@ -4,7 +4,7 @@ import { signInBrowser } from "./helpers/test-user";
 
 const users = useAdminAndMember();
 // Each later task adds its page here.
-const ADMIN_PAGES = ["/admin"];
+const ADMIN_PAGES = ["/admin", "/admin/orders"];
 
 test("a visitor who is not signed in is sent to sign in", async ({ page }) => {
   const response = await page.request.get("/admin", { maxRedirects: 0 });

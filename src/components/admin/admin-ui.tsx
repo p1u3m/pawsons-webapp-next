@@ -105,12 +105,16 @@ export function Notice({ tone, children }: { tone: "ok" | "error"; children: Rea
 export function AdminPager({
   page,
   pages,
-  href,
+  path,
+  params = {},
 }: {
   page: number;
   pages: number;
-  href: (page: number) => string;
+  /** The list address and its other filters; the pager adds ?page=. */
+  path: string;
+  params?: Record<string, string>;
 }) {
+  const href = (n: number) => listHref(path, { ...params, page: n });
   if (pages <= 1) return null;
   const link = cn(adminButton("secondary"), "px-3");
   return (
@@ -141,6 +145,82 @@ export function pageParam(raw: string | string[] | undefined): number {
 /** One value of a search param. */
 export function textParam(raw: string | string[] | undefined): string {
   return (Array.isArray(raw) ? raw[0] : raw)?.trim() ?? "";
+}
+
+/** A row of links that filter a list; the current one is filled. */
+export function FilterTabs({
+  label,
+  items,
+  current,
+}: {
+  label: string;
+  items: readonly { value: string; label: string; href: string }[];
+  current: string;
+}) {
+  return (
+    <nav aria-label={label}>
+      <ul className="flex gap-2 overflow-x-auto pb-1">
+        {items.map((item) => (
+          <li key={item.value} className="shrink-0">
+            <Link
+              href={item.href}
+              aria-current={item.value === current ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 items-center rounded-full px-4 text-body-sm font-semibold",
+                item.value === current
+                  ? "bg-ink text-cream"
+                  : "border border-line-strong bg-cream text-ink-soft hover:bg-paper-soft",
+                focus,
+              )}
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** A search box that reloads the list with ?q=, keeping the other filters. */
+export function SearchBox({
+  label,
+  defaultValue,
+  keep = {},
+}: {
+  label: string;
+  defaultValue: string;
+  keep?: Record<string, string>;
+}) {
+  return (
+    <form role="search" className="flex gap-2">
+      {Object.entries(keep).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
+      <input
+        type="search"
+        name="q"
+        aria-label={label}
+        placeholder={label}
+        defaultValue={defaultValue}
+        className={cn(adminInput, "max-w-[360px]")}
+      />
+      <button type="submit" className={adminButton("secondary")}>
+        ค้นหา
+      </button>
+    </form>
+  );
+}
+
+/** Builds "/admin/x?a=1&b=2" from the values that are set. */
+export function listHref(path: string, params: Record<string, string | number | undefined>) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === "" || (key === "page" && value === 1)) continue;
+    search.set(key, String(value));
+  }
+  const query = search.toString();
+  return query ? `${path}?${query}` : path;
 }
 
 export function EmptyRows({ children }: { children: ReactNode }) {
