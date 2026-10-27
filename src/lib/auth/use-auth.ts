@@ -9,6 +9,7 @@ export function useAuth() {
   const supabase = useMemo(() => createClient(), []);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -27,10 +28,31 @@ export function useAuth() {
     };
   }, [supabase]);
 
+  // Only to show the way into /admin: the proxy, the pages and the database decide who gets in.
+  const userId = user?.id;
+  useEffect(() => {
+    if (!supabase || !userId) {
+      setIsAdmin(false);
+      return;
+    }
+    let live = true;
+    supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (live) setIsAdmin(data?.role === "admin");
+      });
+    return () => {
+      live = false;
+    };
+  }, [supabase, userId]);
+
   async function signOut() {
     await supabase?.auth.signOut();
     setUser(null);
   }
 
-  return { user, loading, signOut };
+  return { user, loading, isAdmin, signOut };
 }
