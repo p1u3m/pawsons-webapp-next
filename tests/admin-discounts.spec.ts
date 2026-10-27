@@ -37,14 +37,30 @@ test("an admin creates a code, switches it off and deletes it", async ({ page, c
   await expect(page.getByRole("row").filter({ hasText: code })).toHaveCount(0);
 });
 
-test("a code that exists already is refused, a used code cannot be deleted", async ({
+test("a code that exists already is refused; a used code is deleted after a second tap and its orders keep their history", async ({
   page,
   context,
 }) => {
   const used = `${code}U`;
-  await adminClient()!
+  const db = adminClient()!;
+  const { data: created } = await db
     .from("discount_codes")
-    .insert({ code: used, kind: "amount", value: 5000, used_count: 2 });
+    .insert({ code: used, kind: "amount", value: 5000, used_count: 2 })
+    .select("id")
+    .single();
+  const orderId = randomUUID();
+  await db.from("shop_orders").insert({
+    id: orderId,
+    user_id: users.member!.id,
+    status: "paid",
+    subtotal_satang: 15000,
+    discount_satang: 5000,
+    total_satang: 10000,
+    discount_code: used,
+    discount_code_id: created!.id,
+    stock_reserved: false,
+  });
+
   await signInBrowser(context, users.admin!);
   await page.goto("/admin/discounts");
   await page.getByLabel("โค้ด").fill(used);
@@ -56,5 +72,15 @@ test("a code that exists already is refused, a used code cannot be deleted", asy
   const row = page.getByRole("row").filter({ hasText: used });
   await expect(row).toContainText("ลด ฿50");
   await expect(row).toContainText("ใช้แล้ว 2");
-  await expect(row.getByRole("button", { name: "ลบ" })).toHaveCount(0);
+  await row.getByRole("button", { name: "ลบ" }).click();
+  await expect(row).toContainText("ใช้ไปแล้ว 2 ครั้ง");
+  await row.getByRole("button", { name: "ยืนยันลบ" }).click();
+  await expect(page.getByRole("row").filter({ hasText: used })).toHaveCount(0);
+
+  const { data: order } = await db
+    .from("shop_orders")
+    .select("discount_code,discount_satang,discount_code_id")
+    .eq("id", orderId)
+    .single();
+  expect(order).toEqual({ discount_code: used, discount_satang: 5000, discount_code_id: null });
 });

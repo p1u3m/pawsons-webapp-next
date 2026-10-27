@@ -71,24 +71,64 @@ export function NewDiscountForm() {
 }
 
 /** Switch on/off, and delete while nobody has used the code. */
+/**
+ * Switch on/off and delete. An unused code goes at once; a used one asks first, since people may
+ * still have it. Orders keep the code's name and discount either way.
+ */
 export function DiscountRowActions({
   id,
   active,
-  canDelete,
+  usedCount,
 }: {
   id: string;
   active: boolean;
-  canDelete: boolean;
+  usedCount: number;
 }) {
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
   const run = (task: () => Promise<{ error?: string }>) =>
     start(async () => {
       const result = await task();
       setError(result.error ?? "");
     });
+
+  if (confirming) {
+    return (
+      <div className="grid justify-items-start gap-2 md:justify-items-end">
+        <p className="text-caption text-ink-soft">
+          ใช้ไปแล้ว {usedCount} ครั้ง ลบแล้วจะใช้โค้ดนี้ไม่ได้อีก
+          (ออเดอร์เดิมยังเห็นชื่อโค้ดและส่วนลด)
+        </p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={pending}
+            className={adminButton("danger")}
+            onClick={() => run(() => deleteDiscount(id))}
+          >
+            {pending ? "กำลังลบ…" : "ยืนยันลบ"}
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            className={adminButton("secondary")}
+            onClick={() => setConfirming(false)}
+          >
+            ไม่ลบ
+          </button>
+        </div>
+        {error ? (
+          <span role="alert" className="text-caption text-danger-ink">
+            {error}
+          </span>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
-    <div className="grid justify-items-start md:justify-items-end gap-1">
+    <div className="grid justify-items-start gap-1 md:justify-items-end">
       <div className="flex gap-2">
         <button
           type="button"
@@ -98,16 +138,14 @@ export function DiscountRowActions({
         >
           {active ? "ปิดใช้" : "เปิดใช้"}
         </button>
-        {canDelete ? (
-          <button
-            type="button"
-            disabled={pending}
-            className={adminButton("danger")}
-            onClick={() => run(() => deleteDiscount(id))}
-          >
-            ลบ
-          </button>
-        ) : null}
+        <button
+          type="button"
+          disabled={pending}
+          className={adminButton("danger")}
+          onClick={() => (usedCount > 0 ? setConfirming(true) : run(() => deleteDiscount(id)))}
+        >
+          ลบ
+        </button>
       </div>
       {error ? (
         <span role="alert" className="text-caption text-danger-ink">

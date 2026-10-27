@@ -24,7 +24,7 @@
 | `/admin/products`, `/admin/products/new`, `/admin/products/[slug]` | รายการสินค้า (ค้นหา), สร้าง, แก้ชื่อ คำอธิบาย หมวด ตัวละคร ราคา สต็อก ลำดับ เปิด/ปิดการขาย รูปหลัก และรูปเพิ่มเติม 1-5 |
 | `/admin/contents`, `/admin/contents/new`, `/admin/contents/[id]` | รายการโพสต์ (ค้นหา, กรองหมวด), สร้าง, แก้, ลบ, อัปโหลดรูปปก |
 | `/admin/members` | รายการสมาชิก (ค้นหาชื่อหรืออีเมล, แบ่งหน้า) และตั้งบทบาท user/admin |
-| `/admin/discounts` | รายการโค้ด, สร้าง, เปิด/ปิด, แก้จำนวนครั้งและวันหมดอายุ, ลบโค้ดที่ยังไม่เคยใช้ |
+| `/admin/discounts` | รายการโค้ด, สร้าง, เปิด/ปิด, แก้จำนวนครั้งและวันหมดอายุ, ลบโค้ด (โค้ดที่เคยใช้ต้องกดยืนยันอีกครั้ง) |
 
 ## หน้าตา
 
@@ -39,7 +39,7 @@
 - ด่าน 2: layout และทุกหน้าเรียก `requireAdmin()` ซ้ำ (ไม่ใช่แอดมินได้ `notFound()`), ทุก Server Action ตรวจ `requireAdmin()` ก่อนแล้วจบด้วย `revalidatePath` ของหน้าแอดมินและหน้าสาธารณะที่เกี่ยว
 - ด่าน 3 (ฐานข้อมูล): RLS ด้วย `(select private.is_admin())` เป็นตัวตัดสินจริง
   - อ่าน: แอดมินอ่านทุกแถวของออเดอร์ รายการ เหตุการณ์ สินค้าที่ปิดขาย รูป และโค้ดส่วนลด
-  - เขียนตรงผ่าน policy + grant รายคอลัมน์: `contents` (เพิ่ม แก้ ลบ), `shop_products` (เพิ่ม แก้ ยกเว้น slug), `shop_product_images` (เพิ่ม แก้ ลบ), `discount_codes` (เพิ่ม; แก้ได้เฉพาะ `active`, `max_uses`, `expires_at`; ลบได้เมื่อ `used_count = 0`) ไม่มีใครแก้ `used_count` หรือยอดเงินได้
+  - เขียนตรงผ่าน policy + grant รายคอลัมน์: `contents` (เพิ่ม แก้ ลบ), `shop_products` (เพิ่ม แก้ ยกเว้น slug), `shop_product_images` (เพิ่ม แก้ ลบ), `discount_codes` (เพิ่ม; แก้ได้เฉพาะ `active`, `max_uses`, `expires_at`; ลบได้ทุกโค้ด ออเดอร์เก็บชื่อโค้ดและส่วนลดไว้เอง และ foreign key เป็น `on delete set null`) ไม่มีใครแก้ `used_count` หรือยอดเงินได้
   - เขียนผ่านฟังก์ชัน `admin_*` (security definer, เรียกได้โดย authenticated, บรรทัดแรกตรวจ `private.is_admin()` ไม่ผ่าน = `forbidden`): `admin_overview()`, `admin_members(search, limit, offset)` (มีอีเมลจาก `auth.users`), `admin_set_role(user, role)` (ห้ามเปลี่ยนบทบาทตัวเอง), `admin_ship_order(order, carrier, tracking)` (เฉพาะออเดอร์ที่ชำระแล้ว), `admin_cancel_order(order)` (เฉพาะ pending ผ่าน `private.cancel_order`)
   - trigger `protect_profile_role` ยอมให้เปลี่ยนบทบาทเมื่อผู้เรียกเป็นแอดมิน (ยังไม่มี grant update คอลัมน์ `role` จึงเปลี่ยนได้ทาง `admin_set_role` เท่านั้น)
   - Storage: แอดมินอัปโหลด แทนที่ และลบไฟล์ใน `content-images` และ `shop-product-images` ได้ อัปโหลดจากเบราว์เซอร์ตรงไป Storage (ไม่ผ่าน Server Action ที่จำกัดขนาด 1MB) แล้วส่งแค่ path เข้า action

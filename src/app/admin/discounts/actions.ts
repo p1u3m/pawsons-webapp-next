@@ -50,7 +50,7 @@ export async function setDiscountActive(id: string, active: boolean): Promise<{ 
   return {};
 }
 
-/** Only a code nobody has used can go (the database refuses the rest); a used one is switched off. */
+/** Deletes a code. Orders that used it keep its name and discount; only the link to it goes. */
 export async function deleteDiscount(id: string): Promise<{ error?: string }> {
   const admin = await getAdmin();
   if (!admin) return { error: NO_ACCESS };
@@ -60,7 +60,7 @@ export async function deleteDiscount(id: string): Promise<{ error?: string }> {
     .eq("id", id)
     .select("id");
   if (error) return { error: dbErrorMessage(error) };
-  if (!data?.length) return { error: "โค้ดนี้เคยถูกใช้แล้ว จึงลบไม่ได้ ปิดใช้แทนได้" };
+  if (!data?.length) return { error: "ไม่พบโค้ดนี้ อาจถูกลบไปแล้ว" };
   revalidatePath("/admin/discounts");
   return {};
 }

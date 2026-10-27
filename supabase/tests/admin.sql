@@ -123,11 +123,22 @@ begin
   execute 'reset role';
 
   assert (select not active and max_uses = 3 from public.discount_codes where id = code_id), 'code edited';
+  -- a used code can be deleted; the order keeps the code's name and its discount, only the link goes
   update public.discount_codes set used_count = 1 where id = code_id;
+  update public.shop_orders set discount_code = 'ADMINSQL', discount_code_id = code_id where id = paid_order;
   execute 'set local role authenticated';
   delete from public.discount_codes where id = code_id;
   execute 'reset role';
-  assert exists (select 1 from public.discount_codes where id = code_id), 'a used code is not deleted';
+  assert not exists (select 1 from public.discount_codes where id = code_id), 'a used code is deleted';
+  assert (select discount_code = 'ADMINSQL' and discount_code_id is null from public.shop_orders where id = paid_order),
+    'the order keeps the code name';
+  -- a member still cannot delete codes
+  insert into public.discount_codes (code, kind, value) values ('ADMINSQL3', 'percent', 5);
+  perform set_config('request.jwt.claims', json_build_object('sub', m, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  delete from public.discount_codes where code = 'ADMINSQL3';
+  execute 'reset role';
+  assert exists (select 1 from public.discount_codes where code = 'ADMINSQL3'), 'member cannot delete codes';
 
   raise exception 'TEST_OK';
 end;

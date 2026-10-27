@@ -102,7 +102,7 @@ export default async function AdminDiscounts() {
                         <DiscountRowActions
                           id={code.id}
                           active={code.active}
-                          canDelete={code.used_count === 0}
+                          usedCount={code.used_count}
                         />
                       </td>
                     </tr>
@@ -129,7 +129,7 @@ export default async function AdminDiscounts() {
                       <DiscountRowActions
                         id={code.id}
                         active={code.active}
-                        canDelete={code.used_count === 0}
+                        usedCount={code.used_count}
                       />
                       <DiscountLimitsForm
                         id={code.id}
