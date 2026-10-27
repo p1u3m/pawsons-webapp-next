@@ -1,0 +1,38 @@
+import { AdminHeader, EmptyRows } from "@/components/admin/admin-ui";
+import { BackLink } from "@/components/admin/back-link";
+import { PostForm } from "@/components/admin/post-form";
+import { requireAdmin } from "@/lib/admin/auth";
+import { parseContentId } from "@/lib/posts";
+
+export const metadata = { title: "แก้โพสต์" };
+
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function EditPost({ params, searchParams }: Props) {
+  const { supabase } = await requireAdmin();
+  const id = parseContentId((await params).id);
+  const saved = (await searchParams).saved === "1";
+  const [{ data: post }, { data: categories }] = await Promise.all([
+    id === null
+      ? Promise.resolve({ data: null })
+      : supabase.from("contents").select("*").eq("id", id).maybeSingle(),
+    supabase.from("content_categories").select("*").order("sort_order"),
+  ]);
+
+  return (
+    <>
+      <BackLink href="/admin/contents">โพสต์ทั้งหมด</BackLink>
+      {post ? (
+        <>
+          <AdminHeader title={`โพสต์ #${post.id}`} description={`/contents/${post.id}`} />
+          <PostForm post={post} categories={categories ?? []} saved={saved} />
+        </>
+      ) : (
+        <EmptyRows>ไม่พบโพสต์นี้</EmptyRows>
+      )}
+    </>
+  );
+}
