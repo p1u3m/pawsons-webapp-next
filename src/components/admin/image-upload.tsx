@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ImageIcon, TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react";
+import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { createClient } from "@/lib/supabase/client";
 import { supabaseUrl } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
-import { adminButton, adminHint, adminLabel } from "./admin-ui";
 
 type Bucket = "content-images" | "shop-product-images";
 
@@ -35,6 +34,7 @@ export function ImageUpload({
   folder,
   folderField,
   store = "path",
+  shape = "square",
   onChange,
 }: {
   bucket: Bucket;
@@ -45,6 +45,8 @@ export function ImageUpload({
   folder?: string;
   folderField?: string;
   store?: "path" | "url";
+  /** The tile's proportions: square for products, 4:5 portrait for post covers. */
+  shape?: "square" | "portrait";
   /** Told when the picture changes (the hidden input fires no event of its own). */
   onChange?: () => void;
 }) {
@@ -77,65 +79,70 @@ export function ImageUpload({
   }
 
   return (
-    <div className="grid content-start gap-2">
-      <span className={adminLabel}>{label}</span>
-      <div className="flex items-center gap-3">
+    <div className="grid content-start gap-1.5">
+      <span className="text-caption font-semibold text-ink-soft">{label}</span>
+      {/* The whole tile is the file button: tap it to add or change the picture. */}
+      <label
+        className={cn(
+          "group relative grid w-full cursor-pointer place-items-center overflow-hidden rounded-tile border bg-paper-soft",
+          shape === "portrait" ? "aspect-[4/5]" : "aspect-square",
+          preview
+            ? "border-line"
+            : "border-dashed border-line-strong text-ink-muted hover:border-ink/40 hover:text-ink",
+          "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
+          busy && "pointer-events-none",
+        )}
+      >
         {preview ? (
           <Image
             data-testid={`image-preview-${name}`}
             src={preview}
             alt=""
-            width={80}
-            height={80}
-            className="size-20 shrink-0 rounded-tile border border-line bg-paper-soft object-cover"
+            fill
+            sizes="(min-width: 1024px) 160px, 33vw"
+            className="object-cover"
           />
         ) : (
-          <span
-            aria-hidden="true"
-            className="grid size-20 shrink-0 place-items-center rounded-tile border border-dashed border-line-strong bg-paper-soft text-ink-faint"
-          >
-            <ImageIcon className="size-6" />
+          <span className="grid justify-items-center gap-1 text-caption font-semibold">
+            <PlusIcon aria-hidden="true" className="size-5" />
+            เพิ่มรูป
           </span>
         )}
-        <div className="grid justify-items-start gap-1">
-          <label
-            className={cn(
-              adminButton("secondary"),
-              "cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
-              busy && "pointer-events-none opacity-60",
-            )}
-          >
-            <UploadSimpleIcon aria-hidden="true" className="size-4" />
-            {busy ? "กำลังอัปโหลด…" : preview ? "เปลี่ยนรูป" : "เลือกรูป"}
-            <input
-              type="file"
-              aria-label={label}
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              disabled={busy}
-              className="sr-only"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) void upload(file, event.target.form);
-                event.target.value = "";
-              }}
-            />
-          </label>
-          {preview && !busy ? (
-            <button
-              type="button"
-              className="flex min-h-9 items-center gap-1 rounded-tile px-1 text-caption text-ink-muted underline hover:text-danger-ink"
-              onClick={() => {
-                setValue("");
-                onChange?.();
-              }}
-            >
-              <TrashIcon aria-hidden="true" /> เอารูปออก
-            </button>
-          ) : (
-            <span className={adminHint}>JPG, PNG, WEBP, GIF ไม่เกิน 5MB</span>
-          )}
-        </div>
-      </div>
+        {preview && !busy ? (
+          <span className="absolute inset-x-1.5 bottom-1.5 rounded-full bg-cream/95 py-1 text-center text-caption font-semibold text-ink opacity-0 shadow-soft group-hover:opacity-100 group-has-focus-visible:opacity-100 max-md:opacity-100">
+            เปลี่ยนรูป
+          </span>
+        ) : null}
+        {busy ? (
+          <span className="absolute inset-0 grid place-items-center bg-cream/80 text-caption font-semibold text-ink">
+            กำลังอัปโหลด…
+          </span>
+        ) : null}
+        <input
+          type="file"
+          aria-label={label}
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          disabled={busy}
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void upload(file, event.target.form);
+            event.target.value = "";
+          }}
+        />
+      </label>
+      {preview && !busy ? (
+        <button
+          type="button"
+          className="flex min-h-9 w-fit items-center gap-1 rounded-tile text-caption text-ink-muted hover:text-danger-ink focus-visible:outline-2 focus-visible:outline-ink"
+          onClick={() => {
+            setValue("");
+            onChange?.();
+          }}
+        >
+          <TrashIcon aria-hidden="true" /> เอาออก
+        </button>
+      ) : null}
       <input type="hidden" name={name} value={value} />
       {error ? (
         <p role="alert" className="text-caption text-danger-ink">
@@ -145,3 +152,6 @@ export function ImageUpload({
     </div>
   );
 }
+
+/** The one note about picture files, shown once above a group of picture tiles. */
+export const PICTURE_HINT = "JPG, PNG, WEBP หรือ GIF ไม่เกิน 5MB";

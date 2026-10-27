@@ -24,14 +24,20 @@ export default async function EditPost({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href="/admin/contents">โพสต์ทั้งหมด</BackLink>
       {post ? (
         <>
-          <AdminHeader title={`โพสต์ #${post.id}`} description={`/contents/${post.id}`} />
+          <AdminHeader
+            title={`โพสต์ #${post.id}`}
+            description={`/contents/${post.id}`}
+            back={{ href: "/admin/contents", label: "โพสต์ทั้งหมด" }}
+          />
           <PostForm post={post} categories={categories ?? []} saved={saved} />
         </>
       ) : (
-        <EmptyRows>ไม่พบโพสต์นี้</EmptyRows>
+        <>
+          <BackLink href="/admin/contents">โพสต์ทั้งหมด</BackLink>
+          <EmptyRows>ไม่พบโพสต์นี้</EmptyRows>
+        </>
       )}
     </>
   );

@@ -98,7 +98,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
                       <td>
                         <Link
                           href={`/admin/orders/${order.id}`}
-                          className="font-semibold underline"
+                          className="font-semibold text-ink underline-offset-2 hover:underline"
                         >
                           #{shortOrderId(order.id)}
                         </Link>

@@ -55,7 +55,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div
       data-admin
-      className="min-h-dvh font-line md:grid md:grid-cols-[224px_minmax(0,1fr)] md:gap-6 md:p-6"
+      className="min-h-dvh font-line md:mx-auto md:grid md:max-w-[1320px] md:grid-cols-[224px_minmax(0,1fr)] md:gap-8 md:p-6"
     >
       {/* Phones: the logo and where you are. */}
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-line bg-paper/95 px-4 md:hidden">
@@ -98,7 +98,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* The root layout already renders <main>; this is the admin column inside it. */}
-      <div className="grid min-w-0 content-start gap-6 px-4 pt-5 pb-[calc(88px+env(safe-area-inset-bottom))] md:px-0 md:py-2">
+      <div className="grid w-full max-w-[1040px] min-w-0 content-start gap-6 px-4 pt-5 pb-[calc(88px+env(safe-area-inset-bottom))] md:px-0 md:py-2">
         {children}
       </div>
 

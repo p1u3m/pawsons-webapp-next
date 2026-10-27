@@ -105,7 +105,9 @@ test("a price the shop cannot take shows an error and saves nothing", async ({ p
   await page.getByLabel("ราคา (บาท)").fill("5");
   await page.getByLabel("สต็อก").fill("1");
   await page.getByRole("button", { name: "บันทึก" }).click();
-  await expect(page.getByText("ราคาต้องอยู่ระหว่าง 10 ถึง 100,000 บาท")).toBeVisible();
+  await expect(
+    page.getByText("ราคาต้องอยู่ระหว่าง 10 ถึง 100,000 บาท").filter({ visible: true }),
+  ).toBeVisible();
   const { count } = await adminClient()!
     .from("shop_products")
     .select("slug", { count: "exact", head: true })

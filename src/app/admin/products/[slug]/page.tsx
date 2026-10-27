@@ -25,17 +25,23 @@ export default async function EditProduct({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href="/admin/products">สินค้าทั้งหมด</BackLink>
       {product ? (
         <>
-          <AdminHeader title={product.title} description={`/shop/${product.slug}`} />
+          <AdminHeader
+            title={product.title}
+            description={`/shop/${product.slug}`}
+            back={{ href: "/admin/products", label: "สินค้าทั้งหมด" }}
+          />
           <ProductForm
             saved={saved}
             product={{ ...product, extra: (images ?? []).map((image) => image.path) }}
           />
         </>
       ) : (
-        <EmptyRows>ไม่พบสินค้านี้</EmptyRows>
+        <>
+          <BackLink href="/admin/products">สินค้าทั้งหมด</BackLink>
+          <EmptyRows>ไม่พบสินค้านี้</EmptyRows>
+        </>
       )}
     </>
   );

@@ -49,11 +49,11 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <BackLink href="/admin/orders">ออเดอร์ทั้งหมด</BackLink>
       <AdminHeader
         title={`ออเดอร์ #${shortOrderId(order.id)}`}
         description={`สั่งเมื่อ ${formatDateTime(order.created_at)}`}
-        action={
+        back={{ href: "/admin/orders", label: "ออเดอร์ทั้งหมด" }}
+        badge={
           <span data-testid="order-badge">
             <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
           </span>

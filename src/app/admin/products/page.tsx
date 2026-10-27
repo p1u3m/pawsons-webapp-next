@@ -109,7 +109,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
                       <td>
                         <Link
                           href={`/admin/products/${p.slug}`}
-                          className="flex items-center gap-3 font-semibold underline"
+                          className="flex items-center gap-3 font-semibold text-ink underline-offset-2 hover:underline"
                         >
                           {src ? (
                             <Image

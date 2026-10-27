@@ -1,5 +1,4 @@
 import { AdminHeader } from "@/components/admin/admin-ui";
-import { BackLink } from "@/components/admin/back-link";
 import { PostForm } from "@/components/admin/post-form";
 import { requireAdmin } from "@/lib/admin/auth";
 
@@ -13,8 +12,7 @@ export default async function NewPost() {
     .order("sort_order");
   return (
     <>
-      <BackLink href="/admin/contents">โพสต์ทั้งหมด</BackLink>
-      <AdminHeader title="เขียนโพสต์" />
+      <AdminHeader title="เขียนโพสต์" back={{ href: "/admin/contents", label: "โพสต์ทั้งหมด" }} />
       <PostForm post={null} categories={categories ?? []} />
     </>
   );

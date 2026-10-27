@@ -8,15 +8,24 @@ import {
   FormNotice,
   Notice,
   SaveBar,
+  SavePanel,
   adminButton,
   adminCard,
   adminHint,
   adminInput,
   adminLabel,
+  editorGrid,
+  editorSection,
+  editorSide,
+  sectionTitle,
 } from "./admin-ui";
-import { ImageUpload } from "./image-upload";
+import { ImageUpload, PICTURE_HINT } from "./image-upload";
 import { useAdminForm } from "./use-admin-form";
 
+/**
+ * One post. Wide screens: the words on the left; where it is filed, its cover and Save in a
+ * panel on the right. The words follow the category's layout (a situation, or a quote).
+ */
 export function PostForm({
   post,
   categories,
@@ -34,46 +43,113 @@ export function PostForm({
   );
   const [category, setCategory] = useState(post?.category ?? categories[0]?.slug ?? "situation");
   const isQuote = categories.find((c) => c.slug === category)?.layout === "quote";
-  const section = `${adminCard} grid gap-4`;
+  const buttons = (
+    <>
+      <button type="submit" disabled={pending} className={adminButton()}>
+        {pending ? "กำลังบันทึก…" : "บันทึก"}
+      </button>
+      {post ? (
+        <a href={`/contents/${post.id}`} target="_blank" className={adminButton("secondary")}>
+          ดูหน้าโพสต์
+        </a>
+      ) : null}
+    </>
+  );
 
   return (
-    <div className="grid gap-4">
-      <form {...form} className="grid gap-4">
-        <section className={section}>
-          <div className="grid gap-4 sm:grid-cols-3">
+    <form {...form} className={`${editorGrid} max-lg:pb-24`}>
+      <section className={`${editorSection} min-w-0`}>
+        <h2 id="post-words" className={sectionTitle}>
+          {isQuote ? "คำคม" : "เนื้อเรื่อง"}
+        </h2>
+        <label className={adminLabel}>
+          {isQuote ? "หัวเรื่อง (คำคม)" : "หัวเรื่อง"}
+          <textarea
+            name="title"
+            required
+            rows={2}
+            maxLength={300}
+            defaultValue={post?.title}
+            className={adminInput}
+          />
+        </label>
+        {isQuote ? (
+          <label className={adminLabel}>
+            ผู้กล่าว
+            <input
+              name="quote_author"
+              maxLength={80}
+              defaultValue={post?.quote_author ?? ""}
+              className={adminInput}
+            />
+          </label>
+        ) : (
+          <>
             <label className={adminLabel}>
-              หมวด
-              <select
-                name="category"
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
+              บรรทัดที่ 1
+              <textarea
+                name="body_1"
+                rows={3}
+                maxLength={500}
+                defaultValue={post?.body_1 ?? ""}
                 className={adminInput}
-              >
-                {categories.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
             <label className={adminLabel}>
-              ตัวละคร
-              <select
-                name="character_type"
-                required
-                defaultValue={post?.character_type ?? ""}
+              บรรทัดที่ 2
+              <textarea
+                name="body_2"
+                rows={3}
+                maxLength={500}
+                defaultValue={post?.body_2 ?? ""}
                 className={adminInput}
-              >
-                <option value="" disabled>
-                  เลือกตัวละคร
+              />
+            </label>
+          </>
+        )}
+      </section>
+
+      <aside className={editorSide}>
+        <SavePanel notice={<FormNotice state={state} />}>{buttons}</SavePanel>
+
+        <section className={editorSection}>
+          <h2 id="post-filing" className={sectionTitle}>
+            จัดหมวด
+          </h2>
+          <label className={adminLabel}>
+            หมวด
+            <select
+              name="category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+              className={adminInput}
+            >
+              {categories.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.label}
                 </option>
-                {characters.map((c) => (
-                  <option key={c.type} value={c.type}>
-                    {c.type} · {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              ))}
+            </select>
+          </label>
+          <label className={adminLabel}>
+            ตัวละคร
+            <select
+              name="character_type"
+              required
+              defaultValue={post?.character_type ?? ""}
+              className={adminInput}
+            >
+              <option value="" disabled>
+                เลือกตัวละคร
+              </option>
+              {characters.map((c) => (
+                <option key={c.type} value={c.type}>
+                  {c.type} · {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="grid grid-cols-2 gap-3">
             <label className={adminLabel}>
               ภาษา
               <select name="language" defaultValue={post?.language ?? "th"} className={adminInput}>
@@ -84,52 +160,8 @@ export function PostForm({
                 ))}
               </select>
             </label>
-          </div>
-
-          <label className={adminLabel}>
-            {isQuote ? "หัวเรื่อง (คำคม)" : "หัวเรื่อง"}
-            <textarea
-              name="title"
-              required
-              rows={2}
-              maxLength={300}
-              defaultValue={post?.title}
-              className={adminInput}
-            />
-          </label>
-          {isQuote ? (
-            <label className={adminLabel}>
-              ผู้กล่าว
-              <input
-                name="quote_author"
-                maxLength={80}
-                defaultValue={post?.quote_author ?? ""}
-                className={adminInput}
-              />
-            </label>
-          ) : (
-            <>
+            {isQuote ? null : (
               <label className={adminLabel}>
-                บรรทัดที่ 1
-                <textarea
-                  name="body_1"
-                  rows={2}
-                  maxLength={500}
-                  defaultValue={post?.body_1 ?? ""}
-                  className={adminInput}
-                />
-              </label>
-              <label className={adminLabel}>
-                บรรทัดที่ 2
-                <textarea
-                  name="body_2"
-                  rows={2}
-                  maxLength={500}
-                  defaultValue={post?.body_2 ?? ""}
-                  className={adminInput}
-                />
-              </label>
-              <label className={`${adminLabel} max-w-[200px]`}>
                 เลขสถานการณ์
                 <input
                   name="situation_no"
@@ -137,40 +169,40 @@ export function PostForm({
                   min={1}
                   max={999}
                   defaultValue={post?.situation_no ?? ""}
-                  className={adminInput}
+                  className={`${adminInput} tabular-nums`}
                 />
-                <span className={adminHint}>เรื่องเดียวกันใช้เลขเดียวกัน</span>
               </label>
-            </>
-          )}
+            )}
+          </div>
+          {isQuote ? null : <span className={adminHint}>เรื่องเดียวกันใช้เลขเดียวกัน</span>}
         </section>
 
-        <section className={section}>
-          <ImageUpload
-            onChange={markChanged}
-            bucket="content-images"
-            name="cover_image_url"
-            label="รูปปก"
-            store="url"
-            folder="posts"
-            defaultValue={post?.cover_image_url ?? null}
-          />
+        <section className={editorSection}>
+          <div className="grid gap-0.5">
+            <h2 id="post-cover" className={sectionTitle}>
+              รูปปก
+            </h2>
+            <span className={adminHint}>สัดส่วน 4:5 · {PICTURE_HINT}</span>
+          </div>
+          <div className="w-40 max-lg:w-36">
+            <ImageUpload
+              bucket="content-images"
+              name="cover_image_url"
+              label="รูปปก"
+              store="url"
+              folder="posts"
+              shape="portrait"
+              defaultValue={post?.cover_image_url ?? null}
+              onChange={markChanged}
+            />
+          </div>
         </section>
 
-        <SaveBar notice={<FormNotice state={state} />}>
-          <button type="submit" disabled={pending} className={adminButton()}>
-            {pending ? "กำลังบันทึก…" : "บันทึก"}
-          </button>
-          {post ? (
-            <a href={`/contents/${post.id}`} target="_blank" className={adminButton("secondary")}>
-              ดูหน้าโพสต์
-            </a>
-          ) : null}
-        </SaveBar>
-      </form>
+        {post ? <DeletePost id={post.id} /> : null}
+      </aside>
 
-      {post ? <DeletePost id={post.id} /> : null}
-    </div>
+      <SaveBar notice={<FormNotice state={state} />}>{buttons}</SaveBar>
+    </form>
   );
 }
 
@@ -179,7 +211,7 @@ function DeletePost({ id }: { id: number }) {
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   return (
-    <section className={`${adminCard} grid justify-items-start gap-3`}>
+    <section className={`${adminCard} grid justify-items-start gap-3`} aria-label="ลบโพสต์">
       {confirming ? (
         <>
           <p className="text-body-sm text-ink-soft">

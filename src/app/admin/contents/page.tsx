@@ -114,7 +114,7 @@ export default async function AdminContents({ searchParams }: { searchParams: Se
                     <td>
                       <Link
                         href={`/admin/contents/${post.id}`}
-                        className="flex items-center gap-3 font-semibold underline"
+                        className="flex items-center gap-3 font-semibold text-ink underline-offset-2 hover:underline"
                       >
                         {post.cover_image_url ? (
                           <Image
