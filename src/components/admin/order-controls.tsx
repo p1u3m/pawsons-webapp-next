@@ -14,9 +14,9 @@ export function ShipForm({
   carrier: string | null;
   tracking: string | null;
 }) {
-  const { state, onSubmit, pending } = useAdminForm(shipOrder.bind(null, orderId));
+  const { state, form, pending } = useAdminForm(shipOrder.bind(null, orderId));
   return (
-    <form onSubmit={onSubmit} className="grid gap-3">
+    <form {...form} className="grid gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={adminLabel}>
           ขนส่ง

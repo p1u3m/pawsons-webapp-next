@@ -11,13 +11,13 @@ import { Notice, adminButton, adminCard, adminHint, adminInput, adminLabel } fro
 import { useAdminForm } from "./use-admin-form";
 
 export function NewDiscountForm() {
-  const { state, onSubmit, pending } = useAdminForm(createDiscount);
+  const { state, form, pending } = useAdminForm(createDiscount);
   const [kind, setKind] = useState("percent");
   return (
-    <form onSubmit={onSubmit} className={`${adminCard} grid gap-4`}>
+    <form {...form} className={`${adminCard} grid gap-4`}>
       <h2 className="text-lead font-bold">สร้างโค้ดใหม่</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <label className={adminLabel}>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <label className={`${adminLabel} col-span-2 lg:col-span-1`}>
           โค้ด
           <input
             name="code"
@@ -88,7 +88,7 @@ export function DiscountRowActions({
       setError(result.error ?? "");
     });
   return (
-    <div className="grid justify-items-end gap-1">
+    <div className="grid justify-items-start md:justify-items-end gap-1">
       <div className="flex gap-2">
         <button
           type="button"
@@ -128,13 +128,13 @@ export function DiscountLimitsForm({
   /** YYYY-MM-DD in Thai time, or empty. */
   expires: string;
 }) {
-  const { state, onSubmit, pending } = useAdminForm(updateDiscountLimits.bind(null, id));
+  const { state, form, pending } = useAdminForm(updateDiscountLimits.bind(null, id));
   return (
     <details className="text-body-sm">
       <summary className="min-h-11 cursor-pointer content-center text-ink-muted underline">
         แก้จำนวนครั้งหรือวันหมดอายุ
       </summary>
-      <form onSubmit={onSubmit} className="mt-2 flex flex-wrap items-end gap-2">
+      <form {...form} className="mt-2 flex flex-wrap items-end gap-2">
         <label className={adminLabel}>
           ใช้ได้กี่ครั้ง
           <input

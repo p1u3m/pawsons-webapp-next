@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminHeader, EmptyRows, StatusBadge, adminCard } from "@/components/admin/admin-ui";
 import { BackLink } from "@/components/admin/back-link";
+import { CopyButton } from "@/components/admin/copy-button";
 import { CancelOrderButton, ShipForm } from "@/components/admin/order-controls";
 import { requireAdmin } from "@/lib/admin/auth";
 import { adminEventLabel, orderBadge } from "@/lib/admin/orders";
@@ -39,6 +40,10 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
 
   const badge = orderBadge(order.status, order.fulfillment_status);
   const address = addressLines(order.shipping_address);
+  // What goes on the parcel: name, phone and address, ready to paste into the courier's form.
+  const shipTo = [order.customer_name, order.phone, ...address].filter((line): line is string =>
+    Boolean(line),
+  );
   const section = `${adminCard} grid content-start gap-3`;
   const heading = "text-lead font-bold";
 
@@ -97,6 +102,21 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
               <h2 id="shipping" className={heading}>
                 การจัดส่ง
               </h2>
+              <div className="grid gap-3 rounded-tile bg-paper-soft p-3 text-body-sm">
+                <div>
+                  <p className="text-caption text-ink-muted">ส่งถึง</p>
+                  {shipTo.map((line, index) => (
+                    <span key={index} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </div>
+                {shipTo.length > 0 ? (
+                  <div>
+                    <CopyButton text={shipTo.join("\n")} label="คัดลอกชื่อและที่อยู่" />
+                  </div>
+                ) : null}
+              </div>
               <ShipForm
                 orderId={order.id}
                 carrier={order.carrier}
@@ -130,24 +150,43 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
               </div>
               <div>
                 <dt className="text-ink-muted">อีเมล</dt>
-                <dd className="break-all">{order.email ?? "-"}</dd>
+                <dd className="break-all">
+                  {order.email ? (
+                    <a href={`mailto:${order.email}`} className="underline">
+                      {order.email}
+                    </a>
+                  ) : (
+                    "-"
+                  )}
+                </dd>
               </div>
               <div>
                 <dt className="text-ink-muted">โทร</dt>
-                <dd>{order.phone ?? "-"}</dd>
-              </div>
-              <div>
-                <dt className="text-ink-muted">ที่อยู่จัดส่ง</dt>
                 <dd>
-                  {address.length > 0
-                    ? address.map((line, index) => (
-                        <span key={index} className="block">
-                          {line}
-                        </span>
-                      ))
-                    : "-"}
+                  {order.phone ? (
+                    <a href={`tel:${order.phone}`} className="underline">
+                      {order.phone}
+                    </a>
+                  ) : (
+                    "-"
+                  )}
                 </dd>
               </div>
+              {/* A paid order shows the address in the shipping box instead. */}
+              {order.status !== "paid" ? (
+                <div>
+                  <dt className="text-ink-muted">ที่อยู่จัดส่ง</dt>
+                  <dd>
+                    {address.length > 0
+                      ? address.map((line, index) => (
+                          <span key={index} className="block">
+                            {line}
+                          </span>
+                        ))
+                      : "-"}
+                  </dd>
+                </div>
+              ) : null}
             </dl>
           </section>
 

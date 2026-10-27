@@ -5,9 +5,9 @@ import { adminButton, adminInput } from "./admin-ui";
 import { useAdminForm } from "./use-admin-form";
 
 export function RoleForm({ userId, email, role }: { userId: string; email: string; role: string }) {
-  const { state, onSubmit, pending } = useAdminForm(setRole.bind(null, userId));
+  const { state, form, pending } = useAdminForm(setRole.bind(null, userId));
   return (
-    <form onSubmit={onSubmit} className="grid justify-items-end gap-1">
+    <form {...form} className="grid justify-items-start md:justify-items-end gap-1">
       <div className="flex gap-2">
         <select
           name="role"

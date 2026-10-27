@@ -3,7 +3,15 @@
 import { saveProduct } from "@/app/admin/products/actions";
 import { characters } from "@/lib/data";
 import { KINDS } from "@/lib/shop/kinds";
-import { Notice, adminButton, adminCard, adminHint, adminInput, adminLabel } from "./admin-ui";
+import {
+  FormNotice,
+  SaveBar,
+  adminButton,
+  adminCard,
+  adminHint,
+  adminInput,
+  adminLabel,
+} from "./admin-ui";
 import { ImageUpload } from "./image-upload";
 import { useAdminForm } from "./use-admin-form";
 
@@ -31,14 +39,14 @@ export function ProductForm({
   product: ProductFormValues | null;
   saved?: boolean;
 }) {
-  const { state, onSubmit, pending } = useAdminForm(
+  const { state, form, pending } = useAdminForm(
     saveProduct.bind(null, product?.slug ?? null),
     saved ? { ok: true, message: "บันทึกแล้ว" } : {},
   );
   const section = `${adminCard} grid gap-4`;
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form {...form} className="grid gap-4">
       <section className={section}>
         <div className="grid gap-4 md:grid-cols-2">
           {product ? (
@@ -183,7 +191,7 @@ export function ProductForm({
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <SaveBar notice={<FormNotice state={state} />}>
         <button type="submit" disabled={pending} className={adminButton()}>
           {pending ? "กำลังบันทึก…" : "บันทึก"}
         </button>
@@ -192,9 +200,7 @@ export function ProductForm({
             ดูหน้าร้าน
           </a>
         ) : null}
-      </div>
-      {state.error ? <Notice tone="error">{state.error}</Notice> : null}
-      {state.ok ? <Notice tone="ok">{state.message}</Notice> : null}
+      </SaveBar>
     </form>
   );
 }

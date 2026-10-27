@@ -14,7 +14,12 @@ import {
   listHref,
   pageParam,
   textParam,
+  MobileRow,
+  MobileRows,
+  Thumb,
+  wideOnly,
 } from "@/components/admin/admin-ui";
+import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/auth";
 import { productImageUrl } from "@/lib/shop/images";
 import { kindLabel } from "@/lib/shop/kinds";
@@ -83,65 +88,97 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
         <SearchBox label="ค้นหาชื่อสินค้า" defaultValue={q} keep={{ show }} />
       </div>
       {products && products.length > 0 ? (
-        <div className={adminCard}>
-          <table className={adminTable}>
-            <thead>
-              <tr>
-                <th>สินค้า</th>
-                <th>หมวด</th>
-                <th>ราคา</th>
-                <th>สต็อก</th>
-                <th>สถานะ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((p) => {
-                const src = productImageUrl(p.image_path);
-                return (
-                  <tr key={p.slug}>
-                    <td>
-                      <Link
-                        href={`/admin/products/${p.slug}`}
-                        className="flex items-center gap-3 font-semibold underline"
-                      >
-                        {src ? (
-                          <Image
-                            src={src}
-                            alt=""
-                            width={40}
-                            height={40}
-                            className="size-10 shrink-0 rounded-tile object-cover"
-                          />
+        <>
+          <div className={cn(adminCard, wideOnly)}>
+            <table className={adminTable}>
+              <thead>
+                <tr>
+                  <th>สินค้า</th>
+                  <th>หมวด</th>
+                  <th>ราคา</th>
+                  <th>สต็อก</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {products.map((p) => {
+                  const src = productImageUrl(p.image_path);
+                  return (
+                    <tr key={p.slug}>
+                      <td>
+                        <Link
+                          href={`/admin/products/${p.slug}`}
+                          className="flex items-center gap-3 font-semibold underline"
+                        >
+                          {src ? (
+                            <Image
+                              src={src}
+                              alt=""
+                              width={40}
+                              height={40}
+                              className="size-10 shrink-0 rounded-tile object-cover"
+                            />
+                          ) : (
+                            <span className="size-10 shrink-0 rounded-tile bg-paper-soft" />
+                          )}
+                          {p.title}
+                        </Link>
+                      </td>
+                      <td>{kindLabel(p.kind)}</td>
+                      <td>{formatBaht(p.price_satang)}</td>
+                      <td>
+                        {p.stock_qty === 0 ? (
+                          <StatusBadge tone="danger">หมด</StatusBadge>
+                        ) : p.stock_qty <= LOW_STOCK ? (
+                          <StatusBadge tone="amber">{p.stock_qty}</StatusBadge>
                         ) : (
-                          <span className="size-10 shrink-0 rounded-tile bg-paper-soft" />
+                          p.stock_qty
                         )}
-                        {p.title}
-                      </Link>
-                    </td>
-                    <td data-label="หมวด">{kindLabel(p.kind)}</td>
-                    <td data-label="ราคา">{formatBaht(p.price_satang)}</td>
-                    <td data-label="สต็อก">
-                      {p.stock_qty === 0 ? (
-                        <StatusBadge tone="danger">หมด</StatusBadge>
-                      ) : p.stock_qty <= LOW_STOCK ? (
-                        <StatusBadge tone="amber">{p.stock_qty}</StatusBadge>
-                      ) : (
-                        p.stock_qty
-                      )}
-                    </td>
-                    <td data-label="สถานะ">
-                      {p.active ? (
-                        <StatusBadge tone="green">เปิดขาย</StatusBadge>
-                      ) : (
-                        <StatusBadge tone="neutral">ปิดการขาย</StatusBadge>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      </td>
+                      <td>
+                        {p.active ? (
+                          <StatusBadge tone="green">เปิดขาย</StatusBadge>
+                        ) : (
+                          <StatusBadge tone="neutral">ปิดการขาย</StatusBadge>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <MobileRows>
+            {products.map((p) => (
+              <MobileRow
+                key={p.slug}
+                href={`/admin/products/${p.slug}`}
+                media={<Thumb src={productImageUrl(p.image_path)} />}
+                title={p.title}
+                meta={[kindLabel(p.kind), p.active ? null : "ปิดการขาย"]}
+                aside={
+                  <>
+                    <span>{formatBaht(p.price_satang)}</span>
+                    {p.stock_qty === 0 ? (
+                      <StatusBadge tone="danger">หมด</StatusBadge>
+                    ) : (
+                      <span
+                        className={cn(
+                          "text-caption",
+                          p.stock_qty <= LOW_STOCK
+                            ? "font-semibold text-amber-ink"
+                            : "text-ink-muted",
+                        )}
+                      >
+                        เหลือ {p.stock_qty}
+                      </span>
+                    )}
+                  </>
+                }
+              />
+            ))}
+          </MobileRows>
+        </>
       ) : (
         <EmptyRows>ไม่พบสินค้า</EmptyRows>
       )}

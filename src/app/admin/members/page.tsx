@@ -9,8 +9,12 @@ import {
   adminTable,
   pageParam,
   textParam,
+  MobileRow,
+  MobileRows,
+  wideOnly,
 } from "@/components/admin/admin-ui";
 import { RoleForm } from "@/components/admin/role-form";
+import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatDateTime } from "@/lib/shop/orders";
 
@@ -39,55 +43,91 @@ export default async function AdminMembers({ searchParams }: { searchParams: Sea
       <AdminHeader title="สมาชิก" description={`${total} คน`} />
       <SearchBox label="ค้นหาชื่อหรืออีเมล" defaultValue={q} />
       {members && members.length > 0 ? (
-        <div className={adminCard}>
-          <table className={adminTable}>
-            <thead>
-              <tr>
-                <th>สมาชิก</th>
-                <th>สมัครเมื่อ</th>
-                <th>ซื้อแล้ว</th>
-                <th className="text-right">บทบาท</th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((m) => (
-                <tr key={m.id}>
-                  <td>
-                    <div className="flex min-w-0 items-center gap-3">
-                      {m.avatar_url ? (
-                        <Image
-                          src={m.avatar_url}
-                          alt=""
-                          width={36}
-                          height={36}
-                          unoptimized
-                          className="size-9 shrink-0 rounded-full object-cover"
-                        />
-                      ) : (
-                        <span className="size-9 shrink-0 rounded-full bg-paper-soft" />
-                      )}
-                      <div className="grid min-w-0">
-                        <span className="font-semibold">{m.display_name ?? "ไม่มีชื่อ"}</span>
-                        <span className="text-caption break-all text-ink-muted">{m.email}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td data-label="สมัครเมื่อ">{formatDateTime(m.created_at)}</td>
-                  <td data-label="ซื้อแล้ว">{m.orders_paid} ออเดอร์</td>
-                  <td data-label="บทบาท" className="md:text-right">
-                    {m.id === user.id ? (
-                      <span data-testid="own-role">
-                        <StatusBadge tone="blue">แอดมิน (คุณ)</StatusBadge>
-                      </span>
-                    ) : (
-                      <RoleForm userId={m.id} email={m.email} role={m.role} />
-                    )}
-                  </td>
+        <>
+          <div className={cn(adminCard, wideOnly)}>
+            <table className={adminTable}>
+              <thead>
+                <tr>
+                  <th>สมาชิก</th>
+                  <th>สมัครเมื่อ</th>
+                  <th>ซื้อแล้ว</th>
+                  <th className="text-right">บทบาท</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {members.map((m) => (
+                  <tr key={m.id}>
+                    <td>
+                      <div className="flex min-w-0 items-center gap-3">
+                        {m.avatar_url ? (
+                          <Image
+                            src={m.avatar_url}
+                            alt=""
+                            width={36}
+                            height={36}
+                            unoptimized
+                            className="size-9 shrink-0 rounded-full object-cover"
+                          />
+                        ) : (
+                          <span className="size-9 shrink-0 rounded-full bg-paper-soft" />
+                        )}
+                        <div className="grid min-w-0">
+                          <span className="font-semibold">{m.display_name ?? "ไม่มีชื่อ"}</span>
+                          <span className="text-caption break-all text-ink-muted">{m.email}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{formatDateTime(m.created_at)}</td>
+                    <td>{m.orders_paid} ออเดอร์</td>
+                    <td className="md:text-right">
+                      {m.id === user.id ? (
+                        <span data-testid="own-role">
+                          <StatusBadge tone="blue">แอดมิน (คุณ)</StatusBadge>
+                        </span>
+                      ) : (
+                        <RoleForm userId={m.id} email={m.email} role={m.role} />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <MobileRows>
+            {members.map((m) => (
+              <MobileRow
+                key={m.id}
+                media={
+                  m.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={m.avatar_url}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="size-10 shrink-0 rounded-full bg-paper-soft object-cover"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="grid size-10 shrink-0 place-items-center rounded-full bg-paper-soft text-body-sm font-bold text-ink-muted"
+                    >
+                      {(m.display_name ?? m.email).slice(0, 1).toUpperCase()}
+                    </span>
+                  )
+                }
+                title={m.display_name ?? "ไม่มีชื่อ"}
+                meta={[m.email, `ซื้อแล้ว ${m.orders_paid}`]}
+                below={
+                  m.id === user.id ? (
+                    <StatusBadge tone="blue">แอดมิน (คุณ)</StatusBadge>
+                  ) : (
+                    <RoleForm userId={m.id} email={m.email} role={m.role} />
+                  )
+                }
+              />
+            ))}
+          </MobileRows>
+        </>
       ) : (
         <EmptyRows>ไม่พบสมาชิก</EmptyRows>
       )}

@@ -15,7 +15,12 @@ import {
   listHref,
   pageParam,
   textParam,
+  MobileRow,
+  MobileRows,
+  Thumb,
+  wideOnly,
 } from "@/components/admin/admin-ui";
+import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatDateTime } from "@/lib/shop/orders";
 
@@ -92,54 +97,74 @@ export default async function AdminContents({ searchParams }: { searchParams: Se
         </div>
       </div>
       {posts && posts.length > 0 ? (
-        <div className={adminCard}>
-          <table className={adminTable}>
-            <thead>
-              <tr>
-                <th>โพสต์</th>
-                <th>หมวด</th>
-                <th>ตัวละคร</th>
-                <th>เขียนเมื่อ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {posts.map((post) => (
-                <tr key={post.id}>
-                  <td>
-                    <Link
-                      href={`/admin/contents/${post.id}`}
-                      className="flex items-center gap-3 font-semibold underline"
-                    >
-                      {post.cover_image_url ? (
-                        <Image
-                          src={post.cover_image_url}
-                          alt=""
-                          width={40}
-                          height={40}
-                          className="size-10 shrink-0 rounded-tile object-cover"
-                        />
-                      ) : (
-                        <span className="size-10 shrink-0 rounded-tile bg-paper-soft" />
-                      )}
-                      <span className="line-clamp-2">{post.title}</span>
-                    </Link>
-                  </td>
-                  <td data-label="หมวด">
-                    {labelOf(post.category)}
-                    {post.cover_image_url ? null : (
-                      <>
-                        {" "}
-                        <StatusBadge tone="amber">ไม่มีรูป</StatusBadge>
-                      </>
-                    )}
-                  </td>
-                  <td data-label="ตัวละคร">{post.character_type}</td>
-                  <td data-label="เขียนเมื่อ">{formatDateTime(post.created_at)}</td>
+        <>
+          <div className={cn(adminCard, wideOnly)}>
+            <table className={adminTable}>
+              <thead>
+                <tr>
+                  <th>โพสต์</th>
+                  <th>หมวด</th>
+                  <th>ตัวละคร</th>
+                  <th>เขียนเมื่อ</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {posts.map((post) => (
+                  <tr key={post.id}>
+                    <td>
+                      <Link
+                        href={`/admin/contents/${post.id}`}
+                        className="flex items-center gap-3 font-semibold underline"
+                      >
+                        {post.cover_image_url ? (
+                          <Image
+                            src={post.cover_image_url}
+                            alt=""
+                            width={40}
+                            height={40}
+                            className="size-10 shrink-0 rounded-tile object-cover"
+                          />
+                        ) : (
+                          <span className="size-10 shrink-0 rounded-tile bg-paper-soft" />
+                        )}
+                        <span className="line-clamp-2">{post.title}</span>
+                      </Link>
+                    </td>
+                    <td>
+                      {labelOf(post.category)}
+                      {post.cover_image_url ? null : (
+                        <>
+                          {" "}
+                          <StatusBadge tone="amber">ไม่มีรูป</StatusBadge>
+                        </>
+                      )}
+                    </td>
+                    <td>{post.character_type}</td>
+                    <td>{formatDateTime(post.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <MobileRows>
+            {posts.map((post) => (
+              <MobileRow
+                key={post.id}
+                href={`/admin/contents/${post.id}`}
+                media={<Thumb src={post.cover_image_url} />}
+                title={post.title}
+                meta={[
+                  labelOf(post.category),
+                  post.character_type,
+                  formatDateTime(post.created_at),
+                ]}
+                aside={
+                  post.cover_image_url ? null : <StatusBadge tone="amber">ไม่มีรูป</StatusBadge>
+                }
+              />
+            ))}
+          </MobileRows>
+        </>
       ) : (
         <EmptyRows>ไม่พบโพสต์</EmptyRows>
       )}

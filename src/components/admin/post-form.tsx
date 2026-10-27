@@ -4,7 +4,16 @@ import { useState, useTransition } from "react";
 import { deletePost, savePost } from "@/app/admin/contents/actions";
 import { characters } from "@/lib/data";
 import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
-import { Notice, adminButton, adminCard, adminHint, adminInput, adminLabel } from "./admin-ui";
+import {
+  FormNotice,
+  Notice,
+  SaveBar,
+  adminButton,
+  adminCard,
+  adminHint,
+  adminInput,
+  adminLabel,
+} from "./admin-ui";
 import { ImageUpload } from "./image-upload";
 import { useAdminForm } from "./use-admin-form";
 
@@ -18,7 +27,7 @@ export function PostForm({
   categories: CategoryRow[];
   saved?: boolean;
 }) {
-  const { state, onSubmit, pending } = useAdminForm(
+  const { state, form, pending } = useAdminForm(
     savePost.bind(null, post?.id ?? null),
     saved ? { ok: true, message: "บันทึกแล้ว" } : {},
   );
@@ -28,7 +37,7 @@ export function PostForm({
 
   return (
     <div className="grid gap-4">
-      <form onSubmit={onSubmit} className="grid gap-4">
+      <form {...form} className="grid gap-4">
         <section className={section}>
           <div className="grid gap-4 sm:grid-cols-3">
             <label className={adminLabel}>
@@ -146,7 +155,7 @@ export function PostForm({
           />
         </section>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <SaveBar notice={<FormNotice state={state} />}>
           <button type="submit" disabled={pending} className={adminButton()}>
             {pending ? "กำลังบันทึก…" : "บันทึก"}
           </button>
@@ -155,9 +164,7 @@ export function PostForm({
               ดูหน้าโพสต์
             </a>
           ) : null}
-        </div>
-        {state.error ? <Notice tone="error">{state.error}</Notice> : null}
-        {state.ok ? <Notice tone="ok">{state.message}</Notice> : null}
+        </SaveBar>
       </form>
 
       {post ? <DeletePost id={post.id} /> : null}

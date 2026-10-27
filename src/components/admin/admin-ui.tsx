@@ -34,15 +34,99 @@ export function adminButton(tone: keyof typeof buttonTones = "primary") {
   );
 }
 
-/** Rows of a list: a table on wide screens, stacked cards on phones (each cell carries data-label). */
+/** A list on wide screens. Phones get `MobileRows` instead: wrap the table in `wideOnly`. */
 export const adminTable = cn(
-  "w-full border-collapse text-left text-body-sm",
-  "[&_th]:px-3 [&_th]:py-2 [&_th]:text-caption [&_th]:font-semibold [&_th]:text-ink-muted",
+  "w-full border-collapse text-left text-body-sm tabular-nums",
+  "[&_th]:px-3 [&_th]:pb-2 [&_th]:text-caption [&_th]:font-semibold [&_th]:text-ink-muted",
   "[&_td]:px-3 [&_td]:py-3 [&_td]:align-middle [&_tbody_tr]:border-t [&_tbody_tr]:border-line",
-  "max-md:[&_thead]:hidden max-md:[&_tbody_tr]:grid max-md:[&_tbody_tr]:gap-1 max-md:[&_tbody_tr]:py-3",
-  "max-md:[&_td]:flex max-md:[&_td]:justify-between max-md:[&_td]:gap-3 max-md:[&_td]:p-0",
-  "max-md:[&_td[data-label]]:before:text-ink-muted max-md:[&_td[data-label]]:before:content-[attr(data-label)]",
 );
+
+export const wideOnly = "max-md:hidden";
+
+/**
+ * The phone version of a list: one compact row per item (title, a muted line of details, and
+ * the number or state that matters on the right), so a screen shows eight items, not two.
+ */
+export function MobileRows({ children }: { children: ReactNode }) {
+  return (
+    <ul className="divide-y divide-line overflow-hidden rounded-tile border border-line bg-cream md:hidden">
+      {children}
+    </ul>
+  );
+}
+
+export function MobileRow({
+  href,
+  media,
+  title,
+  meta,
+  aside,
+  below,
+}: {
+  href?: string;
+  media?: ReactNode;
+  title: ReactNode;
+  meta?: (string | null | undefined | false)[];
+  aside?: ReactNode;
+  /** Controls under the row (a role menu, on/off buttons). */
+  below?: ReactNode;
+}) {
+  const details = (meta ?? []).filter(Boolean).join(" · ");
+  const body = (
+    <>
+      {media}
+      <span className="grid min-w-0 flex-1 gap-0.5">
+        <span className="truncate text-body-sm font-semibold text-ink">{title}</span>
+        {details ? <span className="truncate text-caption text-ink-muted">{details}</span> : null}
+      </span>
+      {aside ? (
+        <span className="grid shrink-0 justify-items-end gap-1 text-body-sm tabular-nums">
+          {aside}
+        </span>
+      ) : null}
+      {href ? (
+        <CaretRightIcon aria-hidden="true" className="size-4 shrink-0 text-ink-faint" />
+      ) : null}
+    </>
+  );
+  const row = "flex min-h-16 items-center gap-3 px-4 py-3";
+  return (
+    <li>
+      {href ? (
+        <Link
+          href={href}
+          className={cn(
+            row,
+            "hover:bg-paper-soft active:bg-paper-soft",
+            focus,
+            "focus-visible:-outline-offset-2",
+          )}
+        >
+          {body}
+        </Link>
+      ) : (
+        <div className={row}>{body}</div>
+      )}
+      {below ? <div className="px-4 pb-3">{below}</div> : null}
+    </li>
+  );
+}
+
+/** A square thumbnail for list rows, or a quiet blank tile. */
+export function Thumb({ src, size = "md" }: { src: string | null; size?: "sm" | "md" }) {
+  const box = size === "sm" ? "size-10" : "size-12";
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      className={cn(box, "shrink-0 rounded-tile bg-paper-soft object-cover")}
+    />
+  ) : (
+    <span aria-hidden="true" className={cn(box, "shrink-0 rounded-tile bg-paper-soft")} />
+  );
+}
 
 export function AdminHeader({
   title,
@@ -99,6 +183,17 @@ export function Notice({ tone, children }: { tone: "ok" | "error"; children: Rea
       {children}
     </p>
   );
+}
+
+/** The result of the last save: an error, or a short "saved" line. */
+export function FormNotice({
+  state,
+}: {
+  state: { ok?: boolean; error?: string; message?: string };
+}) {
+  if (state.error) return <Notice tone="error">{state.error}</Notice>;
+  if (state.ok && state.message) return <Notice tone="ok">{state.message}</Notice>;
+  return null;
 }
 
 /** "ก่อนหน้า / หน้า 2 จาก 5 / ถัดไป" for a list read one page at a time. */
@@ -159,7 +254,7 @@ export function FilterTabs({
 }) {
   return (
     <nav aria-label={label}>
-      <ul className="flex gap-2 overflow-x-auto pb-1">
+      <ul className="flex flex-wrap gap-2">
         {items.map((item) => (
           <li key={item.value} className="shrink-0">
             <Link
@@ -225,4 +320,17 @@ export function listHref(path: string, params: Record<string, string | number | 
 
 export function EmptyRows({ children }: { children: ReactNode }) {
   return <p className={cn(adminCard, "text-center text-body-sm text-ink-muted")}>{children}</p>;
+}
+
+/**
+ * The save row of a long form: it stays in view at the bottom of the screen (above the phone
+ * tab bar), with the result of the last save beside the button.
+ */
+export function SaveBar({ children, notice }: { children: ReactNode; notice?: ReactNode }) {
+  return (
+    <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 grid gap-2 rounded-card-sm border border-line bg-cream p-3 shadow-card md:bottom-4">
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+      {notice}
+    </div>
+  );
 }

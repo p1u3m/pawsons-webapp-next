@@ -1,5 +1,20 @@
 import Link from "next/link";
-import { AdminHeader, EmptyRows, adminCard, adminTable } from "@/components/admin/admin-ui";
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  ImageIcon,
+  PackageIcon,
+  TruckIcon,
+} from "@phosphor-icons/react/ssr";
+import {
+  AdminHeader,
+  MobileRow,
+  MobileRows,
+  adminCard,
+  adminTable,
+  wideOnly,
+} from "@/components/admin/admin-ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatBaht } from "@/lib/shop/money";
 import { formatDateTime, shortOrderId } from "@/lib/shop/orders";
@@ -36,116 +51,192 @@ export default async function AdminOverview() {
   if (error || !data) throw new Error("overview unavailable");
   const o = data as Overview;
 
-  const stats = [
+  // Things that wait on someone, most urgent first. Zero means done, shown quietly.
+  const tasks = [
     {
       key: "to_ship",
-      label: "รอจัดส่ง",
-      value: number.format(o.to_ship),
+      icon: TruckIcon,
+      label: "ออเดอร์รอจัดส่ง",
+      count: o.to_ship,
       href: "/admin/orders?status=to_ship",
-      alert: o.to_ship > 0,
+    },
+    {
+      key: "stock",
+      icon: PackageIcon,
+      label: "สินค้าใกล้หมดหรือหมดแล้ว",
+      count: o.low_stock + o.sold_out,
+      href: "/admin/products?show=low",
     },
     {
       key: "pending",
-      label: "รอชำระเงิน",
-      value: number.format(o.pending),
+      icon: ClockIcon,
+      label: "ออเดอร์รอชำระเงิน",
+      count: o.pending,
       href: "/admin/orders?status=pending",
+      note: "ยกเลิกเองเมื่อเกิน 1 ชั่วโมง",
     },
+    {
+      key: "pictures",
+      icon: ImageIcon,
+      label: "โพสต์ที่ยังไม่มีรูป",
+      count: o.posts_no_picture,
+      href: "/admin/contents?picture=none",
+    },
+  ];
+  const figures = [
     {
       key: "revenue",
       label: "ยอดขาย 30 วัน",
       value: formatBaht(o.revenue_30d_satang),
-      note: `${number.format(o.paid_30d)} ออเดอร์`,
-      href: "/admin/orders?status=paid",
+      note: `${number.format(o.paid_30d)} ออเดอร์ที่ชำระแล้ว`,
     },
     {
       key: "members",
       label: "สมาชิก",
       value: number.format(o.members),
-      note: `ใหม่ 30 วัน ${number.format(o.members_30d)} คน`,
-      href: "/admin/members",
-    },
-    {
-      key: "stock",
-      label: "สินค้าใกล้หมด",
-      value: number.format(o.low_stock),
-      note: `หมดแล้ว ${number.format(o.sold_out)} รายการ`,
-      href: "/admin/products?stock=low",
-      alert: o.sold_out > 0,
-    },
-    {
-      key: "pictures",
-      label: "โพสต์ที่ยังไม่มีรูป",
-      value: number.format(o.posts_no_picture),
-      href: "/admin/contents?picture=none",
+      note: `ใหม่ใน 30 วัน ${number.format(o.members_30d)} คน`,
     },
   ];
 
   return (
     <>
-      <AdminHeader title="ภาพรวม" description="สิ่งที่ต้องทำวันนี้และตัวเลขสำคัญของร้าน" />
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {stats.map((stat) => (
-          <li key={stat.key}>
-            <Link
-              href={stat.href}
-              data-testid={`stat-${stat.key}`}
-              className={cn(
-                adminCard,
-                "grid h-full gap-1 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-ink",
-                stat.alert && "border-amber bg-dandelion",
-              )}
+      <AdminHeader title="ภาพรวม" description="สิ่งที่รอคุณอยู่ และตัวเลขของร้านใน 30 วัน" />
+
+      <section aria-labelledby="tasks" className="grid gap-3">
+        <h2 id="tasks" className="text-lead font-bold">
+          ต้องทำ
+        </h2>
+        <ul className="grid gap-2 md:grid-cols-2">
+          {tasks.map((task) => {
+            const Icon = task.icon;
+            const waiting = task.count > 0;
+            return (
+              <li key={task.key}>
+                <Link
+                  href={task.href}
+                  data-testid={`stat-${task.key}`}
+                  className={cn(
+                    "flex min-h-18 items-center gap-3 rounded-tile border p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                    waiting
+                      ? "border-amber/60 bg-dandelion hover:border-amber"
+                      : "border-line bg-cream hover:border-line-strong",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-10 shrink-0 place-items-center rounded-full",
+                      waiting ? "bg-cream text-amber-ink" : "bg-paper-soft text-ink-muted",
+                    )}
+                  >
+                    {waiting ? (
+                      <Icon aria-hidden="true" className="size-5" weight="bold" />
+                    ) : (
+                      <CheckCircleIcon aria-hidden="true" className="size-5 text-green-ink" />
+                    )}
+                  </span>
+                  <span className="grid min-w-0 flex-1">
+                    <span className="text-body-sm font-semibold text-ink">{task.label}</span>
+                    <span className="text-caption text-ink-muted">
+                      {waiting ? (task.note ?? "แตะเพื่อดูรายการ") : "เรียบร้อย ไม่มีค้าง"}
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      "text-title font-bold tabular-nums",
+                      waiting ? "text-amber-ink" : "text-ink-faint",
+                    )}
+                  >
+                    {number.format(task.count)}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section aria-labelledby="figures" className="grid gap-3">
+        <h2 id="figures" className="text-lead font-bold">
+          ตัวเลขร้าน
+        </h2>
+        <dl className="grid grid-cols-2 gap-2">
+          {figures.map((figure) => (
+            <div
+              key={figure.key}
+              data-testid={`stat-${figure.key}`}
+              className={cn(adminCard, "grid gap-1")}
             >
-              <span className="text-body-sm text-ink-muted">{stat.label}</span>
-              <span className="text-title font-bold">{stat.value}</span>
-              {stat.note ? <span className="text-caption text-ink-muted">{stat.note}</span> : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
+              <dt className="text-body-sm text-ink-muted">{figure.label}</dt>
+              <dd className="text-title font-bold tabular-nums">{figure.value}</dd>
+              <dd className="text-caption text-ink-muted">{figure.note}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <section className="grid gap-3" aria-labelledby="to-ship">
         <div className="flex items-center justify-between gap-3">
           <h2 id="to-ship" className="text-lead font-bold">
-            ออเดอร์ที่รอจัดส่ง
+            ส่งก่อน (รอนานที่สุด)
           </h2>
           <Link
             href="/admin/orders?status=to_ship"
-            className="text-body-sm text-ink-muted underline"
+            className="flex min-h-11 items-center gap-1 text-body-sm text-ink-muted hover:text-ink"
           >
-            ดูทั้งหมด
+            ดูทั้งหมด <ArrowRightIcon aria-hidden="true" />
           </Link>
         </div>
         {toShip && toShip.length > 0 ? (
-          <div className={adminCard}>
-            <table className={adminTable}>
-              <thead>
-                <tr>
-                  <th>ออเดอร์</th>
-                  <th>ลูกค้า</th>
-                  <th>ยอด</th>
-                  <th>ชำระเมื่อ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {toShip.map((order) => (
-                  <tr key={order.id}>
-                    <td data-label="ออเดอร์">
-                      <Link href={`/admin/orders/${order.id}`} className="font-semibold underline">
-                        #{shortOrderId(order.id)}
-                      </Link>
-                    </td>
-                    <td data-label="ลูกค้า">{order.customer_name ?? order.email ?? "-"}</td>
-                    <td data-label="ยอด">{formatBaht(order.total_satang)}</td>
-                    <td data-label="ชำระเมื่อ">
-                      {order.paid_at ? formatDateTime(order.paid_at) : "-"}
-                    </td>
+          <>
+            <div className={cn(adminCard, wideOnly)}>
+              <table className={adminTable}>
+                <thead>
+                  <tr>
+                    <th>ออเดอร์</th>
+                    <th>ลูกค้า</th>
+                    <th>ยอด</th>
+                    <th>ชำระเมื่อ</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {toShip.map((order) => (
+                    <tr key={order.id}>
+                      <td>
+                        <Link
+                          href={`/admin/orders/${order.id}`}
+                          className="font-semibold underline"
+                        >
+                          #{shortOrderId(order.id)}
+                        </Link>
+                      </td>
+                      <td>{order.customer_name ?? order.email ?? "-"}</td>
+                      <td>{formatBaht(order.total_satang)}</td>
+                      <td>{order.paid_at ? formatDateTime(order.paid_at) : "-"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <MobileRows>
+              {toShip.map((order) => (
+                <MobileRow
+                  key={order.id}
+                  href={`/admin/orders/${order.id}`}
+                  title={`#${shortOrderId(order.id)}`}
+                  meta={[
+                    order.customer_name ?? order.email,
+                    order.paid_at && formatDateTime(order.paid_at),
+                  ]}
+                  aside={formatBaht(order.total_satang)}
+                />
+              ))}
+            </MobileRows>
+          </>
         ) : (
-          <EmptyRows>ไม่มีออเดอร์ค้างส่ง</EmptyRows>
+          <p className={cn(adminCard, "flex items-center gap-2 text-body-sm text-ink-muted")}>
+            <CheckCircleIcon aria-hidden="true" className="size-5 text-green-ink" />
+            ส่งครบทุกออเดอร์แล้ว
+          </p>
         )}
       </section>
     </>
