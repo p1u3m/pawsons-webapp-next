@@ -18,6 +18,7 @@ async function ownOrder(rawId: string) {
     .from("shop_orders")
     .select("id,status,stripe_session_id")
     .eq("id", id)
+    .eq("user_id", user.id)
     .maybeSingle();
   if (!order) return { failure: "not_found" as const };
   return { supabase, order, id };

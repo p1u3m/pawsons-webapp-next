@@ -96,9 +96,13 @@ character swap (GSAP, `HeroChibis`) and the animated webp pictures (the home chi
 Every page has loading (`Bone`, `LoadingStatus`), empty and error (`EmptyState`) states that are calm
 and say what to do next.
 
+## Admin
+
+`/admin` has its own frame (`src/components/admin/admin-shell.tsx`) in LINE Seed, without the site nav or footer. Its pieces are in `src/components/admin/admin-ui.tsx` (header, inputs, buttons, a table that stacks into cards on phones, badges, notices, filter tabs, search, pager): build new admin screens from those. Forms submit through `useAdminForm` so a refused save keeps what was typed.
+
 ## Checks
 
-`npm run check:design` scans `src/` (except `components/ui/` and admin) and fails on: Tailwind default
+`npm run check:design` scans `src/` (except `components/ui/` and `src/app/admin/`) and fails on: Tailwind default
 text sizes, `text-[Npx]` under 48px, arbitrary radii, hex colours in class strings, Tailwind default
 palette colours with a number (`bg-green-500`), and em dashes. Exceptions go in
 `scripts/check-design.allow.json` with a reason. `npm run test:scripts` runs the rule tests.

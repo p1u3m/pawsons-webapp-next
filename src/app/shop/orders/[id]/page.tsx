@@ -30,9 +30,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   );
   if (!supabase || !user) return shell(<SignInPrompt next={`/shop/orders/${id}`} />);
 
-  // RLS lets a member read only their own orders: anything else comes back empty.
+  // Only the signed-in member's own order: RLS also lets admins read every order, so the owner is named.
   const [{ data: order }, { data: items }, { data: events }] = await Promise.all([
-    supabase.from("shop_orders").select("*").eq("id", id).maybeSingle(),
+    supabase.from("shop_orders").select("*").eq("id", id).eq("user_id", user.id).maybeSingle(),
     supabase
       .from("shop_order_items")
       .select("product_slug,title,unit_price_satang,quantity")

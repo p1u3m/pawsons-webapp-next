@@ -38,6 +38,14 @@ Read `DESIGN.md` for the design system and `docs/superpowers/specs/` for the des
 - `stripe@23` has no `payment_method_types` on Checkout sessions: use `allowed_payment_method_types`.
 - Extra product pictures are rows in `shop_product_images` (written only by `scripts/add-shop-product-image.mjs`, positions 1 to 5). Sample listings carry the markers `sample-` (slug) and `[ตัวอย่าง]` (post title): run `node scripts/seed-sample-listings.mjs --remove --apply` before `npm test` counts real data (only the tests that count real products and posts skip themselves while samples are on).
 
+## Admin
+
+- `/admin/*` is locked three times: `src/proxy.ts` (visitors to sign in, members home), `requireAdmin()` in the layout and pages (`src/lib/admin/auth.ts`), and the database. Server Actions call `getAdmin()` first and return `NO_ACCESS` when it is null.
+- The database decides: admin RLS policies with column grants for plain edits (`contents`, `shop_products` except `slug`, `shop_product_images`, `discount_codes` except `used_count`), and `admin_*` functions that start with `private.require_admin()` for overview, members, roles, shipping and cancelling. No service role key in admin code.
+- Admins never change their own role (`admin_set_role` refuses), products are switched off instead of deleted, and only unused codes can be deleted.
+- Pictures go from the browser straight to Storage (`ImageUpload`); actions get the path or public URL only.
+- Admin UI comes from `src/components/admin/` (LINE Seed, own shell). Forms use `useAdminForm`. Tests sign in with `useAdminAndMember()` from `tests/helpers/test-admin.ts`.
+
 ## Checks before finishing
 
 ```sh

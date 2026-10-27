@@ -34,6 +34,7 @@ export default async function Page({
     .from("shop_orders")
     .select("id,status")
     .eq("id", id)
+    .eq("user_id", user.id)
     .maybeSingle();
   if (!order) notFound();
 

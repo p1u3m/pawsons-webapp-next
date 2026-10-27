@@ -97,3 +97,20 @@ test("the list filters by status and an unknown order is not found", async ({ pa
   await page.goto(`/admin/orders/${randomUUID()}`);
   await expect(page.getByText("ไม่พบออเดอร์นี้")).toBeVisible();
 });
+
+test("an admin's own order pages show only the admin's own orders", async ({ page, context }) => {
+  const id = await seedOrder(users.member!.id, {
+    status: "paid",
+    paid_at: new Date().toISOString(),
+  });
+  await signInBrowser(context, users.admin!);
+  await page.goto("/shop/orders");
+  await expect(page.getByRole("heading", { level: 1, name: "ออเดอร์ของฉัน" })).toBeVisible();
+  await expect(page.getByText(`#${short(id)}`)).toHaveCount(0);
+  await page.goto(`/shop/orders/${id}`);
+  await expect(page.getByRole("heading", { level: 1, name: `ออเดอร์ #${short(id)}` })).toHaveCount(
+    0,
+  );
+  await page.goto(`/shop/order-result?order=${id}`);
+  await expect(page.getByText("ดูเหมือนเราจะหลงทางนิดหน่อย")).toBeVisible();
+});
