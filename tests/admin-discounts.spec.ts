@@ -84,3 +84,39 @@ test("a code that exists already is refused; a used code is deleted after a seco
     .single();
   expect(order).toEqual({ discount_code: used, discount_satang: 5000, discount_code_id: null });
 });
+
+test("editing a code's limits opens below the row without moving the columns", async ({
+  page,
+  context,
+}) => {
+  const limited = `${code}L`;
+  await adminClient()!.from("discount_codes").insert({ code: limited, kind: "percent", value: 5 });
+  await signInBrowser(context, users.admin!);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/admin/discounts");
+  const headers = page.getByRole("columnheader");
+  await expect(headers.first()).toBeVisible();
+  const before = await headers.evaluateAll((cells) =>
+    cells.map((c) => Math.round(c.getBoundingClientRect().x)),
+  );
+
+  const row = page.getByRole("row").filter({ hasText: limited });
+  await row.getByRole("button", { name: "แก้" }).click();
+  const uses = page.getByRole("spinbutton", { name: `ใช้ได้กี่ครั้ง (${limited})` });
+  await expect(uses).toBeVisible();
+  const after = await headers.evaluateAll((cells) =>
+    cells.map((c) => Math.round(c.getBoundingClientRect().x)),
+  );
+  expect(after).toEqual(before);
+
+  await uses.fill("5");
+  await page.getByRole("button", { name: `บันทึกการแก้ ${limited}` }).click();
+  await expect(uses).toHaveCount(0);
+  await expect(row).toContainText("ใช้แล้ว 0 / 5");
+  const { data } = await adminClient()!
+    .from("discount_codes")
+    .select("max_uses")
+    .eq("code", limited)
+    .single();
+  expect(data?.max_uses).toBe(5);
+});

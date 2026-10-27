@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import {
   createDiscount,
   deleteDiscount,
   setDiscountActive,
   updateDiscountLimits,
 } from "@/app/admin/discounts/actions";
+import { cn } from "@/lib/utils";
 import { Notice, adminButton, adminCard, adminHint, adminInput, adminLabel } from "./admin-ui";
 import { useAdminForm } from "./use-admin-form";
 
@@ -70,20 +71,76 @@ export function NewDiscountForm() {
   );
 }
 
-/** Switch on/off, and delete while nobody has used the code. */
-/**
- * Switch on/off and delete. An unused code goes at once; a used one asks first, since people may
- * still have it. Orders keep the code's name and discount either way.
- */
-export function DiscountRowActions({
-  id,
-  active,
-  usedCount,
-}: {
+export type DiscountView = {
   id: string;
+  code: string;
   active: boolean;
   usedCount: number;
+  maxUses: number | null;
+  /** YYYY-MM-DD in Thai time, or empty: the value the date field takes. */
+  expires: string;
+  discountLabel: string;
+  usageLabel: string;
+  expiresLabel: string;
+  /** The state badge, drawn by the page. */
+  state: ReactNode;
+};
+
+/**
+ * One code in the table. "แก้" opens the limits form in a row of its own under the code, across
+ * the whole table, so opening it never changes the width of a column.
+ */
+export function DiscountTableRow(view: DiscountView) {
+  const [editing, setEditing] = useState(false);
+  const tint = editing ? "bg-paper-soft" : undefined;
+  return (
+    <>
+      <tr className={tint}>
+        <td className="font-bold tracking-wide">{view.code}</td>
+        <td>{view.discountLabel}</td>
+        <td>{view.usageLabel}</td>
+        <td>{view.expiresLabel}</td>
+        <td>{view.state}</td>
+        <td className="text-right">
+          <DiscountActions view={view} editing={editing} onEdit={() => setEditing(!editing)} />
+        </td>
+      </tr>
+      {editing ? (
+        <tr className={cn(tint, "border-t-0!")}>
+          <td colSpan={6} className="pt-0!">
+            <DiscountLimitsForm view={view} onDone={() => setEditing(false)} />
+          </td>
+        </tr>
+      ) : null}
+    </>
+  );
+}
+
+/** The same controls under a code on phones. */
+export function DiscountStack(view: DiscountView) {
+  const [editing, setEditing] = useState(false);
+  return (
+    <div className="grid gap-2">
+      <DiscountActions view={view} editing={editing} onEdit={() => setEditing(!editing)} />
+      {editing ? <DiscountLimitsForm view={view} onDone={() => setEditing(false)} /> : null}
+    </div>
+  );
+}
+
+/**
+ * Edit the limits, switch on/off and delete. An unused code goes at once; a used one asks
+ * first, since people may still have it. Orders keep the code's name and discount either way.
+ */
+function DiscountActions({
+  view,
+  editing,
+  onEdit,
+}: {
+  view: DiscountView;
+  editing: boolean;
+  onEdit: () => void;
 }) {
+  const { id, active, usedCount } = view;
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
@@ -92,6 +149,11 @@ export function DiscountRowActions({
       const result = await task();
       setError(result.error ?? "");
     });
+  const alert = error ? (
+    <span role="alert" className="text-caption text-danger-ink">
+      {error}
+    </span>
+  ) : null;
 
   if (confirming) {
     return (
@@ -118,11 +180,7 @@ export function DiscountRowActions({
             ไม่ลบ
           </button>
         </div>
-        {error ? (
-          <span role="alert" className="text-caption text-danger-ink">
-            {error}
-          </span>
-        ) : null}
+        {alert}
       </div>
     );
   }
@@ -130,6 +188,14 @@ export function DiscountRowActions({
   return (
     <div className="grid justify-items-start gap-1 md:justify-items-end">
       <div className="flex gap-2">
+        <button
+          type="button"
+          aria-expanded={editing}
+          className={cn(adminButton("secondary"), editing && "border-ink")}
+          onClick={onEdit}
+        >
+          แก้
+        </button>
         <button
           type="button"
           disabled={pending}
@@ -147,57 +213,62 @@ export function DiscountRowActions({
           ลบ
         </button>
       </div>
-      {error ? (
-        <span role="alert" className="text-caption text-danger-ink">
-          {error}
-        </span>
-      ) : null}
+      {alert}
     </div>
   );
 }
 
-export function DiscountLimitsForm({
-  id,
-  maxUses,
-  expires,
-}: {
-  id: string;
-  maxUses: number | null;
-  /** YYYY-MM-DD in Thai time, or empty. */
-  expires: string;
-}) {
-  const { state, form, pending } = useAdminForm(updateDiscountLimits.bind(null, id));
+/** How many times the code may be used and until when. Closes itself once saved. */
+function DiscountLimitsForm({ view, onDone }: { view: DiscountView; onDone: () => void }) {
+  const { state, form, pending } = useAdminForm(updateDiscountLimits.bind(null, view.id));
+  useEffect(() => {
+    if (state.ok) onDone();
+  }, [state, onDone]);
   return (
-    <details className="text-body-sm">
-      <summary className="min-h-11 cursor-pointer content-center text-ink-muted underline">
-        แก้จำนวนครั้งหรือวันหมดอายุ
-      </summary>
-      <form {...form} className="mt-2 flex flex-wrap items-end gap-2">
-        <label className={adminLabel}>
-          ใช้ได้กี่ครั้ง
-          <input
-            name="max_uses"
-            type="number"
-            min={1}
-            defaultValue={maxUses ?? ""}
-            className={`${adminInput} w-28`}
-          />
-        </label>
-        <label className={adminLabel}>
-          ใช้ได้ถึงวันที่
-          <input
-            name="expires"
-            type="date"
-            defaultValue={expires}
-            className={`${adminInput} w-auto`}
-          />
-        </label>
-        <button type="submit" disabled={pending} className={adminButton("secondary")}>
-          บันทึก
+    <form {...form} className="flex flex-wrap items-end gap-3">
+      <label className={adminLabel}>
+        ใช้ได้กี่ครั้ง
+        <input
+          name="max_uses"
+          type="number"
+          min={1}
+          defaultValue={view.maxUses ?? ""}
+          placeholder="ไม่จำกัด"
+          aria-label={`ใช้ได้กี่ครั้ง (${view.code})`}
+          className={`${adminInput} w-32 tabular-nums`}
+        />
+      </label>
+      <label className={adminLabel}>
+        ใช้ได้ถึงวันที่
+        <input
+          name="expires"
+          type="date"
+          defaultValue={view.expires}
+          aria-label={`ใช้ได้ถึงวันที่ (${view.code})`}
+          className={`${adminInput} w-auto`}
+        />
+      </label>
+      <div className="flex gap-2 max-md:basis-full">
+        <button
+          type="submit"
+          disabled={pending}
+          aria-label={`บันทึกการแก้ ${view.code}`}
+          className={adminButton()}
+        >
+          {pending ? "กำลังบันทึก…" : "บันทึก"}
         </button>
-        {state.error ? <Notice tone="error">{state.error}</Notice> : null}
-        {state.ok ? <Notice tone="ok">{state.message}</Notice> : null}
-      </form>
-    </details>
+        <button type="button" className={adminButton("secondary")} onClick={onDone}>
+          ยกเลิก
+        </button>
+      </div>
+      <span className={`${adminHint} basis-full`}>
+        เว้นว่างได้: ไม่จำกัดจำนวนครั้ง หรือไม่หมดอายุ
+      </span>
+      {state.error ? (
+        <div className="basis-full">
+          <Notice tone="error">{state.error}</Notice>
+        </div>
+      ) : null}
+    </form>
   );
 }

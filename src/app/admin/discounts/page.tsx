@@ -10,9 +10,10 @@ import {
   wideOnly,
 } from "@/components/admin/admin-ui";
 import {
-  DiscountLimitsForm,
-  DiscountRowActions,
+  DiscountStack,
+  DiscountTableRow,
   NewDiscountForm,
+  type DiscountView,
 } from "@/components/admin/discount-controls";
 import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -51,6 +52,22 @@ export default async function AdminDiscounts() {
     .limit(200);
   if (error) throw new Error("discount codes unavailable");
   const now = Date.now();
+  // What a row shows, worked out once for the table and the phone list.
+  const view = (code: NonNullable<typeof codes>[number]): DiscountView => {
+    const state = codeState(code, now);
+    return {
+      id: code.id,
+      code: code.code,
+      active: code.active,
+      usedCount: code.used_count,
+      maxUses: code.max_uses,
+      expires: code.expires_at ? isoDay.format(new Date(code.expires_at)) : "",
+      discountLabel: code.kind === "percent" ? `ลด ${code.value}%` : `ลด ${formatBaht(code.value)}`,
+      usageLabel: `ใช้แล้ว ${code.used_count}${code.max_uses !== null ? ` / ${code.max_uses}` : ""}`,
+      expiresLabel: code.expires_at ? thaiDay.format(new Date(code.expires_at)) : "ไม่มี",
+      state: <StatusBadge tone={state.tone}>{state.label}</StatusBadge>,
+    };
+  };
 
   return (
     <>
@@ -71,73 +88,26 @@ export default async function AdminDiscounts() {
                 </tr>
               </thead>
               <tbody>
-                {codes.map((code) => {
-                  const state = codeState(code, now);
-                  return (
-                    <tr key={code.id}>
-                      <td className="font-semibold">
-                        <span className="font-bold tracking-wide">{code.code}</span>
-                        <DiscountLimitsForm
-                          id={code.id}
-                          maxUses={code.max_uses}
-                          expires={code.expires_at ? isoDay.format(new Date(code.expires_at)) : ""}
-                        />
-                      </td>
-                      <td>
-                        {code.kind === "percent"
-                          ? `ลด ${code.value}%`
-                          : `ลด ${formatBaht(code.value)}`}
-                      </td>
-                      <td>
-                        ใช้แล้ว {code.used_count}
-                        {code.max_uses !== null ? ` / ${code.max_uses}` : ""}
-                      </td>
-                      <td>
-                        {code.expires_at ? thaiDay.format(new Date(code.expires_at)) : "ไม่มี"}
-                      </td>
-                      <td>
-                        <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
-                      </td>
-                      <td className="md:text-right">
-                        <DiscountRowActions
-                          id={code.id}
-                          active={code.active}
-                          usedCount={code.used_count}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
+                {codes.map((code) => (
+                  <DiscountTableRow key={code.id} {...view(code)} />
+                ))}
               </tbody>
             </table>
           </div>
           <MobileRows>
             {codes.map((code) => {
-              const state = codeState(code, now);
+              const v = view(code);
               return (
                 <MobileRow
                   key={code.id}
                   title={<span className="font-bold tracking-wide">{code.code}</span>}
                   meta={[
-                    code.kind === "percent" ? `ลด ${code.value}%` : `ลด ${formatBaht(code.value)}`,
-                    `ใช้แล้ว ${code.used_count}${code.max_uses !== null ? `/${code.max_uses}` : ""}`,
-                    code.expires_at ? `ถึง ${thaiDay.format(new Date(code.expires_at))}` : null,
+                    v.discountLabel,
+                    v.usageLabel,
+                    code.expires_at ? `ถึง ${v.expiresLabel}` : null,
                   ]}
-                  aside={<StatusBadge tone={state.tone}>{state.label}</StatusBadge>}
-                  below={
-                    <div className="grid gap-1">
-                      <DiscountRowActions
-                        id={code.id}
-                        active={code.active}
-                        usedCount={code.used_count}
-                      />
-                      <DiscountLimitsForm
-                        id={code.id}
-                        maxUses={code.max_uses}
-                        expires={code.expires_at ? isoDay.format(new Date(code.expires_at)) : ""}
-                      />
-                    </div>
-                  }
+                  aside={v.state}
+                  below={<DiscountStack {...v} />}
                 />
               );
             })}
