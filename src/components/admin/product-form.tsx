@@ -39,9 +39,10 @@ export function ProductForm({
   product: ProductFormValues | null;
   saved?: boolean;
 }) {
-  const { state, form, pending } = useAdminForm(
+  const { state, form, pending, markChanged } = useAdminForm(
     saveProduct.bind(null, product?.slug ?? null),
     saved ? { ok: true, message: "บันทึกแล้ว" } : {},
+    { guardLeave: true },
   );
   const section = `${adminCard} grid gap-4`;
 
@@ -169,6 +170,7 @@ export function ProductForm({
 
       <section className={section}>
         <ImageUpload
+          onChange={markChanged}
           bucket="shop-product-images"
           name="image_path"
           label="รูปหลัก"
@@ -179,6 +181,7 @@ export function ProductForm({
         <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: EXTRA_SLOTS }, (_, i) => (
             <ImageUpload
+              onChange={markChanged}
               key={i}
               bucket="shop-product-images"
               name="extra"

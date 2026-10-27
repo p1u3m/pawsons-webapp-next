@@ -148,3 +148,34 @@ test("an admin changes stock straight from the product list", async ({ page, con
     await adminClient()!.from("shop_products").delete().eq("slug", quick);
   }
 });
+
+test("leaving a product form with unsaved changes asks first", async ({ page, context }) => {
+  await signInBrowser(context, users.admin!);
+  await page.goto("/admin/products/kumo-eye-mask");
+  const back = page.getByRole("link", { name: "สินค้าทั้งหมด" });
+
+  await page.getByLabel("ชื่อสินค้า").fill("ยังไม่ได้บันทึก");
+  let asked = "";
+  page.once("dialog", (dialog) => {
+    asked = dialog.message();
+    void dialog.dismiss();
+  });
+  await back.click();
+  await expect.poll(() => asked).toContain("ยังไม่ได้บันทึก");
+  await expect(page).toHaveURL(/\/admin\/products\/kumo-eye-mask$/);
+  await expect(page.getByLabel("ชื่อสินค้า")).toHaveValue("ยังไม่ได้บันทึก");
+
+  page.once("dialog", (dialog) => void dialog.accept());
+  await back.click();
+  await expect(page).toHaveURL(/\/admin\/products$/);
+});
+
+test("a form with nothing changed leaves without asking", async ({ page, context }) => {
+  await signInBrowser(context, users.admin!);
+  await page.goto("/admin/products/kumo-eye-mask");
+  page.on("dialog", (dialog) => {
+    throw new Error(`unexpected dialog: ${dialog.message()}`);
+  });
+  await page.getByRole("link", { name: "สินค้าทั้งหมด" }).click();
+  await expect(page).toHaveURL(/\/admin\/products$/);
+});

@@ -35,6 +35,7 @@ export function ImageUpload({
   folder,
   folderField,
   store = "path",
+  onChange,
 }: {
   bucket: Bucket;
   name: string;
@@ -44,6 +45,8 @@ export function ImageUpload({
   folder?: string;
   folderField?: string;
   store?: "path" | "url";
+  /** Told when the picture changes (the hidden input fires no event of its own). */
+  onChange?: () => void;
 }) {
   const [value, setValue] = useState(defaultValue ?? "");
   const [busy, setBusy] = useState(false);
@@ -70,6 +73,7 @@ export function ImageUpload({
     setBusy(false);
     if (uploadError) return setError("อัปโหลดไม่สำเร็จ ลองอีกครั้ง");
     setValue(store === "url" ? publicUrl(bucket, path) : path);
+    onChange?.();
   }
 
   return (
@@ -120,7 +124,10 @@ export function ImageUpload({
             <button
               type="button"
               className="flex min-h-9 items-center gap-1 rounded-tile px-1 text-caption text-ink-muted underline hover:text-danger-ink"
-              onClick={() => setValue("")}
+              onClick={() => {
+                setValue("");
+                onChange?.();
+              }}
             >
               <TrashIcon aria-hidden="true" /> เอารูปออก
             </button>

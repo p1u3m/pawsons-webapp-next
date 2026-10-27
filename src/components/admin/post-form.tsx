@@ -27,9 +27,10 @@ export function PostForm({
   categories: CategoryRow[];
   saved?: boolean;
 }) {
-  const { state, form, pending } = useAdminForm(
+  const { state, form, pending, markChanged } = useAdminForm(
     savePost.bind(null, post?.id ?? null),
     saved ? { ok: true, message: "บันทึกแล้ว" } : {},
+    { guardLeave: true },
   );
   const [category, setCategory] = useState(post?.category ?? categories[0]?.slug ?? "situation");
   const isQuote = categories.find((c) => c.slug === category)?.layout === "quote";
@@ -146,6 +147,7 @@ export function PostForm({
 
         <section className={section}>
           <ImageUpload
+            onChange={markChanged}
             bucket="content-images"
             name="cover_image_url"
             label="รูปปก"
