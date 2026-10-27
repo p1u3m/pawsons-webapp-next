@@ -67,6 +67,27 @@ test("an admin adds a product with a picture, edits its stock and the shop shows
   await expect(page.getByRole("button", { name: "บันทึก" })).toBeEnabled();
   await expect(page.getByRole("status")).toContainText("บันทึกแล้ว");
 
+  // A new main picture replaces the old file in Storage instead of leaving it behind.
+  const first = created!.image_path!;
+  await page.getByLabel("รูปหลัก").setInputFiles("public/characters/faces/INFP.png");
+  await expect
+    .poll(async () => (await page.locator('input[name="image_path"]').inputValue()) !== first)
+    .toBe(true);
+  await page.getByRole("button", { name: "บันทึก" }).click();
+  await expect
+    .poll(async () => {
+      const db = adminClient()!;
+      const { data: files } = await db.storage.from("shop-product-images").list(slug);
+      const { data: row } = await db
+        .from("shop_products")
+        .select("image_path")
+        .eq("slug", slug)
+        .single();
+      const paths = (files ?? []).map((f) => `${slug}/${f.name}`);
+      return paths.length === 1 && paths[0] === row?.image_path && row?.image_path !== first;
+    })
+    .toBe(true);
+
   await page.goto("/admin/products?q=" + slug);
   await expect(page.getByRole("link", { name: title })).toBeVisible();
 

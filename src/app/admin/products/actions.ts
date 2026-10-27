@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/admin/auth";
+import { droppedPaths, removeUnusedProductImages } from "@/lib/admin/images";
 import { NO_ACCESS, dbErrorMessage, type FormState } from "@/lib/admin/form";
 import { parseProductInput } from "@/lib/admin/product-input";
 
@@ -29,6 +30,15 @@ export async function saveProduct(
   const { supabase } = admin;
 
   const target = slug ?? newSlug!;
+  // The pictures before this save, so the files it drops can be removed afterwards.
+  const before: (string | null)[] = [];
+  if (slug !== null) {
+    const [{ data: row }, { data: rows }] = await Promise.all([
+      supabase.from("shop_products").select("image_path").eq("slug", slug).maybeSingle(),
+      supabase.from("shop_product_images").select("path").eq("product_slug", slug),
+    ]);
+    before.push(row?.image_path ?? null, ...(rows ?? []).map((r) => r.path));
+  }
   if (slug === null) {
     const { error } = await supabase.from("shop_products").insert({ slug: target, ...fields });
     if (error) {
@@ -59,6 +69,7 @@ export async function saveProduct(
   revalidateProduct(target, fields.character_type);
   if (clearError || imagesError)
     return { error: "บันทึกสินค้าแล้ว แต่บันทึกรูปเพิ่มเติมไม่สำเร็จ" };
+  await removeUnusedProductImages(supabase, droppedPaths(before, [fields.image_path, ...extra]));
 
   if (slug === null) redirect(`/admin/products/${target}?saved=1`);
   return { ok: true, message: "บันทึกแล้ว" };

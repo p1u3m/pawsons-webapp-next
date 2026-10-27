@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/admin/auth";
+import { removeUnusedCover } from "@/lib/admin/images";
 import { NO_ACCESS, dbErrorMessage, type FormState } from "@/lib/admin/form";
 import { parsePostInput } from "@/lib/admin/post-input";
 
@@ -42,13 +43,16 @@ export async function savePost(
 
   const { data: before } = await supabase
     .from("contents")
-    .select("character_type")
+    .select("character_type,cover_image_url")
     .eq("id", id)
     .maybeSingle();
   if (!before) return { error: "ไม่พบโพสต์นี้" };
   const { error } = await supabase.from("contents").update(parsed.value).eq("id", id);
   if (error) return { error: dbErrorMessage(error) };
   revalidatePost(id, [before.character_type, parsed.value.character_type]);
+  if (before.cover_image_url !== parsed.value.cover_image_url) {
+    await removeUnusedCover(supabase, before.cover_image_url);
+  }
   return { ok: true, message: "บันทึกแล้ว" };
 }
 
@@ -59,9 +63,10 @@ export async function deletePost(id: number): Promise<{ error: string }> {
     .from("contents")
     .delete()
     .eq("id", id)
-    .select("character_type");
+    .select("character_type,cover_image_url");
   if (error) return { error: dbErrorMessage(error) };
   if (!data?.length) return { error: "ไม่พบโพสต์นี้" };
   revalidatePost(id, [data[0].character_type]);
+  await removeUnusedCover(admin.supabase, data[0].cover_image_url);
   redirect("/admin/contents?deleted=1");
 }
