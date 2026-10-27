@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { parseDiscountInput } from "../src/lib/admin/discount-input";
 import { parseProductInput } from "../src/lib/admin/product-input";
 
 function form(fields: Record<string, string | string[]>) {
@@ -70,4 +71,49 @@ test("a product form refuses what the shop cannot sell", () => {
   expect(bad({ slug: "cart" }).ok).toBe(false);
   expect(bad({ kind: "weapon" }).ok).toBe(false);
   expect(bad({ character_type: "ABCD" }).ok).toBe(false);
+});
+
+test("a discount form: percent, baht to satang, uses and the end of the expiry day in Bangkok", () => {
+  expect(
+    parseDiscountInput(
+      form({ code: " summer10 ", kind: "percent", value: "10", max_uses: "", expires: "" }),
+    ),
+  ).toEqual({
+    ok: true,
+    value: { code: "SUMMER10", kind: "percent", value: 10, max_uses: null, expires_at: null },
+  });
+  expect(
+    parseDiscountInput(
+      form({
+        code: "BAHT50",
+        kind: "amount",
+        value: "50.5",
+        max_uses: "20",
+        expires: "2026-12-31",
+      }),
+    ),
+  ).toEqual({
+    ok: true,
+    value: {
+      code: "BAHT50",
+      kind: "amount",
+      value: 5050,
+      max_uses: 20,
+      expires_at: "2026-12-31T23:59:59+07:00",
+    },
+  });
+});
+
+test("a discount form refuses codes the shop cannot use", () => {
+  const bad = (over: Record<string, string>) =>
+    parseDiscountInput(form({ code: "OK123", kind: "percent", value: "10", ...over })).ok;
+  expect(bad({ code: "ab" })).toBe(false);
+  expect(bad({ code: "HAS SPACE" })).toBe(false);
+  expect(bad({ value: "0" })).toBe(false);
+  expect(bad({ value: "101" })).toBe(false);
+  expect(bad({ value: "12.5" })).toBe(false);
+  expect(bad({ kind: "amount", value: "0.5" })).toBe(false);
+  expect(bad({ kind: "free" })).toBe(false);
+  expect(bad({ max_uses: "0" })).toBe(false);
+  expect(bad({ expires: "31/12/2026" })).toBe(false);
 });

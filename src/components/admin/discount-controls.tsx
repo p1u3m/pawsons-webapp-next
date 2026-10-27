@@ -1,0 +1,165 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import {
+  createDiscount,
+  deleteDiscount,
+  setDiscountActive,
+  updateDiscountLimits,
+} from "@/app/admin/discounts/actions";
+import { Notice, adminButton, adminCard, adminHint, adminInput, adminLabel } from "./admin-ui";
+import { useAdminForm } from "./use-admin-form";
+
+export function NewDiscountForm() {
+  const { state, onSubmit, pending } = useAdminForm(createDiscount);
+  const [kind, setKind] = useState("percent");
+  return (
+    <form onSubmit={onSubmit} className={`${adminCard} grid gap-4`}>
+      <h2 className="text-lead font-bold">สร้างโค้ดใหม่</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <label className={adminLabel}>
+          โค้ด
+          <input
+            name="code"
+            required
+            maxLength={32}
+            autoCapitalize="characters"
+            placeholder="เช่น HELLO10"
+            className={`${adminInput} uppercase`}
+          />
+        </label>
+        <label className={adminLabel}>
+          ชนิด
+          <select
+            name="kind"
+            value={kind}
+            onChange={(event) => setKind(event.target.value)}
+            className={adminInput}
+          >
+            <option value="percent">ลดเป็นเปอร์เซ็นต์</option>
+            <option value="amount">ลดเป็นบาท</option>
+          </select>
+        </label>
+        <label className={adminLabel}>
+          มูลค่า
+          <input name="value" required inputMode="decimal" className={adminInput} />
+          <span className={adminHint}>{kind === "percent" ? "1 ถึง 100 (%)" : "เป็นบาท"}</span>
+        </label>
+        <label className={adminLabel}>
+          ใช้ได้กี่ครั้ง
+          <input name="max_uses" type="number" min={1} className={adminInput} />
+          <span className={adminHint}>เว้นว่าง = ไม่จำกัด</span>
+        </label>
+        <label className={adminLabel}>
+          ใช้ได้ถึงวันที่
+          <input name="expires" type="date" className={adminInput} />
+          <span className={adminHint}>เว้นว่าง = ไม่หมดอายุ</span>
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={pending} className={adminButton()}>
+          {pending ? "กำลังสร้าง…" : "สร้างโค้ด"}
+        </button>
+        <p className={adminHint}>
+          ส่วนลดไม่ทำให้ยอดต่ำกว่า 10 บาท และลูกค้าต้องเข้าสู่ระบบก่อนใช้โค้ด
+        </p>
+      </div>
+      {state.error ? <Notice tone="error">{state.error}</Notice> : null}
+      {state.ok ? <Notice tone="ok">{state.message}</Notice> : null}
+    </form>
+  );
+}
+
+/** Switch on/off, and delete while nobody has used the code. */
+export function DiscountRowActions({
+  id,
+  active,
+  canDelete,
+}: {
+  id: string;
+  active: boolean;
+  canDelete: boolean;
+}) {
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+  const run = (task: () => Promise<{ error?: string }>) =>
+    start(async () => {
+      const result = await task();
+      setError(result.error ?? "");
+    });
+  return (
+    <div className="grid justify-items-end gap-1">
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={pending}
+          className={adminButton("secondary")}
+          onClick={() => run(() => setDiscountActive(id, !active))}
+        >
+          {active ? "ปิดใช้" : "เปิดใช้"}
+        </button>
+        {canDelete ? (
+          <button
+            type="button"
+            disabled={pending}
+            className={adminButton("danger")}
+            onClick={() => run(() => deleteDiscount(id))}
+          >
+            ลบ
+          </button>
+        ) : null}
+      </div>
+      {error ? (
+        <span role="alert" className="text-caption text-danger-ink">
+          {error}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+export function DiscountLimitsForm({
+  id,
+  maxUses,
+  expires,
+}: {
+  id: string;
+  maxUses: number | null;
+  /** YYYY-MM-DD in Thai time, or empty. */
+  expires: string;
+}) {
+  const { state, onSubmit, pending } = useAdminForm(updateDiscountLimits.bind(null, id));
+  return (
+    <details className="text-body-sm">
+      <summary className="min-h-11 cursor-pointer content-center text-ink-muted underline">
+        แก้จำนวนครั้งหรือวันหมดอายุ
+      </summary>
+      <form onSubmit={onSubmit} className="mt-2 flex flex-wrap items-end gap-2">
+        <label className={adminLabel}>
+          ใช้ได้กี่ครั้ง
+          <input
+            name="max_uses"
+            type="number"
+            min={1}
+            defaultValue={maxUses ?? ""}
+            className={`${adminInput} w-28`}
+          />
+        </label>
+        <label className={adminLabel}>
+          ใช้ได้ถึงวันที่
+          <input
+            name="expires"
+            type="date"
+            defaultValue={expires}
+            className={`${adminInput} w-auto`}
+          />
+        </label>
+        <button type="submit" disabled={pending} className={adminButton("secondary")}>
+          บันทึก
+        </button>
+        {state.error ? <Notice tone="error">{state.error}</Notice> : null}
+        {state.ok ? <Notice tone="ok">{state.message}</Notice> : null}
+      </form>
+    </details>
+  );
+}
