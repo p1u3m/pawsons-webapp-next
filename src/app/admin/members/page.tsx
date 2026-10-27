@@ -1,0 +1,97 @@
+import Image from "next/image";
+import {
+  AdminHeader,
+  AdminPager,
+  EmptyRows,
+  SearchBox,
+  StatusBadge,
+  adminCard,
+  adminTable,
+  pageParam,
+  textParam,
+} from "@/components/admin/admin-ui";
+import { RoleForm } from "@/components/admin/role-form";
+import { requireAdmin } from "@/lib/admin/auth";
+import { formatDateTime } from "@/lib/shop/orders";
+
+export const metadata = { title: "สมาชิก" };
+
+const PER_PAGE = 30;
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+export default async function AdminMembers({ searchParams }: { searchParams: Search }) {
+  const { supabase, user } = await requireAdmin();
+  const params = await searchParams;
+  const q = textParam(params.q).slice(0, 80);
+  const page = pageParam(params.page);
+
+  const { data: members, error } = await supabase.rpc("admin_members", {
+    p_search: q,
+    p_limit: PER_PAGE,
+    p_offset: (page - 1) * PER_PAGE,
+  });
+  if (error) throw new Error("members unavailable");
+  const total = members?.[0]?.total_count ?? 0;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+
+  return (
+    <>
+      <AdminHeader title="สมาชิก" description={`${total} คน`} />
+      <SearchBox label="ค้นหาชื่อหรืออีเมล" defaultValue={q} />
+      {members && members.length > 0 ? (
+        <div className={adminCard}>
+          <table className={adminTable}>
+            <thead>
+              <tr>
+                <th>สมาชิก</th>
+                <th>สมัครเมื่อ</th>
+                <th>ซื้อแล้ว</th>
+                <th className="text-right">บทบาท</th>
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((m) => (
+                <tr key={m.id}>
+                  <td>
+                    <div className="flex min-w-0 items-center gap-3">
+                      {m.avatar_url ? (
+                        <Image
+                          src={m.avatar_url}
+                          alt=""
+                          width={36}
+                          height={36}
+                          unoptimized
+                          className="size-9 shrink-0 rounded-full object-cover"
+                        />
+                      ) : (
+                        <span className="size-9 shrink-0 rounded-full bg-paper-soft" />
+                      )}
+                      <div className="grid min-w-0">
+                        <span className="font-semibold">{m.display_name ?? "ไม่มีชื่อ"}</span>
+                        <span className="text-caption break-all text-ink-muted">{m.email}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="สมัครเมื่อ">{formatDateTime(m.created_at)}</td>
+                  <td data-label="ซื้อแล้ว">{m.orders_paid} ออเดอร์</td>
+                  <td data-label="บทบาท" className="md:text-right">
+                    {m.id === user.id ? (
+                      <span data-testid="own-role">
+                        <StatusBadge tone="blue">แอดมิน (คุณ)</StatusBadge>
+                      </span>
+                    ) : (
+                      <RoleForm userId={m.id} email={m.email} role={m.role} />
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <EmptyRows>ไม่พบสมาชิก</EmptyRows>
+      )}
+      <AdminPager page={page} pages={pages} path="/admin/members" params={{ q }} />
+    </>
+  );
+}

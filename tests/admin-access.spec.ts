@@ -11,6 +11,7 @@ const ADMIN_PAGES = [
   "/admin/products/new",
   "/admin/contents",
   "/admin/contents/new",
+  "/admin/members",
 ];
 
 test("a visitor who is not signed in is sent to sign in", async ({ page }) => {
