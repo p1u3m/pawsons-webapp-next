@@ -74,3 +74,20 @@ export async function saveProduct(
   if (slug === null) redirect(`/admin/products/${target}?saved=1`);
   return { ok: true, message: "บันทึกแล้ว" };
 }
+
+/** Sets the stock of one product from the product list. */
+export async function setStock(slug: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const admin = await getAdmin();
+  if (!admin) return { error: NO_ACCESS };
+  const raw = String(form.get("stock") ?? "").trim();
+  if (!/^\d{1,5}$/.test(raw)) return { error: "สต็อกต้องเป็นจำนวนเต็มตั้งแต่ 0" };
+  const { data, error } = await admin.supabase
+    .from("shop_products")
+    .update({ stock_qty: Number(raw) })
+    .eq("slug", slug)
+    .select("character_type");
+  if (error) return { error: dbErrorMessage(error) };
+  if (!data?.length) return { error: "ไม่พบสินค้านี้" };
+  revalidateProduct(slug, data[0].character_type);
+  return { ok: true, message: "บันทึกแล้ว" };
+}

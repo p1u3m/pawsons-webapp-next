@@ -20,6 +20,7 @@ import {
   wideOnly,
 } from "@/components/admin/admin-ui";
 import { cn } from "@/lib/utils";
+import { StockForm } from "@/components/admin/stock-form";
 import { requireAdmin } from "@/lib/admin/auth";
 import { productImageUrl } from "@/lib/shop/images";
 import { kindLabel } from "@/lib/shop/kinds";
@@ -127,13 +128,14 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
                       <td>{kindLabel(p.kind)}</td>
                       <td>{formatBaht(p.price_satang)}</td>
                       <td>
-                        {p.stock_qty === 0 ? (
-                          <StatusBadge tone="danger">หมด</StatusBadge>
-                        ) : p.stock_qty <= LOW_STOCK ? (
-                          <StatusBadge tone="amber">{p.stock_qty}</StatusBadge>
-                        ) : (
-                          p.stock_qty
-                        )}
+                        <div className="flex items-center gap-2">
+                          <StockForm slug={p.slug} title={p.title} stock={p.stock_qty} />
+                          {p.stock_qty === 0 ? (
+                            <StatusBadge tone="danger">หมด</StatusBadge>
+                          ) : p.stock_qty <= LOW_STOCK ? (
+                            <StatusBadge tone="amber">ใกล้หมด</StatusBadge>
+                          ) : null}
+                        </div>
                       </td>
                       <td>
                         {p.active ? (
@@ -161,20 +163,12 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
                     <span>{formatBaht(p.price_satang)}</span>
                     {p.stock_qty === 0 ? (
                       <StatusBadge tone="danger">หมด</StatusBadge>
-                    ) : (
-                      <span
-                        className={cn(
-                          "text-caption",
-                          p.stock_qty <= LOW_STOCK
-                            ? "font-semibold text-amber-ink"
-                            : "text-ink-muted",
-                        )}
-                      >
-                        เหลือ {p.stock_qty}
-                      </span>
-                    )}
+                    ) : p.stock_qty <= LOW_STOCK ? (
+                      <StatusBadge tone="amber">ใกล้หมด</StatusBadge>
+                    ) : null}
                   </>
                 }
+                below={<StockForm slug={p.slug} title={p.title} stock={p.stock_qty} />}
               />
             ))}
           </MobileRows>

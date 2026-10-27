@@ -112,3 +112,39 @@ test("a price the shop cannot take shows an error and saves nothing", async ({ p
     .eq("slug", bad);
   expect(count).toBe(0);
 });
+
+test("an admin changes stock straight from the product list", async ({ page, context }) => {
+  const quick = `${slug}-q`;
+  await adminClient()!
+    .from("shop_products")
+    .insert({
+      slug: quick,
+      title: `Quick ${quick}`,
+      kind: "mug",
+      price_satang: 5000,
+      stock_qty: 2,
+    });
+  try {
+    await signInBrowser(context, users.admin!);
+    await page.goto(`/admin/products?q=${quick}`);
+    const stock = page.getByRole("spinbutton", { name: `สต็อกของ Quick ${quick}` });
+    await expect(stock).toHaveValue("2");
+    await stock.fill("12");
+    await page.getByRole("button", { name: `บันทึกสต็อกของ Quick ${quick}` }).click();
+    await expect
+      .poll(async () => {
+        const { data } = await adminClient()!
+          .from("shop_products")
+          .select("stock_qty")
+          .eq("slug", quick)
+          .single();
+        return data?.stock_qty;
+      })
+      .toBe(12);
+    await stock.fill("-1");
+    await page.getByRole("button", { name: `บันทึกสต็อกของ Quick ${quick}` }).click();
+    await expect(page.getByText("สต็อกต้องเป็นจำนวนเต็มตั้งแต่ 0")).toBeVisible();
+  } finally {
+    await adminClient()!.from("shop_products").delete().eq("slug", quick);
+  }
+});
