@@ -23,6 +23,8 @@ const buttonTones = {
   danger: "bg-danger-tint text-danger-ink hover:bg-danger hover:text-cream",
   /** Rare and destructive, kept out of the way: text until hovered. */
   quiet: "px-3 text-danger-ink hover:bg-danger-tint",
+  /** The final "yes" of a confirm panel. */
+  dangerSolid: "bg-danger text-cream hover:bg-danger-ink",
 };
 
 export function adminButton(tone: keyof typeof buttonTones = "primary") {

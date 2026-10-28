@@ -19,7 +19,7 @@ export const wideOnly = "max-md:hidden";
  */
 export function MobileRows({ children }: { children: ReactNode }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-tile border border-line bg-cream md:hidden">
+    <ul className="divide-y divide-line rounded-tile border border-line bg-cream md:hidden">
       {children}
     </ul>
   );
@@ -61,7 +61,8 @@ export function MobileRow({
   );
   const row = "flex min-h-16 items-center gap-3 px-4 py-3";
   return (
-    <li>
+    // Rounded ends instead of a clipping list, so floating panels can leave the row.
+    <li className="first:[&>a]:rounded-t-tile last:[&>a]:rounded-b-tile">
       {href ? (
         <Link
           href={href}

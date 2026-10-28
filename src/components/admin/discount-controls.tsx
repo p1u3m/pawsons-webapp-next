@@ -18,6 +18,7 @@ import {
   adminInput,
   adminLabel,
 } from "./admin-ui";
+import { ConfirmAction } from "./confirm-action";
 import { useAdminForm } from "./use-admin-form";
 
 export function NewDiscountForm() {
@@ -97,14 +98,14 @@ export type DiscountView = {
 
 /**
  * One code in the table. "แก้" opens the limits form in a row of its own under the code, across
- * the whole table, so opening it never changes the width of a column.
+ * the whole table, so opening it never changes the width of a column. The form sits in a soft-cornered
+ * panel (table rows cannot round their corners); the pressed "แก้" marks the row being edited.
  */
 export function DiscountTableRow(view: DiscountView) {
   const [editing, setEditing] = useState(false);
-  const tint = editing ? "bg-paper-soft" : undefined;
   return (
     <>
-      <tr className={tint}>
+      <tr>
         <td className="font-bold tracking-wide">{view.code}</td>
         <td>{view.discountLabel}</td>
         <td>{view.usageLabel}</td>
@@ -115,9 +116,11 @@ export function DiscountTableRow(view: DiscountView) {
         </td>
       </tr>
       {editing ? (
-        <tr className={cn(tint, "border-t-0!")}>
+        <tr className="border-t-0!">
           <td colSpan={6} className="pt-0!">
-            <DiscountLimitsForm view={view} onDone={() => setEditing(false)} />
+            <div className="rounded-tile bg-paper-soft p-4">
+              <DiscountLimitsForm view={view} onDone={() => setEditing(false)} />
+            </div>
           </td>
         </tr>
       ) : null}
@@ -131,7 +134,11 @@ export function DiscountStack(view: DiscountView) {
   return (
     <div className="grid gap-2">
       <DiscountActions view={view} editing={editing} onEdit={() => setEditing(!editing)} />
-      {editing ? <DiscountLimitsForm view={view} onDone={() => setEditing(false)} /> : null}
+      {editing ? (
+        <div className="rounded-tile bg-paper-soft p-3">
+          <DiscountLimitsForm view={view} onDone={() => setEditing(false)} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -151,48 +158,12 @@ function DiscountActions({
 }) {
   const { id, active, usedCount } = view;
   const [error, setError] = useState("");
-  const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
   const run = (task: () => Promise<FormState>) =>
     start(async () => {
       const result = await task();
       setError(result.error ?? "");
     });
-  const alert = error ? (
-    <span role="alert" className="text-caption text-danger-ink">
-      {error}
-    </span>
-  ) : null;
-
-  if (confirming) {
-    return (
-      <div className="grid justify-items-start gap-2 md:justify-items-end">
-        <p className="text-caption text-ink-soft">
-          ใช้ไปแล้ว {usedCount} ครั้ง ลบแล้วจะใช้โค้ดนี้ไม่ได้อีก
-          (ออเดอร์เดิมยังเห็นชื่อโค้ดและส่วนลด)
-        </p>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={pending}
-            className={adminButton("danger")}
-            onClick={() => run(() => deleteDiscount(id))}
-          >
-            {pending ? "กำลังลบ…" : "ยืนยันลบ"}
-          </button>
-          <button
-            type="button"
-            disabled={pending}
-            className={adminButton("secondary")}
-            onClick={() => setConfirming(false)}
-          >
-            ไม่ลบ
-          </button>
-        </div>
-        {alert}
-      </div>
-    );
-  }
 
   return (
     <div className="grid justify-items-start gap-1 md:justify-items-end">
@@ -213,16 +184,37 @@ function DiscountActions({
         >
           {active ? "ปิดใช้" : "เปิดใช้"}
         </button>
-        <button
-          type="button"
-          disabled={pending}
-          className={adminButton("danger")}
-          onClick={() => (usedCount > 0 ? setConfirming(true) : run(() => deleteDiscount(id)))}
-        >
-          ลบ
-        </button>
+        {usedCount > 0 ? (
+          <ConfirmAction
+            label="ลบ"
+            tone="danger"
+            question="ยืนยันการลบโค้ด"
+            confirmLabel="ยืนยันลบ"
+            pendingLabel="กำลังลบ…"
+            cancelLabel="ไม่ลบ"
+            onConfirm={() => deleteDiscount(id)}
+          >
+            <p>
+              ใช้ไปแล้ว {usedCount} ครั้ง ลบแล้วจะใช้โค้ดนี้ไม่ได้อีก
+              (ออเดอร์เดิมยังเห็นชื่อโค้ดและส่วนลด)
+            </p>
+          </ConfirmAction>
+        ) : (
+          <button
+            type="button"
+            disabled={pending}
+            className={adminButton("danger")}
+            onClick={() => run(() => deleteDiscount(id))}
+          >
+            ลบ
+          </button>
+        )}
       </div>
-      {alert}
+      {error ? (
+        <span role="alert" className="text-caption text-danger-ink">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }
