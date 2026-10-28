@@ -24,7 +24,7 @@ Read `DESIGN.md` for the design system and `docs/superpowers/specs/` for the des
 ## Supabase
 
 - Clients live in `src/lib/supabase/`. Public reads use `createPublicClient()` (no cookies) so those pages stay static; `server.ts` (cookies) is for route handlers and actions; `client.ts` is the browser client.
-- Migrations live in `supabase/migrations/`, named with the exact version MCP `list_migrations` reports, with SQL tests in `supabase/tests/` (run with MCP `execute_sql`; passing ends in `TEST_OK`). Run the security and performance advisors after each one.
+- Migrations live in `supabase/migrations/`, named with the exact version MCP `list_migrations` reports, with SQL tests in `supabase/tests/` (run with MCP `execute_sql`; passing ends in `TEST_OK`). Run the security and performance advisors after each one. Then regenerate `src/lib/supabase/database.types.ts` with MCP `generate_typescript_types` and run prettier on it; never edit that file by hand.
 - `SUPABASE_SERVICE_ROLE_KEY` is for `scripts/` and for `src/lib/supabase/service.ts`, which only the Stripe webhook route may import (`tests/service-client-use.spec.ts` enforces it). Never import it anywhere else.
 - `npm test` needs `.env.local`; the tests that use the database skip themselves without it.
 
