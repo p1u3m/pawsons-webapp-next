@@ -5,6 +5,7 @@ export const ORDER_FILTERS = [
   { value: "pending", label: "รอชำระ" },
   { value: "paid", label: "ชำระแล้ว" },
   { value: "canceled", label: "ยกเลิก" },
+  { value: "refunded", label: "คืนเงิน" },
   { value: "all", label: "ทั้งหมด" },
 ] as const;
 export type OrderFilter = (typeof ORDER_FILTERS)[number]["value"];
@@ -20,6 +21,7 @@ export function orderBadge(
 ): { tone: BadgeTone; label: string } {
   if (status === "pending") return { tone: "amber", label: "รอชำระเงิน" };
   if (status === "canceled") return { tone: "neutral", label: "ยกเลิกแล้ว" };
+  if (status === "refunded") return { tone: "danger", label: "คืนเงินแล้ว" };
   if (status === "paid" && fulfillment === "shipped") return { tone: "green", label: "จัดส่งแล้ว" };
   if (status === "paid") return { tone: "blue", label: "รอจัดส่ง" };
   return { tone: "neutral", label: status };
@@ -31,6 +33,7 @@ const EVENTS: Record<string, string> = {
   canceled: "ยกเลิกออเดอร์",
   shipped: "จัดส่งแล้ว",
   tracking_updated: "แก้ข้อมูลพัสดุ",
+  refunded: "คืนเงินแล้ว",
 };
 const ACTORS: Record<string, string> = {
   customer: "ลูกค้า",

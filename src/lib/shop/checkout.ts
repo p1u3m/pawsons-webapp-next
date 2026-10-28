@@ -71,6 +71,8 @@ export function buildSessionParams(
     success_url: `${origin}/shop/order-result?order=${order.id}`,
     cancel_url: `${origin}/shop/orders/${order.id}`,
     metadata: { app: "pawsons-next", order_id: order.id, user_id: order.user_id },
+    // On the payment too, so it can be searched for and refunded in the Stripe Dashboard.
+    payment_intent_data: { metadata: { app: "pawsons-next", order_id: order.id } },
   };
 }
 

@@ -8,7 +8,7 @@ import {
   listHref,
 } from "@/components/admin/admin-ui";
 import { CopyButton } from "@/components/admin/copy-button";
-import { CancelOrderButton, ShipForm } from "@/components/admin/order-controls";
+import { CancelOrderButton, RefundButton, ShipForm } from "@/components/admin/order-controls";
 import { requireAdmin } from "@/lib/admin/auth";
 import { adminEventLabel, orderBadge } from "@/lib/admin/orders";
 import { formatBaht } from "@/lib/shop/money";
@@ -67,7 +67,22 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
           </span>
         }
+        action={
+          order.status === "paid" ? (
+            <RefundButton
+              orderId={order.id}
+              amountLabel={formatBaht(order.total_satang)}
+              shipped={order.fulfillment_status === "shipped"}
+            />
+          ) : null
+        }
       />
+      {order.status === "refunded" ? (
+        <p className="rounded-tile bg-danger-tint px-4 py-3 text-body-sm text-danger-ink">
+          คืนเงิน {formatBaht(order.refunded_satang ?? order.total_satang)} แล้ว
+          {order.refunded_at ? ` เมื่อ ${formatDateTime(order.refunded_at)}` : ""} ไม่ต้องส่งของ
+        </p>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
         <div className="grid content-start gap-4">

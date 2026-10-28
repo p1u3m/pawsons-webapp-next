@@ -5,6 +5,7 @@ const tone: Record<string, string> = {
   pending: "bg-amber/25 text-amber-ink",
   paid: "bg-green/25 text-green-ink",
   canceled: "bg-paper-soft text-ink-muted",
+  refunded: "bg-paper-soft text-ink-muted",
 };
 
 /** The state of an order as a small pill. */

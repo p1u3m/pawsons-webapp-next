@@ -4,6 +4,7 @@ import { saveProduct } from "@/app/admin/products/actions";
 import { characters } from "@/lib/data";
 import { KINDS } from "@/lib/shop/kinds";
 import {
+  AdminSelect,
   FormNotice,
   SaveBar,
   SavePanel,
@@ -199,7 +200,7 @@ export function ProductForm({
           </h2>
           <label className={adminLabel}>
             หมวด
-            <select name="kind" required defaultValue={product?.kind ?? ""} className={adminInput}>
+            <AdminSelect name="kind" required defaultValue={product?.kind ?? ""}>
               <option value="" disabled>
                 เลือกหมวด
               </option>
@@ -208,22 +209,18 @@ export function ProductForm({
                   {kind.label}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
           <label className={adminLabel}>
             ตัวละคร
-            <select
-              name="character_type"
-              defaultValue={product?.character_type ?? ""}
-              className={adminInput}
-            >
+            <AdminSelect name="character_type" defaultValue={product?.character_type ?? ""}>
               <option value="">ไม่ระบุ</option>
               {characters.map((c) => (
                 <option key={c.type} value={c.type}>
                   {c.type} · {c.name}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
           <label className={adminLabel}>
             ลำดับในร้าน

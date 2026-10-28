@@ -103,6 +103,11 @@ test("the session asks for card and PromptPay, a Thai address and phone, and hal
     order_id: "11111111-1111-4111-8111-111111111111",
     user_id: "22222222-2222-4222-8222-222222222222",
   });
+  // The payment itself carries the order too, so it can be found and refunded in Stripe.
+  expect(params.payment_intent_data?.metadata).toEqual({
+    app: "pawsons-next",
+    order_id: "11111111-1111-4111-8111-111111111111",
+  });
   expect(params.success_url).toBe(
     "https://shop.example.com/shop/order-result?order=11111111-1111-4111-8111-111111111111",
   );

@@ -8,7 +8,15 @@ import {
   updateDiscountLimits,
 } from "@/app/admin/discounts/actions";
 import { cn } from "@/lib/utils";
-import { Notice, adminButton, adminCard, adminHint, adminInput, adminLabel } from "./admin-ui";
+import {
+  AdminSelect,
+  Notice,
+  adminButton,
+  adminCard,
+  adminHint,
+  adminInput,
+  adminLabel,
+} from "./admin-ui";
 import { useAdminForm } from "./use-admin-form";
 
 export function NewDiscountForm() {
@@ -31,7 +39,7 @@ export function NewDiscountForm() {
         </label>
         <label className={adminLabel}>
           ชนิด
-          <select
+          <AdminSelect
             name="kind"
             value={kind}
             onChange={(event) => setKind(event.target.value)}
@@ -39,7 +47,7 @@ export function NewDiscountForm() {
           >
             <option value="percent">ลดเป็นเปอร์เซ็นต์</option>
             <option value="amount">ลดเป็นบาท</option>
-          </select>
+          </AdminSelect>
         </label>
         <label className={adminLabel}>
           มูลค่า

@@ -1,7 +1,7 @@
 "use client";
 
 import { setRole } from "@/app/admin/members/actions";
-import { adminButton, adminInput } from "./admin-ui";
+import { AdminSelect, adminButton } from "./admin-ui";
 import { useAdminForm } from "./use-admin-form";
 
 export function RoleForm({ userId, email, role }: { userId: string; email: string; role: string }) {
@@ -9,15 +9,15 @@ export function RoleForm({ userId, email, role }: { userId: string; email: strin
   return (
     <form {...form} className="grid justify-items-start md:justify-items-end gap-1">
       <div className="flex gap-2">
-        <select
+        <AdminSelect
           name="role"
           defaultValue={role}
           aria-label={`บทบาทของ ${email}`}
-          className={`${adminInput} w-auto`}
+          wrapperClassName="w-fit"
         >
           <option value="user">สมาชิก</option>
           <option value="admin">แอดมิน</option>
-        </select>
+        </AdminSelect>
         <button
           type="submit"
           disabled={pending}
