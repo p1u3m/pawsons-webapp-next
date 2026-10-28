@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { toCsv } from "../src/lib/admin/csv";
-import { parseDiscountInput } from "../src/lib/admin/discount-input";
+import { parseDiscountInput, parseDiscountLimits } from "../src/lib/admin/discount-input";
 import { parseProductInput } from "../src/lib/admin/product-input";
 
 function form(fields: Record<string, string | string[]>) {
@@ -133,4 +133,17 @@ test("CSV: quotes, line breaks, Excel's Thai and formula-looking cells", () => {
     '"บรรทัด 1\nบรรทัด 2",',
     "'=HYPERLINK(1),'+1,'-2,'@a",
   ]);
+});
+
+test("a code's limits: blank means no limit, the last day runs to midnight in Bangkok", () => {
+  expect(parseDiscountLimits(form({ max_uses: "", expires: "" }))).toEqual({
+    ok: true,
+    value: { max_uses: null, expires_at: null },
+  });
+  expect(parseDiscountLimits(form({ max_uses: "5", expires: "2026-12-31" }))).toEqual({
+    ok: true,
+    value: { max_uses: 5, expires_at: "2026-12-31T23:59:59+07:00" },
+  });
+  expect(parseDiscountLimits(form({ max_uses: "0" })).ok).toBe(false);
+  expect(parseDiscountLimits(form({ expires: "31/12/2026" })).ok).toBe(false);
 });

@@ -2,13 +2,38 @@ import { parseCode } from "@/lib/shop/discounts";
 import { textField } from "./form";
 import { bahtToSatang, type Parsed } from "./product-input";
 
-export type DiscountInput = {
-  code: string;
-  kind: "percent" | "amount";
-  value: number;
+export type DiscountLimits = {
   max_uses: number | null;
   expires_at: string | null;
 };
+
+export type DiscountInput = DiscountLimits & {
+  code: string;
+  kind: "percent" | "amount";
+  value: number;
+};
+
+/**
+ * How many times a code may be used and its last day, from a new code or an edit. Blank means
+ * no limit; the code works through the whole of its last day, Thai time.
+ */
+export function parseDiscountLimits(form: FormData): Parsed<DiscountLimits> {
+  const rawUses = textField(form, "max_uses");
+  if (rawUses && !/^[1-9]\d{0,5}$/.test(rawUses)) {
+    return { ok: false, error: "จำนวนครั้งต้องเป็นจำนวนเต็มตั้งแต่ 1" };
+  }
+  const rawExpires = textField(form, "expires");
+  if (rawExpires && !/^\d{4}-\d{2}-\d{2}$/.test(rawExpires)) {
+    return { ok: false, error: "วันหมดอายุไม่ถูกต้อง" };
+  }
+  return {
+    ok: true,
+    value: {
+      max_uses: rawUses ? Number(rawUses) : null,
+      expires_at: rawExpires ? `${rawExpires}T23:59:59+07:00` : null,
+    },
+  };
+}
 
 /** The new-code form. An amount is typed in baht and kept in satang, like every price. */
 export function parseDiscountInput(form: FormData): Parsed<DiscountInput> {
@@ -29,21 +54,7 @@ export function parseDiscountInput(form: FormData): Parsed<DiscountInput> {
     if (value === null || value < 100) return fail("ส่วนลดต้องอย่างน้อย 1 บาท");
   }
 
-  const rawUses = textField(form, "max_uses");
-  if (rawUses && !/^[1-9]\d{0,5}$/.test(rawUses))
-    return fail("จำนวนครั้งต้องเป็นจำนวนเต็มตั้งแต่ 1");
-  const rawExpires = textField(form, "expires");
-  if (rawExpires && !/^\d{4}-\d{2}-\d{2}$/.test(rawExpires)) return fail("วันหมดอายุไม่ถูกต้อง");
-
-  return {
-    ok: true,
-    value: {
-      code: code.code,
-      kind,
-      value,
-      max_uses: rawUses ? Number(rawUses) : null,
-      // The code works through the whole of its last day, Thai time.
-      expires_at: rawExpires ? `${rawExpires}T23:59:59+07:00` : null,
-    },
-  };
+  const limits = parseDiscountLimits(form);
+  if (!limits.ok) return limits;
+  return { ok: true, value: { code: code.code, kind, value, ...limits.value } };
 }

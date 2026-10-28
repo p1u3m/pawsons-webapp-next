@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdmin } from "@/lib/admin/auth";
-import { parseDiscountInput } from "@/lib/admin/discount-input";
-import { NO_ACCESS, dbErrorMessage, textField, type FormState } from "@/lib/admin/form";
+import { parseDiscountInput, parseDiscountLimits } from "@/lib/admin/discount-input";
+import { NO_ACCESS, dbErrorMessage, type FormState } from "@/lib/admin/form";
 
 export async function createDiscount(_prev: FormState, form: FormData): Promise<FormState> {
   const admin = await getAdmin();
@@ -24,18 +24,9 @@ export async function updateDiscountLimits(
 ): Promise<FormState> {
   const admin = await getAdmin();
   if (!admin) return { error: NO_ACCESS };
-  const uses = textField(form, "max_uses");
-  const expires = textField(form, "expires");
-  if (uses && !/^[1-9]\d{0,5}$/.test(uses))
-    return { error: "จำนวนครั้งต้องเป็นจำนวนเต็มตั้งแต่ 1" };
-  if (expires && !/^\d{4}-\d{2}-\d{2}$/.test(expires)) return { error: "วันหมดอายุไม่ถูกต้อง" };
-  const { error } = await admin.supabase
-    .from("discount_codes")
-    .update({
-      max_uses: uses ? Number(uses) : null,
-      expires_at: expires ? `${expires}T23:59:59+07:00` : null,
-    })
-    .eq("id", id);
+  const limits = parseDiscountLimits(form);
+  if (!limits.ok) return { error: limits.error };
+  const { error } = await admin.supabase.from("discount_codes").update(limits.value).eq("id", id);
   if (error) return { error: dbErrorMessage(error) };
   revalidatePath("/admin/discounts");
   return { ok: true, message: "บันทึกแล้ว" };
