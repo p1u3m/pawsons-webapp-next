@@ -438,6 +438,7 @@ export type Database = {
         Args: { p_order_id: string; p_session_id: string };
         Returns: boolean;
       };
+      shop_is_live: { Args: never; Returns: boolean };
       shop_mark_paid: {
         Args: {
           p_address?: Json;
@@ -450,7 +451,6 @@ export type Database = {
         };
         Returns: string;
       };
-      shop_is_live: { Args: never; Returns: boolean };
       shop_place_order: {
         Args: { p_code?: string; p_items: Json };
         Returns: string;

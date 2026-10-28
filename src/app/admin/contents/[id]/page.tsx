@@ -1,5 +1,5 @@
 import { AdminHeader, NotFoundPanel } from "@/components/admin/admin-ui";
-import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
+import { ConfirmAction } from "@/components/admin/confirm-action";
 import { deletePost } from "../actions";
 import { PostForm } from "@/components/admin/post-form";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -35,12 +35,17 @@ export default async function EditPost({ params, searchParams }: Props) {
             description={`/contents/${post.id}`}
             back={{ href: "/admin/contents", label: "โพสต์ทั้งหมด" }}
             action={
-              <ConfirmDeleteButton
+              <ConfirmAction
                 label="ลบโพสต์"
+                icon="trash"
+                confirmLabel="ยืนยันลบ"
+                pendingLabel="กำลังลบ…"
+                cancelLabel="ไม่ลบ"
                 question="ยืนยันการลบโพสต์"
-                warning="ลบแล้วกู้คืนไม่ได้ ลิงก์ของโพสต์นี้จะใช้ไม่ได้อีก"
-                action={deletePost.bind(null, post.id)}
-              />
+                onConfirm={deletePost.bind(null, post.id)}
+              >
+                <p>ลบแล้วกู้คืนไม่ได้ ลิงก์ของโพสต์นี้จะใช้ไม่ได้อีก</p>
+              </ConfirmAction>
             }
           />
           <PostForm post={post} categories={categories ?? []} saved={saved} />

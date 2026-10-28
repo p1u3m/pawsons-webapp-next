@@ -24,7 +24,7 @@ Read `DESIGN.md` for the design system and `docs/superpowers/specs/` for the des
 ## Supabase
 
 - Clients live in `src/lib/supabase/`. Public reads use `createPublicClient()` (no cookies) so those pages stay static; `server.ts` (cookies) is for route handlers and actions; `client.ts` is the browser client.
-- Migrations live in `supabase/migrations/`, named with the exact version MCP `list_migrations` reports, with SQL tests in `supabase/tests/` (run with MCP `execute_sql`; passing ends in `TEST_OK`). Run the security and performance advisors after each one.
+- Migrations live in `supabase/migrations/`, named with the exact version MCP `list_migrations` reports, with SQL tests in `supabase/tests/` (run with MCP `execute_sql`; passing ends in `TEST_OK`). Run the security and performance advisors after each one. Then regenerate `src/lib/supabase/database.types.ts` with MCP `generate_typescript_types` and run prettier on it; never edit that file by hand.
 - `SUPABASE_SERVICE_ROLE_KEY` is for `scripts/` and for `src/lib/supabase/service.ts`, which only the Stripe webhook route may import (`tests/service-client-use.spec.ts` enforces it). Never import it anywhere else.
 - `npm test` needs `.env.local`; the tests that use the database skip themselves without it.
 
@@ -44,7 +44,7 @@ Read `DESIGN.md` for the design system and `docs/superpowers/specs/` for the des
 - The database decides: admin RLS policies with column grants for plain edits (`contents`, `shop_products` except changing `slug`, `shop_product_images`, `discount_codes` except `used_count`), and `admin_*` functions that start with `private.require_admin()` for overview, members, roles, shipping and cancelling. No service role key in admin code.
 - Admins never change their own role (`admin_set_role` refuses). A product can be switched off (a pause) or deleted after a confirm: order lines keep their own slug, title and price, extra picture rows cascade, and the action removes the files. Any discount code can be deleted (a used one after a confirm): `shop_orders.discount_code_id` is `on delete set null`, and the order keeps `discount_code` and `discount_satang`.
 - Pictures go from the browser straight to Storage (`ImageUpload`); actions get the path or public URL only.
-- Admin UI comes from `src/components/admin/` (LINE Seed, own shell). Forms use `useAdminForm`. Tests sign in with `useAdminAndMember()` from `tests/helpers/test-admin.ts`.
+- Admin UI comes from `src/components/admin/` (LINE Seed, own shell). Forms use `useAdminForm`; every Server Action answers with `FormState` (`{ ok, message? }` or `{ error }`); anything that cannot be undone asks through `ConfirmAction`. Tests sign in with `useAdminAndMember()` from `tests/helpers/test-admin.ts`.
 
 ## Checks before finishing
 

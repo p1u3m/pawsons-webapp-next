@@ -1,4 +1,7 @@
-/** What an admin form action hands back to its form. */
+/**
+ * What every admin Server Action answers, a form's or a button's: `{ ok, message? }` when it
+ * worked, `{ error }` with a Thai message when it did not. `{}` is a form that was not sent yet.
+ */
 export type FormState = { ok?: boolean; error?: string; message?: string };
 
 export const NO_ACCESS = "ไม่มีสิทธิ์ทำรายการนี้";

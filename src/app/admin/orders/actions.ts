@@ -41,20 +41,18 @@ export async function shipOrder(
  * Cancels an unpaid order. The Stripe session is closed first so it can no longer be paid;
  * if Stripe says it was paid after all, the order stays and the webhook will mark it paid.
  */
-export async function cancelOrderAsAdmin(
-  rawId: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function cancelOrderAsAdmin(rawId: string): Promise<FormState> {
   const admin = await getAdmin();
-  if (!admin) return { ok: false, error: NO_ACCESS };
+  if (!admin) return { error: NO_ACCESS };
   const id = parseOrderId(rawId);
-  if (!id) return { ok: false, error: "ไม่พบออเดอร์นี้" };
+  if (!id) return { error: "ไม่พบออเดอร์นี้" };
   const { data: order } = await admin.supabase
     .from("shop_orders")
     .select("status,stripe_session_id")
     .eq("id", id)
     .maybeSingle();
-  if (!order) return { ok: false, error: "ไม่พบออเดอร์นี้" };
-  if (order.status !== "pending") return { ok: false, error: "ยกเลิกได้เฉพาะออเดอร์ที่รอชำระเงิน" };
+  if (!order) return { error: "ไม่พบออเดอร์นี้" };
+  if (order.status !== "pending") return { error: "ยกเลิกได้เฉพาะออเดอร์ที่รอชำระเงิน" };
 
   if (order.stripe_session_id && isStripeReady()) {
     const stripe = getStripeClient();
@@ -65,12 +63,12 @@ export async function cancelOrderAsAdmin(
         .retrieve(order.stripe_session_id)
         .catch(() => null);
       if (session?.status === "complete") {
-        return { ok: false, error: "ลูกค้าชำระเงินแล้ว ออเดอร์นี้จึงยกเลิกไม่ได้" };
+        return { error: "ลูกค้าชำระเงินแล้ว ออเดอร์นี้จึงยกเลิกไม่ได้" };
       }
     }
   }
   const { error } = await admin.supabase.rpc("admin_cancel_order", { p_order_id: id });
-  if (error) return { ok: false, error: "ยกเลิกไม่สำเร็จ ลองอีกครั้ง" };
+  if (error) return { error: "ยกเลิกไม่สำเร็จ ลองอีกครั้ง" };
   if (isStripeReady()) await releaseOrderCoupon(getStripeClient(), id);
   revalidateOrder(id);
   return { ok: true };
@@ -86,31 +84,28 @@ const REFUND_ERRORS: Record<string, string> = {
  * Refunds a paid order in full: Stripe first (safe to repeat, see `refundInStripe`), then the
  * order becomes refunded in the database, with the stock back when `restock` is on.
  */
-export async function refundOrderAsAdmin(
-  rawId: string,
-  restock: boolean,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function refundOrderAsAdmin(rawId: string, restock: boolean): Promise<FormState> {
   const admin = await getAdmin();
-  if (!admin) return { ok: false, error: NO_ACCESS };
+  if (!admin) return { error: NO_ACCESS };
   const id = parseOrderId(rawId);
-  if (!id) return { ok: false, error: "ไม่พบออเดอร์นี้" };
+  if (!id) return { error: "ไม่พบออเดอร์นี้" };
   const { data: order } = await admin.supabase
     .from("shop_orders")
     .select("id,status,total_satang,stripe_session_id,stripe_payment_intent")
     .eq("id", id)
     .maybeSingle();
-  if (!order) return { ok: false, error: "ไม่พบออเดอร์นี้" };
+  if (!order) return { error: "ไม่พบออเดอร์นี้" };
   if (order.status === "refunded") return { ok: true };
-  if (order.status !== "paid") return { ok: false, error: "คืนเงินได้เฉพาะออเดอร์ที่ชำระแล้ว" };
-  if (!isStripeReady()) return { ok: false, error: "ยังเชื่อมต่อ Stripe ไม่ได้ ลองใหม่ภายหลัง" };
+  if (order.status !== "paid") return { error: "คืนเงินได้เฉพาะออเดอร์ที่ชำระแล้ว" };
+  if (!isStripeReady()) return { error: "ยังเชื่อมต่อ Stripe ไม่ได้ ลองใหม่ภายหลัง" };
 
   let refund;
   try {
     refund = await refundInStripe(getStripeClient(), order);
   } catch {
-    return { ok: false, error: REFUND_ERRORS.failed };
+    return { error: REFUND_ERRORS.failed };
   }
-  if (!refund.ok) return { ok: false, error: REFUND_ERRORS[refund.reason] };
+  if (!refund.ok) return { error: REFUND_ERRORS[refund.reason] };
 
   const { error } = await admin.supabase.rpc("admin_refund_order", {
     p_order_id: id,
@@ -123,7 +118,6 @@ export async function refundOrderAsAdmin(
   if (error) {
     // The money went back; only the record failed. Pressing again finds the same refund.
     return {
-      ok: false,
       error:
         "คืนเงินใน Stripe แล้ว แต่บันทึกในระบบไม่สำเร็จ กดคืนเงินอีกครั้งเพื่อบันทึก (จะไม่คืนซ้ำ)",
     };

@@ -56,7 +56,7 @@ export async function savePost(
   return { ok: true, message: "บันทึกแล้ว" };
 }
 
-export async function deletePost(id: number): Promise<{ error: string }> {
+export async function deletePost(id: number): Promise<FormState> {
   const admin = await getAdmin();
   if (!admin) return { error: NO_ACCESS };
   const { data, error } = await admin.supabase
