@@ -2,15 +2,28 @@
 
 import { useState, useTransition } from "react";
 import { TrashIcon } from "@phosphor-icons/react";
-import { deletePost } from "@/app/admin/contents/actions";
 import { adminButton } from "./admin-ui";
 
 /**
- * Delete sits in the page header, quiet, apart from Save: something done rarely and never by
- * accident. It asks once more in a panel that floats under the button, so the page keeps its
- * layout while the question is open.
+ * Delete for a detail page header (a post, a product): quiet, apart from Save, because it is
+ * done rarely and never by accident. It asks once more in a panel that floats under the button,
+ * so the page keeps its layout while the question is open. `action` is a Server Action that
+ * deletes and redirects, or returns an error to show.
  */
-export function DeletePostButton({ id }: { id: number }) {
+export function ConfirmDeleteButton({
+  label,
+  question,
+  warning,
+  action,
+}: {
+  /** The button, e.g. "ลบโพสต์". */
+  label: string;
+  /** The name of the confirm panel, e.g. "ยืนยันการลบโพสต์". */
+  question: string;
+  /** What deleting means, said before it happens. */
+  warning: string;
+  action: () => Promise<{ error?: string } | void>;
+}) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -23,17 +36,15 @@ export function DeletePostButton({ id }: { id: number }) {
         className={adminButton("quiet")}
         onClick={() => setConfirming(!confirming)}
       >
-        <TrashIcon aria-hidden="true" className="size-4" /> ลบโพสต์
+        <TrashIcon aria-hidden="true" className="size-4" /> {label}
       </button>
       {confirming ? (
         <div
           role="group"
-          aria-label="ยืนยันการลบโพสต์"
-          className="absolute top-full z-20 mt-2 grid w-[min(300px,calc(100vw-32px))] gap-2 rounded-tile border border-danger/30 bg-cream p-3 shadow-card right-0"
+          aria-label={question}
+          className="absolute top-full right-0 z-20 mt-2 grid w-[min(300px,calc(100vw-32px))] gap-2 rounded-tile border border-danger/30 bg-cream p-3 shadow-card"
         >
-          <p className="text-body-sm text-danger-ink">
-            ลบแล้วกู้คืนไม่ได้ ลิงก์ของโพสต์นี้จะใช้ไม่ได้อีก
-          </p>
+          <p className="text-body-sm text-danger-ink">{warning}</p>
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -49,7 +60,7 @@ export function DeletePostButton({ id }: { id: number }) {
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-danger px-4 text-body-sm font-semibold text-cream hover:bg-danger-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-50"
               onClick={() =>
                 start(async () => {
-                  const result = await deletePost(id);
+                  const result = await action();
                   if (result?.error) setError(result.error);
                 })
               }

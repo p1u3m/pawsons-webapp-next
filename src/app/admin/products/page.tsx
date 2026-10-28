@@ -15,6 +15,7 @@ import {
   pageParam,
   textParam,
   MobileRow,
+  Notice,
   MobileRows,
   Thumb,
   wideOnly,
@@ -84,6 +85,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
           </Link>
         }
       />
+      {textParam(params.deleted) === "1" ? <Notice tone="ok">ลบสินค้าแล้ว</Notice> : null}
       <div className="grid gap-3">
         <FilterTabs label="กรองสินค้า" items={tabs} current={show} />
         <SearchBox label="ค้นหาชื่อสินค้า" defaultValue={q} keep={{ show }} />

@@ -1,6 +1,7 @@
 import { AdminHeader, EmptyRows } from "@/components/admin/admin-ui";
 import { BackLink } from "@/components/admin/back-link";
-import { DeletePostButton } from "@/components/admin/delete-post-button";
+import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
+import { deletePost } from "../actions";
 import { PostForm } from "@/components/admin/post-form";
 import { requireAdmin } from "@/lib/admin/auth";
 import { parseContentId } from "@/lib/posts";
@@ -31,7 +32,14 @@ export default async function EditPost({ params, searchParams }: Props) {
             title={`โพสต์ #${post.id}`}
             description={`/contents/${post.id}`}
             back={{ href: "/admin/contents", label: "โพสต์ทั้งหมด" }}
-            action={<DeletePostButton id={post.id} />}
+            action={
+              <ConfirmDeleteButton
+                label="ลบโพสต์"
+                question="ยืนยันการลบโพสต์"
+                warning="ลบแล้วกู้คืนไม่ได้ ลิงก์ของโพสต์นี้จะใช้ไม่ได้อีก"
+                action={deletePost.bind(null, post.id)}
+              />
+            }
           />
           <PostForm post={post} categories={categories ?? []} saved={saved} />
         </>

@@ -181,3 +181,27 @@ test("a form with nothing changed leaves without asking", async ({ page, context
   await page.getByRole("link", { name: "สินค้าทั้งหมด" }).click();
   await expect(page).toHaveURL(/\/admin\/products$/);
 });
+
+test("an admin deletes a product from its page after confirming", async ({ page, context }) => {
+  const gone = `${slug}-del`;
+  await adminClient()!
+    .from("shop_products")
+    .insert({ slug: gone, title: `Delete ${gone}`, kind: "mug", price_satang: 5000 });
+  try {
+    await signInBrowser(context, users.admin!);
+    await page.goto(`/admin/products/${gone}`);
+    await page.getByRole("button", { name: "ลบสินค้า" }).click();
+    const confirm = page.getByRole("group", { name: "ยืนยันการลบสินค้า" });
+    await expect(confirm).toContainText("ปิดการขาย");
+    await confirm.getByRole("button", { name: "ยืนยันลบ" }).click();
+    await expect(page).toHaveURL(/\/admin\/products\?deleted=1$/);
+    await expect(page.getByText("ลบสินค้าแล้ว")).toBeVisible();
+    const { count } = await adminClient()!
+      .from("shop_products")
+      .select("slug", { count: "exact", head: true })
+      .eq("slug", gone);
+    expect(count).toBe(0);
+  } finally {
+    await adminClient()!.from("shop_products").delete().eq("slug", gone);
+  }
+});

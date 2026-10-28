@@ -1,5 +1,7 @@
 import { AdminHeader, EmptyRows } from "@/components/admin/admin-ui";
 import { BackLink } from "@/components/admin/back-link";
+import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
+import { deleteProduct } from "../actions";
 import { ProductForm } from "@/components/admin/product-form";
 import { requireAdmin } from "@/lib/admin/auth";
 
@@ -31,6 +33,14 @@ export default async function EditProduct({ params, searchParams }: Props) {
             title={product.title}
             description={`/shop/${product.slug}`}
             back={{ href: "/admin/products", label: "สินค้าทั้งหมด" }}
+            action={
+              <ConfirmDeleteButton
+                label="ลบสินค้า"
+                question="ยืนยันการลบสินค้า"
+                warning="ลบแล้วกู้คืนไม่ได้ ออเดอร์เก่ายังเห็นชื่อและราคาเดิม ถ้าแค่อยากเลิกขายชั่วคราว ใช้ปิดการขายแทน"
+                action={deleteProduct.bind(null, product.slug)}
+              />
+            }
           />
           <ProductForm
             saved={saved}

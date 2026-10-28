@@ -91,3 +91,35 @@ export async function setStock(slug: string, _prev: FormState, form: FormData): 
   revalidateProduct(slug, data[0].character_type);
   return { ok: true, message: "บันทึกแล้ว" };
 }
+
+/**
+ * Deletes a product and its picture files. Orders keep their own copy of each line, so their
+ * history and totals stay; the extra picture rows go with the product (on delete cascade).
+ */
+export async function deleteProduct(slug: string): Promise<{ error: string }> {
+  const admin = await getAdmin();
+  if (!admin) return { error: NO_ACCESS };
+  const { supabase } = admin;
+  const [{ data: row }, { data: rows }] = await Promise.all([
+    supabase
+      .from("shop_products")
+      .select("image_path,character_type")
+      .eq("slug", slug)
+      .maybeSingle(),
+    supabase.from("shop_product_images").select("path").eq("product_slug", slug),
+  ]);
+  if (!row) return { error: "ไม่พบสินค้านี้ อาจถูกลบไปแล้ว" };
+  const { data, error } = await supabase
+    .from("shop_products")
+    .delete()
+    .eq("slug", slug)
+    .select("slug");
+  if (error) return { error: dbErrorMessage(error) };
+  if (!data?.length) return { error: "ลบไม่สำเร็จ ลองอีกครั้ง" };
+  await removeUnusedProductImages(
+    supabase,
+    droppedPaths([row.image_path, ...(rows ?? []).map((r) => r.path)], []),
+  );
+  revalidateProduct(slug, row.character_type);
+  redirect("/admin/products?deleted=1");
+}

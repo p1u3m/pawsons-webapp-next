@@ -33,6 +33,8 @@ test("an admin writes, edits and deletes a post", async ({ page, context }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(title);
 
   await page.goto(`/admin/contents/${id}`);
+  // Type only once the form has hydrated, or the first keys can land before React takes over.
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("หัวเรื่อง").fill(`${title} แก้แล้ว`);
   await page.getByRole("button", { name: "บันทึก" }).click();
   await expect
