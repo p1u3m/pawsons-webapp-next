@@ -222,11 +222,15 @@ export type Database = {
           id: string;
           paid_at: string | null;
           phone: string | null;
+          refunded_at: string | null;
+          refunded_satang: number | null;
           shipped_at: string | null;
           shipping_address: Json | null;
           status: string;
           stock_reserved: boolean;
           stripe_checkout_url: string | null;
+          stripe_payment_intent: string | null;
+          stripe_refund_id: string | null;
           stripe_session_id: string | null;
           subtotal_satang: number;
           total_satang: number;
@@ -246,11 +250,15 @@ export type Database = {
           id?: string;
           paid_at?: string | null;
           phone?: string | null;
+          refunded_at?: string | null;
+          refunded_satang?: number | null;
           shipped_at?: string | null;
           shipping_address?: Json | null;
           status?: string;
           stock_reserved?: boolean;
           stripe_checkout_url?: string | null;
+          stripe_payment_intent?: string | null;
+          stripe_refund_id?: string | null;
           stripe_session_id?: string | null;
           subtotal_satang: number;
           total_satang: number;
@@ -270,11 +278,15 @@ export type Database = {
           id?: string;
           paid_at?: string | null;
           phone?: string | null;
+          refunded_at?: string | null;
+          refunded_satang?: number | null;
           shipped_at?: string | null;
           shipping_address?: Json | null;
           status?: string;
           stock_reserved?: boolean;
           stripe_checkout_url?: string | null;
+          stripe_payment_intent?: string | null;
+          stripe_refund_id?: string | null;
           stripe_session_id?: string | null;
           subtotal_satang?: number;
           total_satang?: number;
@@ -399,6 +411,16 @@ export type Database = {
         }[];
       };
       admin_overview: { Args: never; Returns: Json };
+      admin_refund_order: {
+        Args: {
+          p_amount: number;
+          p_order_id: string;
+          p_payment_intent: string;
+          p_refund_id: string;
+          p_restock: boolean;
+        };
+        Returns: boolean;
+      };
       admin_set_role: {
         Args: { p_role: string; p_user: string };
         Returns: undefined;

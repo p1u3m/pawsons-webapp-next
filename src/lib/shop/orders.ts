@@ -9,6 +9,7 @@ const STATUS: Record<string, string> = {
   pending: "รอชำระเงิน",
   paid: "ชำระเงินแล้ว",
   canceled: "ยกเลิกแล้ว",
+  refunded: "คืนเงินแล้ว",
 };
 
 export function statusLabel(status: string, fulfillment?: string | null): string {
@@ -25,6 +26,7 @@ const EVENTS: Record<string, string> = {
   paid: "ชำระเงินแล้ว",
   canceled: "ยกเลิกออเดอร์",
   shipped: "จัดส่งแล้ว",
+  refunded: "คืนเงินแล้ว",
 };
 
 /** The Thai name of an order event. Events that are only for the shop's own checks return null. */

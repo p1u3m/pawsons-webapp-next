@@ -5,6 +5,7 @@ import { savePost } from "@/app/admin/contents/actions";
 import { characters } from "@/lib/data";
 import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
 import {
+  AdminSelect,
   FormNotice,
   SaveBar,
   SavePanel,
@@ -116,7 +117,7 @@ export function PostForm({
           </h2>
           <label className={adminLabel}>
             หมวด
-            <select
+            <AdminSelect
               name="category"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
@@ -127,16 +128,11 @@ export function PostForm({
                   {c.label}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
           <label className={adminLabel}>
             ตัวละคร
-            <select
-              name="character_type"
-              required
-              defaultValue={post?.character_type ?? ""}
-              className={adminInput}
-            >
+            <AdminSelect name="character_type" required defaultValue={post?.character_type ?? ""}>
               <option value="" disabled>
                 เลือกตัวละคร
               </option>
@@ -145,18 +141,18 @@ export function PostForm({
                   {c.type} · {c.name}
                 </option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className={adminLabel}>
               ภาษา
-              <select name="language" defaultValue={post?.language ?? "th"} className={adminInput}>
+              <AdminSelect name="language" defaultValue={post?.language ?? "th"}>
                 {LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
                     {l.label}
                   </option>
                 ))}
-              </select>
+              </AdminSelect>
             </label>
             {isQuote ? null : (
               <label className={adminLabel}>

@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 
 // The one set of admin pieces. Server-safe (no "use client"), so pages and client forms share it.
@@ -14,6 +14,29 @@ export const adminInput = cn(
   "placeholder:text-ink-faint disabled:opacity-60",
   focus,
 );
+
+/**
+ * A dropdown in the admin style: same height, border and focus as the text fields, the
+ * browser's own arrow hidden and a caret drawn inside the right padding.
+ */
+export function AdminSelect({
+  className,
+  wrapperClassName,
+  children,
+  ...props
+}: ComponentProps<"select"> & { wrapperClassName?: string }) {
+  return (
+    <span className={cn("relative block", wrapperClassName)}>
+      <select {...props} className={cn(adminInput, "appearance-none pr-10", className)}>
+        {children}
+      </select>
+      <CaretDownIcon
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-muted"
+      />
+    </span>
+  );
+}
 
 export const adminLabel = "grid content-start gap-1.5 text-body-sm font-semibold text-ink-soft";
 
@@ -166,7 +189,7 @@ export function AdminHeader({
           </div>
           {description ? <p className="text-body-sm text-ink-muted">{description}</p> : null}
         </div>
-        {action}
+        {action ? <div className="ml-auto">{action}</div> : null}
       </div>
     </header>
   );

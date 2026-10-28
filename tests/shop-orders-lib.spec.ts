@@ -92,3 +92,9 @@ test("parseListPage reads a positive page number and falls back to 1", () => {
     expect(parseListPage(bad), String(bad)).toBe(1);
   }
 });
+
+test("a refunded order reads as refunded, with its own history line", () => {
+  expect(statusLabel("refunded")).toBe("คืนเงินแล้ว");
+  expect(statusLabel("refunded", "shipped")).toBe("คืนเงินแล้ว");
+  expect(eventLabel("refunded")).toBe("คืนเงินแล้ว");
+});
