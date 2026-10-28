@@ -38,8 +38,8 @@ begin
   assert (select count(*) from public.shop_orders where id = oid) = 1, 'owner sees the order';
   assert (select count(*) from public.shop_order_items where order_id = oid) = 1, 'owner sees items';
   assert (select count(*) from public.shop_order_events where order_id = oid) = 1, 'owner sees events';
-  begin perform 1 from public.discount_codes limit 1; raise exception 'FAIL: member read codes';
-  exception when insufficient_privilege then null; end;
+  -- codes are granted for admins (RLS); a member reads none of them
+  assert (select count(*) from public.discount_codes) = 0, 'member reads no codes';
   begin update public.shop_orders set status = 'paid'; raise exception 'FAIL: member wrote orders';
   exception when insufficient_privilege then null; end;
   begin insert into public.shop_products (slug, title, kind, price_satang) values ('zz-x', 'x', 'sticker', 5900);

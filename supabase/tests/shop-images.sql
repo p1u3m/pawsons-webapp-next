@@ -26,15 +26,12 @@ begin
   execute 'set local role authenticated';
   select count(*) into n from public.shop_product_images where product_slug = 'zz-img';
   assert n = 2, 'a member reads the pictures too';
-  begin
-    update public.shop_product_images set path = 'hacked' where product_slug = 'zz-img';
-    raise exception 'FAIL: a member updated a picture';
-  exception when insufficient_privilege then null; end;
-  begin
-    delete from public.shop_product_images where product_slug = 'zz-img';
-    raise exception 'FAIL: a member deleted a picture';
-  exception when insufficient_privilege then null; end;
+  -- writes are granted for admins (RLS); a member's update and delete touch no rows
+  update public.shop_product_images set path = 'hacked' where product_slug = 'zz-img';
+  delete from public.shop_product_images where product_slug = 'zz-img';
   execute 'reset role';
+  assert (select count(*) from public.shop_product_images where product_slug = 'zz-img' and path <> 'hacked') = 2,
+    'a member cannot change or delete pictures';
 
   -- positions run 1 to 5 and cannot repeat for one product
   begin

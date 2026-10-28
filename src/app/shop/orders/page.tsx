@@ -25,6 +25,8 @@ export default async function Page({
             .select(
               "id,status,fulfillment_status,total_satang,created_at,shop_order_items(title,quantity)",
             )
+            // RLS lets admins read every order: name the owner so this stays "my" orders.
+            .eq("user_id", user.id)
             .order("created_at", { ascending: false })
             // One extra row tells us whether an older page exists.
             .range(from, from + ORDERS_PER_PAGE)

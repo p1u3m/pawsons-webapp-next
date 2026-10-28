@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ReceiptIcon, SignInIcon, SignOutIcon } from "@phosphor-icons/react";
+import { GearSixIcon, ReceiptIcon, SignInIcon, SignOutIcon } from "@phosphor-icons/react";
 import type { User } from "@supabase/supabase-js";
 import { pillButton } from "@/components/pill-button";
 import {
@@ -78,6 +78,15 @@ function ProfileMenu({ auth, user, side }: { auth: Auth; user: User; side: "top"
         <ReceiptIcon className="size-[18px]" weight="bold" aria-hidden="true" />
         ออเดอร์ของฉัน
       </DropdownMenuItem>
+      {auth.isAdmin ? (
+        <DropdownMenuItem
+          render={<Link href="/admin" />}
+          className="min-h-11 gap-2.5 rounded-tile px-3 text-body-sm font-medium text-ink focus:bg-paper-soft focus:text-ink"
+        >
+          <GearSixIcon className="size-[18px]" weight="bold" aria-hidden="true" />
+          จัดการเว็บ
+        </DropdownMenuItem>
+      ) : null}
       <DropdownMenuItem
         onClick={auth.signOut}
         className="min-h-11 gap-2.5 rounded-tile px-3 text-body-sm font-medium text-ink focus:bg-paper-soft focus:text-ink"

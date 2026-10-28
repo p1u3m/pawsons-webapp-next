@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth/use-auth";
 import { cn } from "@/lib/utils";
 import { AuthMenu, AuthNavItem } from "./auth-control";
+import { isAdminPath } from "./hide-on-admin";
 import {
   bottomNavDisc,
   bottomNavItem,
@@ -138,6 +139,7 @@ function BottomNav({ auth }: { auth: Auth }) {
 export function SiteNav() {
   // One session read for both bars; public pages stay static because it runs in the browser.
   const auth = useAuth();
+  if (isAdminPath(usePathname())) return null;
   return (
     <>
       <Navbar auth={auth} />

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { HideOnAdmin } from "@/components/navigation/hide-on-admin";
 import { SiteNav } from "@/components/navigation/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
@@ -39,7 +40,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SiteNav />
         <main id="main">{children}</main>
-        <SiteFooter />
+        <HideOnAdmin>
+          <SiteFooter />
+        </HideOnAdmin>
       </body>
     </html>
   );

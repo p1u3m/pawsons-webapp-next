@@ -7,7 +7,9 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-Routes: `/`, `/characters`, `/characters/[type]`, `/houses`, `/houses/[house]`, `/quiz`, `/results/[type]`, `/share/[type]`, `/contents`, `/contents/[id]`, the sign-in routes `/auth/google`, `/auth/callback`, `/auth/complete`, and `/design` (style guide). The shop adds `/shop`, `/shop/[slug]`, `/shop/cart`, `/shop/orders`, `/shop/orders/[id]`, `/shop/order-result` and the Stripe webhook `/api/stripe/webhook`.
+Routes: `/`, `/characters`, `/characters/[type]`, `/houses`, `/houses/[house]`, `/quiz`, `/results/[type]`, `/share/[type]`, `/contents`, `/contents/[id]`, the sign-in routes `/auth/google`, `/auth/callback`, `/auth/complete`, and `/design` (style guide). The shop adds `/shop`, `/shop/[slug]`, `/shop/cart`, `/shop/orders`, `/shop/orders/[id]`, `/shop/order-result` and the Stripe webhook `/api/stripe/webhook`. Admins (profiles.role = 'admin') get `/admin`: overview, orders (shipping, cancelling unpaid ones), products (with pictures), contents, members (roles) and discount codes.
+
+The first admin is set by hand in the Supabase SQL editor: `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '<email>');`. After that, admins change roles in `/admin/members` (never their own).
 
 ## Setup
 
@@ -19,7 +21,7 @@ Shop payments: put `STRIPE_MODE=sandbox`, a test secret key in `STRIPE_API_KEY` 
 
 ## Pictures and sample listings
 
-Extra product pictures (the main picture is `shop_products.image_path`; up to 5 more, positions 1 to 5):
+Product and cover pictures are uploaded in `/admin`. The script below still works for extra product pictures (the main picture is `shop_products.image_path`; up to 5 more, positions 1 to 5):
 
 ```sh
 node scripts/add-shop-product-image.mjs <slug> <file>              # dry run
