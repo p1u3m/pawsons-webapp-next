@@ -32,17 +32,17 @@ export async function updateDiscountLimits(
   return { ok: true, message: "บันทึกแล้ว" };
 }
 
-export async function setDiscountActive(id: string, active: boolean): Promise<{ error?: string }> {
+export async function setDiscountActive(id: string, active: boolean): Promise<FormState> {
   const admin = await getAdmin();
   if (!admin) return { error: NO_ACCESS };
   const { error } = await admin.supabase.from("discount_codes").update({ active }).eq("id", id);
   if (error) return { error: dbErrorMessage(error) };
   revalidatePath("/admin/discounts");
-  return {};
+  return { ok: true };
 }
 
 /** Deletes a code. Orders that used it keep its name and discount; only the link to it goes. */
-export async function deleteDiscount(id: string): Promise<{ error?: string }> {
+export async function deleteDiscount(id: string): Promise<FormState> {
   const admin = await getAdmin();
   if (!admin) return { error: NO_ACCESS };
   const { data, error } = await admin.supabase
@@ -53,5 +53,5 @@ export async function deleteDiscount(id: string): Promise<{ error?: string }> {
   if (error) return { error: dbErrorMessage(error) };
   if (!data?.length) return { error: "ไม่พบโค้ดนี้ อาจถูกลบไปแล้ว" };
   revalidatePath("/admin/discounts");
-  return {};
+  return { ok: true };
 }

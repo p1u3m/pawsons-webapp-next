@@ -7,6 +7,7 @@ import {
   setDiscountActive,
   updateDiscountLimits,
 } from "@/app/admin/discounts/actions";
+import type { FormState } from "@/lib/admin/form";
 import { cn } from "@/lib/utils";
 import {
   AdminSelect,
@@ -152,7 +153,7 @@ function DiscountActions({
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
-  const run = (task: () => Promise<{ error?: string }>) =>
+  const run = (task: () => Promise<FormState>) =>
     start(async () => {
       const result = await task();
       setError(result.error ?? "");

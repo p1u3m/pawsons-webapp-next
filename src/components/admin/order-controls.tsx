@@ -79,7 +79,7 @@ export function CancelOrderButton({ orderId }: { orderId: string }) {
           onClick={() =>
             start(async () => {
               const result = await cancelOrderAsAdmin(orderId);
-              if (!result.ok) setError(result.error);
+              if (result.error) setError(result.error);
             })
           }
         >
@@ -167,8 +167,8 @@ export function RefundButton({
               onClick={() =>
                 start(async () => {
                   const result = await refundOrderAsAdmin(orderId, restock);
-                  if (result.ok) setOpen(false);
-                  else setError(result.error);
+                  if (result.error) setError(result.error);
+                  else setOpen(false);
                 })
               }
             >

@@ -96,7 +96,7 @@ export async function setStock(slug: string, _prev: FormState, form: FormData): 
  * Deletes a product and its picture files. Orders keep their own copy of each line, so their
  * history and totals stay; the extra picture rows go with the product (on delete cascade).
  */
-export async function deleteProduct(slug: string): Promise<{ error: string }> {
+export async function deleteProduct(slug: string): Promise<FormState> {
   const admin = await getAdmin();
   if (!admin) return { error: NO_ACCESS };
   const { supabase } = admin;

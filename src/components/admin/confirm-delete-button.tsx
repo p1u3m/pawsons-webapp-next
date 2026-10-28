@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { TrashIcon } from "@phosphor-icons/react";
+import type { FormState } from "@/lib/admin/form";
 import { adminButton } from "./admin-ui";
 
 /**
@@ -22,7 +23,7 @@ export function ConfirmDeleteButton({
   question: string;
   /** What deleting means, said before it happens. */
   warning: string;
-  action: () => Promise<{ error?: string } | void>;
+  action: () => Promise<FormState>;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
