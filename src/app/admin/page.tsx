@@ -20,7 +20,8 @@ import { formatBaht } from "@/lib/shop/money";
 import { formatDateTime, shortOrderId } from "@/lib/shop/orders";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "ภาพรวม" };
+// A page next to its layout does not get the layout's title template, so it spells it out.
+export const metadata = { title: { absolute: "ภาพรวม | Pawsons Admin" } };
 
 type Overview = {
   to_ship: number;

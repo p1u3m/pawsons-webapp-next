@@ -19,6 +19,7 @@ import {
   MobileRows,
   Thumb,
   wideOnly,
+  NoMatches,
 } from "@/components/admin/admin-ui";
 import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -87,7 +88,12 @@ export default async function AdminContents({ searchParams }: { searchParams: Se
       <div className="grid gap-3">
         <FilterTabs label="หมวดโพสต์" items={tabs} current={category} />
         <div className="flex flex-wrap items-center gap-3">
-          <SearchBox label="ค้นหาหัวเรื่อง" defaultValue={q} keep={{ category, picture }} />
+          <SearchBox
+            label="ค้นหาหัวเรื่อง"
+            defaultValue={q}
+            keep={{ category, picture }}
+            clearHref={listHref("/admin/contents", { category, picture })}
+          />
           <Link
             href={listHref("/admin/contents", { category, q, picture: noPicture ? "" : "none" })}
             className={adminButton("secondary")}
@@ -165,8 +171,14 @@ export default async function AdminContents({ searchParams }: { searchParams: Se
             ))}
           </MobileRows>
         </>
+      ) : q ? (
+        <NoMatches
+          what="โพสต์"
+          q={q}
+          clearHref={listHref("/admin/contents", { category, picture })}
+        />
       ) : (
-        <EmptyRows>ไม่พบโพสต์</EmptyRows>
+        <EmptyRows>ไม่มีโพสต์ในหมวดนี้</EmptyRows>
       )}
       <AdminPager
         page={page}

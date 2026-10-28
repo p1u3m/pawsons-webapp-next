@@ -1,12 +1,14 @@
-import { AdminHeader, EmptyRows } from "@/components/admin/admin-ui";
-import { BackLink } from "@/components/admin/back-link";
+import { AdminHeader, NotFoundPanel } from "@/components/admin/admin-ui";
 import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
 import { deletePost } from "../actions";
 import { PostForm } from "@/components/admin/post-form";
 import { requireAdmin } from "@/lib/admin/auth";
 import { parseContentId } from "@/lib/posts";
 
-export const metadata = { title: "แก้โพสต์" };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const id = parseContentId((await params).id);
+  return { title: id ? `โพสต์ #${id}` : "โพสต์" };
+}
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -44,10 +46,10 @@ export default async function EditPost({ params, searchParams }: Props) {
           <PostForm post={post} categories={categories ?? []} saved={saved} />
         </>
       ) : (
-        <>
-          <BackLink href="/admin/contents">โพสต์ทั้งหมด</BackLink>
-          <EmptyRows>ไม่พบโพสต์นี้</EmptyRows>
-        </>
+        <NotFoundPanel
+          title="ไม่พบโพสต์นี้"
+          back={{ href: "/admin/contents", label: "โพสต์ทั้งหมด" }}
+        />
       )}
     </>
   );

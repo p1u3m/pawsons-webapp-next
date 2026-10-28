@@ -273,7 +273,7 @@ export function FilterTabs({
   current,
 }: {
   label: string;
-  items: readonly { value: string; label: string; href: string }[];
+  items: readonly { value: string; label: string; href: string; count?: number }[];
   current: string;
 }) {
   return (
@@ -293,6 +293,19 @@ export function FilterTabs({
               )}
             >
               {item.label}
+              {item.count !== undefined ? (
+                <>
+                  {" "}
+                  <span
+                    className={cn(
+                      "ml-1.5 tabular-nums",
+                      item.value === current ? "text-cream/70" : "text-ink-muted",
+                    )}
+                  >
+                    {item.count}
+                  </span>
+                </>
+              ) : null}
             </Link>
           </li>
         ))}
@@ -306,13 +319,16 @@ export function SearchBox({
   label,
   defaultValue,
   keep = {},
+  clearHref,
 }: {
   label: string;
   defaultValue: string;
   keep?: Record<string, string>;
+  /** The list without the search; shown as "ล้างการค้นหา" while a search is on. */
+  clearHref?: string;
 }) {
   return (
-    <form role="search" className="flex gap-2">
+    <form role="search" className="flex flex-wrap items-center gap-2">
       {Object.entries(keep).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
@@ -322,11 +338,22 @@ export function SearchBox({
         aria-label={label}
         placeholder={label}
         defaultValue={defaultValue}
-        className={cn(adminInput, "max-w-[360px]")}
+        className={cn(adminInput, "max-w-[360px] flex-1 basis-40")}
       />
       <button type="submit" className={adminButton("secondary")}>
         ค้นหา
       </button>
+      {defaultValue && clearHref ? (
+        <Link
+          href={clearHref}
+          className={cn(
+            "inline-flex min-h-11 items-center rounded-tile px-2 text-body-sm text-ink-muted underline-offset-2 hover:text-ink hover:underline",
+            focus,
+          )}
+        >
+          ล้างการค้นหา
+        </Link>
+      ) : null}
     </form>
   );
 }
@@ -342,8 +369,52 @@ export function listHref(path: string, params: Record<string, string | number | 
   return query ? `${path}?${query}` : path;
 }
 
-export function EmptyRows({ children }: { children: ReactNode }) {
-  return <p className={cn(adminCard, "text-center text-body-sm text-ink-muted")}>{children}</p>;
+export function EmptyRows({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className={cn(adminCard, "grid justify-items-center gap-2 py-8 text-center")}>
+      <p className="text-body-sm text-ink-muted">{children}</p>
+      {action}
+    </div>
+  );
+}
+
+/** "Nothing matches "…"", with a link back to the whole list. */
+export function NoMatches({ what, q, clearHref }: { what: string; q: string; clearHref: string }) {
+  return (
+    <EmptyRows
+      action={
+        <Link href={clearHref} className={cn(adminButton("secondary"), "min-h-10")}>
+          ล้างการค้นหา
+        </Link>
+      }
+    >
+      ไม่พบ{what}ที่ตรงกับ “{q}”
+    </EmptyRows>
+  );
+}
+
+/** The page for a product, post or order that is not there (deleted, or a wrong link). */
+export function NotFoundPanel({
+  title,
+  back,
+}: {
+  title: string;
+  back: { href: string; label: string };
+}) {
+  return (
+    <>
+      <AdminHeader title={title} back={back} />
+      <EmptyRows
+        action={
+          <Link href={back.href} className={adminButton("secondary")}>
+            ไปที่{back.label}
+          </Link>
+        }
+      >
+        อาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง
+      </EmptyRows>
+    </>
+  );
 }
 
 /** A long form on wide screens: the content on the left, a panel of settings and Save on the right. */

@@ -127,6 +127,7 @@ export function ProductForm({
               bucket="shop-product-images"
               name="image_path"
               label="รูปหลัก"
+              eager
               defaultValue={product?.image_path ?? null}
               onChange={markChanged}
               {...folder}

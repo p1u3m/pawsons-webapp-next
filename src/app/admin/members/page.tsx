@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   AdminHeader,
   AdminPager,
@@ -12,6 +13,8 @@ import {
   MobileRow,
   MobileRows,
   wideOnly,
+  NoMatches,
+  listHref,
 } from "@/components/admin/admin-ui";
 import { RoleForm } from "@/components/admin/role-form";
 import { cn } from "@/lib/utils";
@@ -41,7 +44,7 @@ export default async function AdminMembers({ searchParams }: { searchParams: Sea
   return (
     <>
       <AdminHeader title="สมาชิก" description={`${total} คน`} />
-      <SearchBox label="ค้นหาชื่อหรืออีเมล" defaultValue={q} />
+      <SearchBox label="ค้นหาชื่อหรืออีเมล" defaultValue={q} clearHref="/admin/members" />
       {members && members.length > 0 ? (
         <>
           <div className={cn(adminCard, wideOnly)}>
@@ -50,7 +53,7 @@ export default async function AdminMembers({ searchParams }: { searchParams: Sea
                 <tr>
                   <th>สมาชิก</th>
                   <th>สมัครเมื่อ</th>
-                  <th>ซื้อแล้ว</th>
+                  <th>ชำระแล้ว</th>
                   <th className="text-right">บทบาท</th>
                 </tr>
               </thead>
@@ -78,7 +81,14 @@ export default async function AdminMembers({ searchParams }: { searchParams: Sea
                       </div>
                     </td>
                     <td>{formatDateTime(m.created_at)}</td>
-                    <td>{m.orders_paid} ออเดอร์</td>
+                    <td>
+                      <Link
+                        href={listHref("/admin/orders", { status: "all", q: m.email })}
+                        className="font-semibold text-ink underline-offset-2 hover:underline"
+                      >
+                        {m.orders_paid} ออเดอร์
+                      </Link>
+                    </td>
                     <td className="md:text-right">
                       {m.id === user.id ? (
                         <span data-testid="own-role">
@@ -116,20 +126,30 @@ export default async function AdminMembers({ searchParams }: { searchParams: Sea
                   )
                 }
                 title={m.display_name ?? "ไม่มีชื่อ"}
-                meta={[m.email, `ซื้อแล้ว ${m.orders_paid}`]}
+                meta={[m.email]}
                 below={
-                  m.id === user.id ? (
-                    <StatusBadge tone="blue">แอดมิน (คุณ)</StatusBadge>
-                  ) : (
-                    <RoleForm userId={m.id} email={m.email} role={m.role} />
-                  )
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    {m.id === user.id ? (
+                      <StatusBadge tone="blue">แอดมิน (คุณ)</StatusBadge>
+                    ) : (
+                      <RoleForm userId={m.id} email={m.email} role={m.role} />
+                    )}
+                    <Link
+                      href={listHref("/admin/orders", { status: "all", q: m.email })}
+                      className="inline-flex min-h-11 items-center text-body-sm font-semibold text-ink underline-offset-2 hover:underline"
+                    >
+                      ดูออเดอร์ ({m.orders_paid})
+                    </Link>
+                  </div>
                 }
               />
             ))}
           </MobileRows>
         </>
+      ) : q ? (
+        <NoMatches what="สมาชิก" q={q} clearHref="/admin/members" />
       ) : (
-        <EmptyRows>ไม่พบสมาชิก</EmptyRows>
+        <EmptyRows>ยังไม่มีสมาชิก</EmptyRows>
       )}
       <AdminPager page={page} pages={pages} path="/admin/members" params={{ q }} />
     </>

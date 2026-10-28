@@ -19,6 +19,7 @@ import {
   MobileRows,
   Thumb,
   wideOnly,
+  NoMatches,
 } from "@/components/admin/admin-ui";
 import { cn } from "@/lib/utils";
 import { StockForm } from "@/components/admin/stock-form";
@@ -88,7 +89,12 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
       {textParam(params.deleted) === "1" ? <Notice tone="ok">ลบสินค้าแล้ว</Notice> : null}
       <div className="grid gap-3">
         <FilterTabs label="กรองสินค้า" items={tabs} current={show} />
-        <SearchBox label="ค้นหาชื่อสินค้า" defaultValue={q} keep={{ show }} />
+        <SearchBox
+          label="ค้นหาชื่อสินค้า"
+          defaultValue={q}
+          keep={{ show }}
+          clearHref={listHref("/admin/products", { show })}
+        />
       </div>
       {products && products.length > 0 ? (
         <>
@@ -175,8 +181,10 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
             ))}
           </MobileRows>
         </>
+      ) : q ? (
+        <NoMatches what="สินค้า" q={q} clearHref={listHref("/admin/products", { show })} />
       ) : (
-        <EmptyRows>ไม่พบสินค้า</EmptyRows>
+        <EmptyRows>ไม่มีสินค้าในหมวดนี้</EmptyRows>
       )}
       <AdminPager page={page} pages={pages} path="/admin/products" params={{ show, q }} />
     </>

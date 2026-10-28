@@ -16,6 +16,7 @@ import {
   pageParam,
   textParam,
   wideOnly,
+  NoMatches,
 } from "@/components/admin/admin-ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { ORDER_FILTERS, orderBadge, orderConditions, parseOrderFilter } from "@/lib/admin/orders";
@@ -53,10 +54,23 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
     .range(from, from + ORDERS_PER_PAGE - 1);
   if (error) throw new Error("orders unavailable");
   const pages = Math.max(1, Math.ceil((count ?? 0) / ORDERS_PER_PAGE));
-  const tabs = ORDER_FILTERS.map((f) => ({
+  // How many orders each tab holds (with the same search), so the tabs say where work waits.
+  const counts = await Promise.all(
+    ORDER_FILTERS.map(async (f) => {
+      const w = orderConditions(f.value, q);
+      let c = supabase.from("shop_orders").select("id", { count: "exact", head: true });
+      if (w.status) c = c.eq("status", w.status);
+      if (w.fulfillment) c = c.eq("fulfillment_status", w.fulfillment);
+      if (w.or) c = c.or(w.or);
+      return (await c).count ?? 0;
+    }),
+  );
+  const tabs = ORDER_FILTERS.map((f, i) => ({
     ...f,
+    count: counts[i],
     href: listHref("/admin/orders", { status: f.value, q }),
   }));
+  const clearHref = listHref("/admin/orders", { status });
 
   return (
     <>
@@ -65,17 +79,24 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
         description={`${count ?? 0} รายการ`}
         action={
           // A plain link: the browser downloads the file the route sends.
-          <a
-            href={listHref("/admin/orders/export", { status, q })}
-            className={adminButton("secondary")}
-          >
-            <DownloadSimpleIcon aria-hidden="true" /> ส่งออก CSV
-          </a>
+          (count ?? 0) > 0 ? (
+            <a
+              href={listHref("/admin/orders/export", { status, q })}
+              className={adminButton("secondary")}
+            >
+              <DownloadSimpleIcon aria-hidden="true" /> ส่งออก CSV
+            </a>
+          ) : null
         }
       />
       <div className="grid gap-3">
         <FilterTabs label="สถานะออเดอร์" items={tabs} current={status} />
-        <SearchBox label="ค้นหาอีเมลหรือชื่อลูกค้า" defaultValue={q} keep={{ status }} />
+        <SearchBox
+          label="ค้นหาอีเมลหรือชื่อลูกค้า"
+          defaultValue={q}
+          keep={{ status }}
+          clearHref={clearHref}
+        />
       </div>
       {orders && orders.length > 0 ? (
         <>
@@ -135,6 +156,8 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
             })}
           </MobileRows>
         </>
+      ) : q ? (
+        <NoMatches what="ออเดอร์" q={q} clearHref={clearHref} />
       ) : (
         <EmptyRows>ไม่มีออเดอร์ในหมวดนี้</EmptyRows>
       )}

@@ -1,11 +1,20 @@
-import { AdminHeader, EmptyRows } from "@/components/admin/admin-ui";
-import { BackLink } from "@/components/admin/back-link";
+import { AdminHeader, NotFoundPanel } from "@/components/admin/admin-ui";
 import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
 import { deleteProduct } from "../actions";
 import { ProductForm } from "@/components/admin/product-form";
-import { requireAdmin } from "@/lib/admin/auth";
+import { getAdmin, requireAdmin } from "@/lib/admin/auth";
 
-export const metadata = { title: "แก้สินค้า" };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const admin = await getAdmin();
+  const { data } = admin
+    ? await admin.supabase
+        .from("shop_products")
+        .select("title")
+        .eq("slug", (await params).slug)
+        .maybeSingle()
+    : { data: null };
+  return { title: data?.title ?? "สินค้า" };
+}
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -48,10 +57,10 @@ export default async function EditProduct({ params, searchParams }: Props) {
           />
         </>
       ) : (
-        <>
-          <BackLink href="/admin/products">สินค้าทั้งหมด</BackLink>
-          <EmptyRows>ไม่พบสินค้านี้</EmptyRows>
-        </>
+        <NotFoundPanel
+          title="ไม่พบสินค้านี้"
+          back={{ href: "/admin/products", label: "สินค้าทั้งหมด" }}
+        />
       )}
     </>
   );

@@ -1,6 +1,12 @@
 import Link from "next/link";
-import { AdminHeader, EmptyRows, StatusBadge, adminCard } from "@/components/admin/admin-ui";
-import { BackLink } from "@/components/admin/back-link";
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
+import {
+  AdminHeader,
+  NotFoundPanel,
+  StatusBadge,
+  adminCard,
+  listHref,
+} from "@/components/admin/admin-ui";
 import { CopyButton } from "@/components/admin/copy-button";
 import { CancelOrderButton, ShipForm } from "@/components/admin/order-controls";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -8,7 +14,10 @@ import { adminEventLabel, orderBadge } from "@/lib/admin/orders";
 import { formatBaht } from "@/lib/shop/money";
 import { addressLines, formatDateTime, parseOrderId, shortOrderId } from "@/lib/shop/orders";
 
-export const metadata = { title: "ออเดอร์" };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const id = parseOrderId((await params).id);
+  return { title: id ? `ออเดอร์ #${shortOrderId(id)}` : "ออเดอร์" };
+}
 
 export default async function AdminOrder({ params }: { params: Promise<{ id: string }> }) {
   const { supabase } = await requireAdmin();
@@ -31,10 +40,10 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
 
   if (!order) {
     return (
-      <>
-        <BackLink href="/admin/orders">ออเดอร์ทั้งหมด</BackLink>
-        <EmptyRows>ไม่พบออเดอร์นี้</EmptyRows>
-      </>
+      <NotFoundPanel
+        title="ไม่พบออเดอร์นี้"
+        back={{ href: "/admin/orders", label: "ออเดอร์ทั้งหมด" }}
+      />
     );
   }
 
@@ -68,9 +77,12 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             </h2>
             <ul className="grid gap-2 text-body-sm">
               {(items ?? []).map((item) => (
-                <li key={item.product_slug} className="flex justify-between gap-3">
+                <li key={item.product_slug} className="flex items-center justify-between gap-3">
                   <span>
-                    <Link href={`/admin/products/${item.product_slug}`} className="underline">
+                    <Link
+                      href={`/admin/products/${item.product_slug}`}
+                      className="inline-flex min-h-11 items-center underline md:min-h-0"
+                    >
                       {item.title}
                     </Link>{" "}
                     <span className="text-ink-muted">x {item.quantity}</span>
@@ -121,6 +133,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
                 orderId={order.id}
                 carrier={order.carrier}
                 tracking={order.tracking_number}
+                shipped={order.fulfillment_status === "shipped"}
               />
             </section>
           ) : null}
@@ -152,9 +165,20 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
                 <dt className="text-ink-muted">อีเมล</dt>
                 <dd className="break-all">
                   {order.email ? (
-                    <a href={`mailto:${order.email}`} className="underline">
-                      {order.email}
-                    </a>
+                    <>
+                      <a
+                        href={`mailto:${order.email}`}
+                        className="inline-flex min-h-11 items-center underline md:min-h-0"
+                      >
+                        {order.email}
+                      </a>
+                      <Link
+                        href={listHref("/admin/orders", { status: "all", q: order.email })}
+                        className="mt-1 flex min-h-11 w-fit items-center gap-1 text-body-sm font-semibold text-ink underline-offset-2 hover:underline md:min-h-9"
+                      >
+                        ออเดอร์ทั้งหมดของลูกค้านี้ <ArrowRightIcon aria-hidden="true" />
+                      </Link>
+                    </>
                   ) : (
                     "-"
                   )}
@@ -164,7 +188,10 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
                 <dt className="text-ink-muted">โทร</dt>
                 <dd>
                   {order.phone ? (
-                    <a href={`tel:${order.phone}`} className="underline">
+                    <a
+                      href={`tel:${order.phone}`}
+                      className="inline-flex min-h-11 items-center underline md:min-h-0"
+                    >
                       {order.phone}
                     </a>
                   ) : (

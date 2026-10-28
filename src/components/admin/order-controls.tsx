@@ -9,10 +9,12 @@ export function ShipForm({
   orderId,
   carrier,
   tracking,
+  shipped = false,
 }: {
   orderId: string;
   carrier: string | null;
   tracking: string | null;
+  shipped?: boolean;
 }) {
   const { state, form, pending } = useAdminForm(shipOrder.bind(null, orderId));
   return (
@@ -41,7 +43,7 @@ export function ShipForm({
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className={adminButton()}>
-          {pending ? "กำลังบันทึก…" : "บันทึกการจัดส่ง"}
+          {pending ? "กำลังบันทึก…" : shipped ? "แก้ข้อมูลพัสดุ" : "บันทึกการจัดส่ง"}
         </button>
       </div>
       {state.error ? <Notice tone="error">{state.error}</Notice> : null}

@@ -190,6 +190,7 @@ export function PostForm({
               store="url"
               folder="posts"
               shape="portrait"
+              eager
               defaultValue={post?.cover_image_url ?? null}
               onChange={markChanged}
             />

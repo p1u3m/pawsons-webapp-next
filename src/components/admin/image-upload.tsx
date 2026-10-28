@@ -35,6 +35,7 @@ export function ImageUpload({
   folderField,
   store = "path",
   shape = "square",
+  eager = false,
   onChange,
 }: {
   bucket: Bucket;
@@ -47,6 +48,8 @@ export function ImageUpload({
   store?: "path" | "url";
   /** The tile's proportions: square for products, 4:5 portrait for post covers. */
   shape?: "square" | "portrait";
+  /** The main picture of an editor: load it at once, it is the largest thing on screen. */
+  eager?: boolean;
   /** Told when the picture changes (the hidden input fires no event of its own). */
   onChange?: () => void;
 }) {
@@ -99,6 +102,7 @@ export function ImageUpload({
             src={preview}
             alt=""
             fill
+            preload={eager}
             sizes="(min-width: 1024px) 160px, 33vw"
             className="object-cover"
           />
