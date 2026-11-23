@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { savePost } from "@/app/admin/contents/actions";
+import type { SituationOption } from "@/lib/admin/situations";
 import { characters } from "@/lib/data";
 import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
 import {
@@ -28,11 +29,14 @@ import { useAdminForm } from "./use-admin-form";
 export function PostForm({
   post,
   categories,
+  situations,
   saved = false,
 }: {
   /** Null for a new post. */
   post: ContentRow | null;
   categories: CategoryRow[];
+  /** The situation numbers already in use, to pick from. */
+  situations: SituationOption[];
   saved?: boolean;
 }) {
   const { state, form, pending, markChanged } = useAdminForm(
@@ -42,6 +46,7 @@ export function PostForm({
   );
   const [category, setCategory] = useState(post?.category ?? categories[0]?.slug ?? "situation");
   const isQuote = categories.find((c) => c.slug === category)?.layout === "quote";
+  const nextNo = Math.max(0, ...situations.map((s) => s.no)) + 1;
   const buttons = (
     <>
       <button type="submit" disabled={pending} className={adminButton()}>
@@ -156,19 +161,25 @@ export function PostForm({
             </label>
             {isQuote ? null : (
               <label className={adminLabel}>
-                เลขสถานการณ์
-                <input
-                  name="situation_no"
-                  type="number"
-                  min={1}
-                  max={999}
-                  defaultValue={post?.situation_no ?? ""}
-                  className={`${adminInput} tabular-nums`}
-                />
+                เรื่อง (เลขสถานการณ์)
+                <AdminSelect name="situation_no" defaultValue={String(post?.situation_no ?? "")}>
+                  <option value="">ไม่ระบุ</option>
+                  {situations.map((s) => (
+                    <option key={s.no} value={s.no}>
+                      #{s.no} · {s.title.slice(0, 40)} · {s.count} เรื่อง
+                    </option>
+                  ))}
+                  <option value={nextNo}>เรื่องใหม่ (เลข {nextNo})</option>
+                </AdminSelect>
               </label>
             )}
           </div>
-          {isQuote ? null : <span className={adminHint}>เรื่องเดียวกันใช้เลขเดียวกัน</span>}
+          {isQuote ? null : (
+            <span className={adminHint}>
+              ตัวละครอื่นเล่าเรื่องเดียวกัน ให้เลือกเรื่องเดิม
+              โพสต์จะขึ้นเป็นเรื่องเดียวกันจากเพื่อนคนอื่น
+            </span>
+          )}
         </section>
 
         <section className={editorSection}>

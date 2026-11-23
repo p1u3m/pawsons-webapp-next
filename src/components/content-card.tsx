@@ -30,10 +30,13 @@ export function LanguageTag({ code, className }: { code: string; className?: str
  */
 export function ContentCard({
   post,
+  compact = false,
   className,
   ...rest
 }: {
   post: ContentRow;
+  /** Picture and title only: no name, language or type tags (used in "read next" strips). */
+  compact?: boolean;
   className?: string;
   "data-testid"?: string;
 }) {
@@ -69,20 +72,22 @@ export function ContentCard({
         >
           {post.title}
         </span>
-        <span className="grid gap-1.5 text-caption text-ink-muted">
-          <span lang="en" className="truncate">
-            {post.quote_author ?? c?.name}
+        {compact ? null : (
+          <span className="grid gap-1.5 text-caption text-ink-muted">
+            <span lang="en" className="truncate">
+              {post.quote_author ?? c?.name}
+            </span>
+            {/* Under the name, not on the cover: many covers carry their own words in the corners. */}
+            <span className="flex flex-wrap items-center gap-1">
+              <LanguageTag code={post.language} />
+              {c ? (
+                <span className="shrink-0 rounded-full bg-(--band) px-2 py-0.5 font-bold text-(--house-ink)">
+                  {c.type}
+                </span>
+              ) : null}
+            </span>
           </span>
-          {/* Under the name, not on the cover: many covers carry their own words in the corners. */}
-          <span className="flex flex-wrap items-center gap-1">
-            <LanguageTag code={post.language} />
-            {c ? (
-              <span className="shrink-0 rounded-full bg-(--band) px-2 py-0.5 font-bold text-(--house-ink)">
-                {c.type}
-              </span>
-            ) : null}
-          </span>
-        </span>
+        )}
       </span>
     </Link>
   );
