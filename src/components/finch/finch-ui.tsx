@@ -13,6 +13,16 @@ import { HOUSE_THEMES, type HouseId } from "./finch-shared";
 const ledge = "shadow-(--finch-ledge)";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
+/** The column of a real page: narrow on phones, wider from md. */
+export function FinchPage({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("mx-auto grid w-full max-w-xl gap-4 px-4 pt-6 pb-16 md:max-w-4xl", className)}
+      {...props}
+    />
+  );
+}
+
 export const finchCard = cn("rounded-(--finch-r-card) bg-(--finch-card) text-ink", ledge);
 
 export function FinchCard({ className, ...props }: ComponentProps<"section">) {

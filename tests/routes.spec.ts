@@ -48,12 +48,9 @@ test("main navigation reaches characters and houses", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main Navigation" });
-  await nav.getByRole("link", { name: "Characters" }).click();
+  await nav.getByRole("link", { name: "ตัวละคร" }).click();
   await expect(page).toHaveURL(/\/characters$/);
-  await expect(nav.getByRole("link", { name: "Characters" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await nav.getByRole("link", { name: "Houses" }).click();
+  await expect(nav.getByRole("link", { name: "ตัวละคร" })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "บ้าน", exact: true }).click();
   await expect(page).toHaveURL(/\/houses$/);
 });

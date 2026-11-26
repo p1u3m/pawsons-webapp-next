@@ -126,6 +126,6 @@ test("house picker: every circle has the same white background, whatever the hou
     .locator("[data-sigil-circle]");
   await expect(circles).toHaveCount(4);
   for (const circle of await circles.all()) {
-    await expect(circle).toHaveCSS("background-color", "rgb(255, 253, 249)");
+    await expect(circle).toHaveCSS("background-color", "rgb(255, 254, 251)");
   }
 });

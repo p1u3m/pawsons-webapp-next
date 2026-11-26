@@ -56,24 +56,15 @@ test("the admin pages fit a 375px phone", async ({ page, context }) => {
   }
 });
 
-test("the account menu links to the admin area for admins only", async ({ page, context }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test("the account page links to the admin area for admins only", async ({ page, context }) => {
   await signInBrowser(context, users.member!);
-  await page.goto("/contents");
-  await page
-    .getByRole("button", { name: /^บัญชีของ/ })
-    .first()
-    .click();
-  await expect(page.getByRole("menuitem", { name: "ออกจากระบบ" })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "จัดการเว็บ" })).toHaveCount(0);
+  await page.goto("/account");
+  await expect(page.getByRole("button", { name: "ออกจากระบบ" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "จัดการเว็บ" })).toHaveCount(0);
 
   await context.clearCookies();
   await signInBrowser(context, users.admin!);
-  await page.goto("/contents");
-  await page
-    .getByRole("button", { name: /^บัญชีของ/ })
-    .first()
-    .click();
-  await page.getByRole("menuitem", { name: "จัดการเว็บ" }).click();
+  await page.goto("/account");
+  await page.getByRole("link", { name: "จัดการเว็บ" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "ภาพรวม" })).toBeVisible();
 });

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
 import { FinchFab, type FinchTabId } from "./finch-shared";
 
-interface MenuLink {
+export interface MenuLink {
   label: string;
   hint?: string;
   href: string;
@@ -16,14 +16,16 @@ interface MenuLink {
 }
 
 /** Things that are not a tab on the bar. Big tiles use colour emoji; plain rows use Phosphor. */
-const TILES: (MenuLink & { emoji: FluentEmojiName })[] = [
+export type MenuItem = MenuLink & { emoji: FluentEmojiName };
+
+export const LAB_TILES: MenuItem[] = [
   { label: "ทำควิซ", href: "/quiz", emoji: "crystal_ball" },
   { label: "ออเดอร์ของฉัน", href: "/shop/orders", emoji: "package" },
   { label: "ชวนเพื่อน", href: "/quiz", emoji: "envelope" },
   { label: "คุยกับเรา", href: "/", emoji: "megaphone" },
 ];
 
-const MORE: (MenuLink & { emoji: FluentEmojiName })[] = [
+export const LAB_MORE: MenuItem[] = [
   { label: "ตั้งค่า", href: "/", emoji: "gear" },
   { label: "เกี่ยวกับ Pawsons", href: "/", emoji: "information" },
   { label: "ข้อกำหนดการใช้งาน", href: "/", emoji: "scroll" },
@@ -98,10 +100,15 @@ export function FinchMenu({
   theme,
   onClose,
   onSelect,
+  tiles = LAB_TILES,
+  more = LAB_MORE,
 }: {
   theme: { bar: string; page: string };
   onClose: () => void;
   onSelect?: (id: FinchTabId) => void;
+  /** The big tiles and the plain rows; the lab shows sample ones. */
+  tiles?: MenuItem[];
+  more?: MenuItem[];
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -130,7 +137,7 @@ export function FinchMenu({
 
       <div className="mx-auto grid max-w-md gap-4">
         <ul className="grid grid-cols-2 gap-3">
-          {TILES.map((item) => (
+          {tiles.map((item) => (
             <li key={item.label}>
               <Row
                 item={item}
@@ -167,9 +174,11 @@ export function FinchMenu({
           </Row>
         </section>
 
-        <h2 className="px-2 pt-2 text-body-sm font-bold tracking-wide text-ink/70">เพิ่มเติม</h2>
-        <ul className={cn(card, "overflow-hidden")}>
-          {MORE.map((item, i) => (
+        {more.length ? (
+          <h2 className="px-2 pt-2 text-body-sm font-bold tracking-wide text-ink/70">เพิ่มเติม</h2>
+        ) : null}
+        <ul className={cn(card, "overflow-hidden", more.length ? "" : "hidden")}>
+          {more.map((item, i) => (
             <li key={item.label} className={i > 0 ? "border-t border-black/8" : undefined}>
               <Row
                 item={item}

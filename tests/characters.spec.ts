@@ -1,22 +1,23 @@
 import { test, expect } from "@playwright/test";
 
-test("/characters: one region per house, four friends each", async ({ page }) => {
+test("/characters: sixteen friends, and the house chips narrow the list to four", async ({
+  page,
+}) => {
   await page.goto("/characters");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  const names = ["Lavender", "Clover", "Forget-me-not", "Dandelion"];
-  for (const name of names) {
-    const region = page.getByRole("region", { name: new RegExp(name) });
-    await expect(region.locator('a[href^="/characters/"]')).toHaveCount(4);
+  await expect(page.locator('main a[href^="/characters/"]')).toHaveCount(16);
+  const filters = page.getByRole("group", { name: "กรองตามบ้าน" });
+  for (const name of ["Lavender", "Clover", "Forget-me-not", "Dandelion"]) {
+    await filters.getByRole("button", { name }).click();
+    await expect(page.locator('main a[href^="/characters/"]'), name).toHaveCount(4);
   }
+  await filters.getByRole("button", { name: "ทั้งหมด" }).click();
   await expect(page.locator('main a[href^="/characters/"]')).toHaveCount(16);
 });
 
 test("character tiles go to the profile and the profile shows its sections", async ({ page }) => {
   await page.goto("/characters");
-  await page
-    .getByRole("region", { name: /Clover/ })
-    .getByRole("link", { name: /Kumo/ })
-    .click();
+  await page.getByRole("link", { name: /Kumo/ }).click();
   await expect(page).toHaveURL(/\/characters\/infp$/);
   await expect(page.getByRole("heading", { level: 1, name: /Kumo/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "รู้จัก Kumo" })).toBeVisible();

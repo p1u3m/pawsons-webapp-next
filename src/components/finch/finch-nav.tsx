@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { FinchStrokeDefs, FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
-import { FinchMenu, FinchMenuButton } from "./finch-menu";
+import { FinchMenu, FinchMenuButton, type MenuItem } from "./finch-menu";
 import { FINCH_THEMES, FinchFab, type FinchTabId } from "./finch-shared";
 
 export { FINCH_THEMES, FinchFab, type FinchTabId };
@@ -37,6 +37,8 @@ interface FinchNavProps {
   theme?: { bar: string; page: string };
   /** Where each tab goes (the lab keeps its own copy of the site under /lab/finch). */
   hrefs?: Partial<Record<FinchTabId, string>>;
+  /** Menu contents; without them the menu shows the lab's sample ones. */
+  menu?: { tiles?: MenuItem[]; more?: MenuItem[] };
 }
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
@@ -129,7 +131,14 @@ function TabItem({
  * the active tab on a soft pill. md and up: the same tabs as a floating pill at the top.
  * The bar takes its colour from the section (`--finch-bar`).
  */
-export function FinchNav({ active, account, onSelect, theme: themeProp, hrefs }: FinchNavProps) {
+export function FinchNav({
+  active,
+  account,
+  onSelect,
+  theme: themeProp,
+  hrefs,
+  menu,
+}: FinchNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const theme = themeProp ?? FINCH_THEMES[active];
   const style = { "--finch-bar": theme.bar } as CSSProperties;
@@ -170,7 +179,13 @@ export function FinchNav({ active, account, onSelect, theme: themeProp, hrefs }:
       </nav>
       <FinchMenuButton onClick={() => setMenuOpen(true)} className="fixed top-4 left-4 z-50" />
       {menuOpen ? (
-        <FinchMenu theme={theme} onClose={() => setMenuOpen(false)} onSelect={onSelect} />
+        <FinchMenu
+          theme={theme}
+          onClose={() => setMenuOpen(false)}
+          onSelect={onSelect}
+          tiles={menu?.tiles}
+          more={menu?.more}
+        />
       ) : null}
       <nav
         aria-label="Main Navigation"

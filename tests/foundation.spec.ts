@@ -10,11 +10,11 @@ test("fonts: the site font really loads", async ({ page }) => {
   await expect(page.locator("body")).toHaveCSS("font-family", /FC Iconic Rounded/);
 });
 
-test("the one primary button is a yellow pill with sun ink text", async ({ page }) => {
+test("the one primary button is a pill in the section colour with white text", async ({ page }) => {
   await page.goto("/design");
   const button = page.getByTestId("primary-button");
-  await expect(button).toHaveCSS("background-color", "rgb(255, 223, 66)");
-  await expect(button).toHaveCSS("color", "rgb(82, 57, 8)");
+  await expect(button).toHaveCSS("background-color", "rgb(74, 59, 42)");
+  await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
   // Tailwind v4 `rounded-full` is calc(infinity * 1px), which Chromium reports
   // as a huge number, so check what makes it a pill: radius is at least half the height.
   const { radius, height } = await button.evaluate((el) => ({
@@ -86,7 +86,8 @@ test("links to pages that do not exist yet land on a working not-found page", as
   await page.goto("/room");
   await expect(page.getByRole("heading", { name: "ดูเหมือนเราจะหลงทางนิดหน่อย" })).toBeVisible();
   await page.getByRole("link", { name: "กลับหน้าแรก" }).click();
-  await expect(page.getByRole("heading", { name: "A little place to be you." })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: /คุณคือตัวละคร/ })).toBeVisible();
 });
 
 test("loading skeleton announces itself to screen readers", async ({ page }) => {
@@ -113,7 +114,7 @@ test("button labels stay on one line at 360px", async ({ page }) => {
     await page.goto(path);
     const buttons = page
       .locator("main a")
-      .filter({ hasText: /Primary|Secondary|Action|ค้นหาเพื่อนของคุณ/ });
+      .filter({ hasText: /Primary|Secondary|Action|เริ่มทำควิซ/ });
     // count() does not wait: let the page stream past its loading skeleton first.
     await expect(buttons.first()).toBeVisible();
     const count = await buttons.count();
