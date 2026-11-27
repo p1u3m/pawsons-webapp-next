@@ -1,0 +1,201 @@
+"use client";
+
+import { useState, type CSSProperties } from "react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { FinchStrokeDefs, FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
+import { FinchMenu, FinchMenuButton, type MenuItem } from "./finch-menu";
+import { FINCH_THEMES, FinchFab, type FinchTabId } from "./finch-shared";
+
+export { FINCH_THEMES, FinchFab, type FinchTabId };
+
+export interface FinchTab {
+  id: FinchTabId;
+  href: string;
+  label: string;
+  emoji: FluentEmojiName;
+}
+
+export const FINCH_TABS: FinchTab[] = [
+  { id: "home", href: "/", label: "หน้าแรก", emoji: "house" },
+  { id: "characters", href: "/characters", label: "ตัวละคร", emoji: "paw_prints" },
+  { id: "houses", href: "/houses", label: "บ้าน", emoji: "school" },
+  { id: "contents", href: "/contents", label: "คอนเทนต์", emoji: "open_book" },
+  { id: "shop", href: "/shop", label: "ร้านค้า", emoji: "wrapped_gift" },
+  { id: "account", href: "/shop/orders", label: "บัญชี", emoji: "bust_in_silhouette" },
+];
+
+export type FinchAccount =
+  { state: "loading" } | { state: "out" } | { state: "in"; name: string; picture?: string | null };
+
+interface FinchNavProps {
+  active: FinchTabId;
+  account: FinchAccount;
+  /** Lab only: select a tab without leaving the page. Without it the tabs are real links. */
+  onSelect?: (id: FinchTabId) => void;
+  /** Colours of the bar; defaults to the section's own. A house page passes its house here. */
+  theme?: { bar: string; page: string };
+  /** Where each tab goes (the lab keeps its own copy of the site under /lab/finch). */
+  hrefs?: Partial<Record<FinchTabId, string>>;
+  /** Menu contents; without them the menu shows the lab's sample ones. */
+  menu?: { tiles?: MenuItem[]; more?: MenuItem[] };
+}
+
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
+function AccountPicture({ account, size }: { account: FinchAccount; size: number }) {
+  if (account.state !== "in") return <FluentEmoji name="bust_in_silhouette" size={size} />;
+  const style = { width: size, height: size } satisfies CSSProperties;
+  return (
+    <span
+      style={style}
+      className="grid shrink-0 place-items-center overflow-hidden rounded-full bg-(--finch-card) text-body-sm font-bold text-ink"
+    >
+      {account.picture ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={account.picture}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="size-full object-cover"
+        />
+      ) : (
+        <span aria-hidden="true">{account.name.slice(0, 1).toUpperCase()}</span>
+      )}
+    </span>
+  );
+}
+
+function tabLabel(tab: FinchTab, account: FinchAccount) {
+  if (tab.id !== "account") return tab.label;
+  return account.state === "out" ? "ล็อกอิน" : "บัญชี";
+}
+
+function TabItem({
+  tab,
+  active,
+  account,
+  layout,
+  onSelect,
+  href,
+}: {
+  href: string;
+  tab: FinchTab;
+  active: boolean;
+  account: FinchAccount;
+  layout: "stack" | "row";
+  onSelect?: (id: FinchTabId) => void;
+}) {
+  const className = cn(
+    "finch-tab group flex items-center justify-center rounded-(--finch-r-tile) font-semibold",
+    layout === "stack"
+      ? "min-h-16 w-full flex-col gap-0.5 px-0 pt-1.5 pb-1 text-caption whitespace-nowrap"
+      : "min-h-12 flex-row gap-2 px-4 text-body-sm",
+    active ? "bg-white/18 text-white" : "text-white hover:bg-white/10",
+    focus,
+  );
+  const inner = (
+    <>
+      <span className="finch-emoji grid place-items-center" data-active={active}>
+        {tab.id === "account" ? (
+          <AccountPicture account={account} size={layout === "stack" ? 30 : 26} />
+        ) : (
+          <FluentEmoji name={tab.emoji} size={layout === "stack" ? 32 : 26} />
+        )}
+      </span>
+      <span className="leading-[1.2]">{tabLabel(tab, account)}</span>
+    </>
+  );
+
+  if (onSelect) {
+    return (
+      <button
+        type="button"
+        onClick={() => onSelect(tab.id)}
+        aria-current={active ? "page" : undefined}
+        className={className}
+      >
+        {inner}
+      </button>
+    );
+  }
+  return (
+    <Link href={href} aria-current={active ? "page" : undefined} className={className}>
+      {inner}
+    </Link>
+  );
+}
+
+/**
+ * Finch-style navigation. Phones: a floating bar at the bottom, big colour emoji over a label,
+ * the active tab on a soft pill. md and up: the same tabs as a floating pill at the top.
+ * The bar takes its colour from the section (`--finch-bar`).
+ */
+export function FinchNav({
+  active,
+  account,
+  onSelect,
+  theme: themeProp,
+  hrefs,
+  menu,
+}: FinchNavProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const theme = themeProp ?? FINCH_THEMES[active];
+  const style = { "--finch-bar": theme.bar } as CSSProperties;
+  const items = FINCH_TABS.map((tab) => (
+    <li key={tab.id} className="flex-1 md:flex-none">
+      <TabItem
+        tab={tab}
+        active={tab.id === active}
+        account={account}
+        layout="stack"
+        href={hrefs?.[tab.id] ?? tab.href}
+        onSelect={onSelect}
+      />
+    </li>
+  ));
+  const rowItems = FINCH_TABS.map((tab) => (
+    <li key={tab.id}>
+      <TabItem
+        tab={tab}
+        active={tab.id === active}
+        account={account}
+        layout="row"
+        href={hrefs?.[tab.id] ?? tab.href}
+        onSelect={onSelect}
+      />
+    </li>
+  ));
+
+  return (
+    <>
+      <FinchStrokeDefs />
+      <nav
+        aria-label="Mobile Bottom Navigation"
+        style={style}
+        className="finch-bar fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] bg-(--finch-bar) px-2 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(0_0_0/0.16)] md:hidden"
+      >
+        <ul className="flex items-stretch">{items}</ul>
+      </nav>
+      <FinchMenuButton onClick={() => setMenuOpen(true)} className="fixed top-4 left-4 z-50" />
+      {menuOpen ? (
+        <FinchMenu
+          theme={theme}
+          onClose={() => setMenuOpen(false)}
+          onSelect={onSelect}
+          tiles={menu?.tiles}
+          more={menu?.more}
+        />
+      ) : null}
+      <nav
+        aria-label="Main Navigation"
+        style={style}
+        className="finch-bar pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center max-md:hidden"
+      >
+        <ul className="pointer-events-auto flex gap-1 rounded-full bg-(--finch-bar) p-1.5 shadow-[0_5px_0_rgb(0_0_0/0.18),0_10px_24px_rgb(0_0_0/0.16)]">
+          {rowItems}
+        </ul>
+      </nav>
+    </>
+  );
+}

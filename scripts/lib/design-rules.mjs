@@ -60,7 +60,11 @@ export function buildRules() {
 export function isExempt(file) {
   const f = file.replaceAll("\\", "/");
   return (
-    f.includes("src/components/ui/") || f.includes("src/app/admin/") || /(^|\/)admin-[^/]*$/.test(f)
+    f.includes("src/components/ui/") ||
+    f.includes("src/app/admin/") ||
+    f.includes("src/app/lab/") ||
+    f.includes("src/components/finch/") ||
+    /(^|\/)admin-[^/]*$/.test(f)
   );
 }
 

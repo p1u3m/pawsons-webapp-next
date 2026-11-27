@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { HideOnAdmin } from "@/components/navigation/hide-on-admin";
-import { SiteNav } from "@/components/navigation/site-nav";
+import { SiteShell } from "@/components/navigation/site-shell";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
@@ -38,11 +38,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           ข้ามไปเนื้อหา
         </a>
-        <SiteNav />
-        <main id="main">{children}</main>
-        <HideOnAdmin>
-          <SiteFooter />
-        </HideOnAdmin>
+        <SiteShell>
+          <main id="main">{children}</main>
+          <HideOnAdmin>
+            <SiteFooter />
+          </HideOnAdmin>
+        </SiteShell>
       </body>
     </html>
   );

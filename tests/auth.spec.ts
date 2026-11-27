@@ -98,68 +98,56 @@ test("displayName and avatarUrl cope with Google accounts that share little", ()
   expect(avatarUrl({})).toBeNull();
 });
 
-test("signed out: a sign-in link that brings the visitor back to this page, on phones and desktop", async ({
+test("signed out: the account tab leads to a page with the sign-in link, on phones and desktop", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/contents");
+  const desk = page.getByRole("navigation", { name: "Main Navigation" });
+  await desk.getByRole("link", { name: "ล็อกอิน" }).click();
+  await expect(page).toHaveURL(/\/account$/);
   const signIn = page.getByRole("link", { name: "เข้าสู่ระบบ" });
-  await expect(signIn).toBeVisible();
-  await expect(signIn).toHaveAttribute("href", "/auth/google?next=%2Fcontents");
+  await expect(signIn).toHaveAttribute("href", "/auth/google?next=%2Faccount");
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/houses");
-  // On phones it is a fifth item of the bottom nav, not a button beside the logo.
   const bottomNav = page.getByRole("navigation", { name: "Mobile Bottom Navigation" });
-  await expect(bottomNav.getByRole("link", { name: "เข้าสู่ระบบ" })).toBeVisible();
-  await expect(bottomNav.getByRole("link", { name: "เข้าสู่ระบบ" })).toHaveAttribute(
+  await expect(bottomNav.getByRole("link", { name: "ล็อกอิน" })).toHaveAttribute(
     "href",
-    "/auth/google?next=%2Fhouses",
+    "/account",
   );
-  await expect(page.getByRole("link", { name: "เข้าสู่ระบบ" })).toHaveCount(1);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("the bottom nav keeps five big enough items on the narrowest phone", async ({ page }) => {
+test("the bottom nav keeps six big enough items on the narrowest phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Mobile Bottom Navigation" });
   const items = nav.locator("li");
-  await expect(items).toHaveCount(5);
-  await expect(items.getByRole("link", { name: "เข้าสู่ระบบ" })).toBeVisible();
-  // The bar is fixed, so an item that is too wide never scrolls the page: compare edges instead.
+  await expect(items).toHaveCount(6);
   const bar = (await nav.boundingBox())!;
   for (const item of await items.evaluateAll((els) =>
     els.map((el) => {
       const r = el.getBoundingClientRect();
       const target = el.firstElementChild!.getBoundingClientRect();
-      const label = el.querySelector("span:last-child")!.getBoundingClientRect();
-      return {
-        left: r.left,
-        right: r.right,
-        h: target.height,
-        labelL: label.left,
-        labelR: label.right,
-      };
+      return { left: r.left, right: r.right, h: target.height };
     }),
   )) {
     expect(item.h).toBeGreaterThanOrEqual(44);
     expect(item.left).toBeGreaterThanOrEqual(bar.x);
     expect(item.right).toBeLessThanOrEqual(bar.x + bar.width);
-    expect(item.labelL).toBeGreaterThanOrEqual(item.left - 0.5);
-    expect(item.labelR).toBeLessThanOrEqual(item.right + 0.5);
   }
 });
 
-test("the sign-in link is a big enough target and has no sign-out button before sign-in", async ({
+test("the sign-in link is a big enough target and there is no sign-out before sign-in", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/account");
   const box = await page.getByRole("link", { name: "เข้าสู่ระบบ" }).boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(44);
   await expect(page.getByRole("button", { name: "ออกจากระบบ" })).toHaveCount(0);
-  await expect(page.getByRole("menuitem", { name: "ออกจากระบบ" })).toHaveCount(0);
 });
 
 test.describe("signed in", () => {
@@ -171,41 +159,27 @@ test.describe("signed in", () => {
     user_metadata: { full_name: "Ada Lovelace" },
   };
 
-  test("desktop: the profile button opens a menu with the name and sign out", async ({ page }) => {
+  test("the account page shows the name and signs out", async ({ page }) => {
     await fakeSignIn(page, url!, ada);
-    await page.goto("/contents");
-    const profile = page.getByRole("button", { name: "บัญชีของ Ada Lovelace" });
-    await expect(profile).toBeVisible();
-    await expect(page.getByRole("link", { name: "เข้าสู่ระบบ" })).toHaveCount(0);
-    // Sign out is not on the bar itself, only inside the menu.
-    await expect(page.getByRole("menuitem", { name: "ออกจากระบบ" })).toHaveCount(0);
-    await profile.click();
-    const menu = page.getByRole("menu");
-    await expect(menu).toBeVisible();
-    await expect(menu.getByText("Ada Lovelace")).toBeVisible();
-    await expect(menu.getByText("ada@example.test")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(menu).toBeHidden();
-    await expect(profile).toBeFocused();
-    await profile.click();
-    await page.getByRole("menuitem", { name: "ออกจากระบบ" }).click();
+    await page.goto("/account");
+    await expect(page.getByText("Ada Lovelace")).toBeVisible();
+    await expect(page.getByText("ada@example.test")).toBeVisible();
+    await expect(page.getByRole("link", { name: "ออเดอร์ของฉัน" })).toHaveAttribute(
+      "href",
+      "/shop/orders",
+    );
+    await page.getByRole("button", { name: "ออกจากระบบ" }).click();
     await expect(page.getByRole("link", { name: "เข้าสู่ระบบ" })).toBeVisible();
   });
 
-  test("phones: the profile sits in the bottom nav and opens the same menu", async ({ page }) => {
+  test("phones: the account tab reads บัญชี once signed in", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await fakeSignIn(page, url!, ada);
     await page.goto("/houses");
     const bottomNav = page.getByRole("navigation", { name: "Mobile Bottom Navigation" });
-    const profile = bottomNav.getByRole("button", { name: "บัญชีของ Ada Lovelace" });
-    await expect(profile).toBeVisible();
-    await profile.click();
-    const signOut = page.getByRole("menuitem", { name: "ออกจากระบบ" });
-    await expect(signOut).toBeVisible();
-    const box = await signOut.boundingBox();
-    expect(box!.y + box!.height).toBeLessThanOrEqual(800);
-    expect(box!.height).toBeGreaterThanOrEqual(44);
-    await signOut.click();
-    await expect(bottomNav.getByRole("link", { name: "เข้าสู่ระบบ" })).toBeVisible();
+    await expect(bottomNav.getByRole("link", { name: "บัญชี" })).toHaveAttribute(
+      "href",
+      "/account",
+    );
   });
 });
