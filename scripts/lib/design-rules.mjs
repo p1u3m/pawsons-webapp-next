@@ -62,7 +62,6 @@ export function isExempt(file) {
   return (
     f.includes("src/components/ui/") ||
     f.includes("src/app/admin/") ||
-    f.includes("src/app/lab/") ||
     f.includes("src/components/finch/") ||
     /(^|\/)admin-[^/]*$/.test(f)
   );

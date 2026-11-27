@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { BackButton, ChipLink } from "@/components/paper-ui";
 import { Card, CardLink } from "@/components/card";
 import { Keywords } from "@/components/character-ui";
@@ -132,6 +133,8 @@ function Swatches({ list }: { list: string[] }) {
 }
 
 export default function DesignPage() {
+  // A test fixture for the dev server only: production answers 404.
+  if (process.env.NODE_ENV === "production") notFound();
   const clover = houses[1];
   return (
     <div className="wrap grid gap-12 pt-6 pb-16 md:pt-10">
