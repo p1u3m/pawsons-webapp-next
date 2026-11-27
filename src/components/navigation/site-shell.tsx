@@ -30,7 +30,7 @@ const TILES: MenuItem[] = [
  * section (or the house, on a house page). It also hands those colours down as tokens, so the
  * buttons, chips and cards written before the redesign take them without changing: the "sun"
  * accent becomes the house or section colour, and the page and card surfaces warm up.
- * /admin and /lab keep their own frames.
+ * /admin keeps its own frame.
  */
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
