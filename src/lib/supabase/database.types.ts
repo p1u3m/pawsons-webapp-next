@@ -8,6 +8,87 @@ export type Database = {
   };
   public: {
     Tables: {
+      collect_events: {
+        Row: {
+          character_type: string;
+          content_id: number | null;
+          created_at: string;
+          day: string;
+          id: number;
+          kind: string;
+          user_id: string;
+        };
+        Insert: {
+          character_type: string;
+          content_id?: number | null;
+          created_at?: string;
+          day: string;
+          id?: never;
+          kind: string;
+          user_id: string;
+        };
+        Update: {
+          character_type?: string;
+          content_id?: number | null;
+          created_at?: string;
+          day?: string;
+          id?: never;
+          kind?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "collect_events_content_id_fkey";
+            columns: ["content_id"];
+            isOneToOne: false;
+            referencedRelation: "contents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collect_events_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      collectibles: {
+        Row: {
+          character_type: string;
+          description: string | null;
+          icon: string;
+          id: string;
+          image_url: string | null;
+          name: string | null;
+          rule: string;
+          rule_value: number | null;
+          slot: number;
+        };
+        Insert: {
+          character_type: string;
+          description?: string | null;
+          icon: string;
+          id: string;
+          image_url?: string | null;
+          name?: string | null;
+          rule: string;
+          rule_value?: number | null;
+          slot: number;
+        };
+        Update: {
+          character_type?: string;
+          description?: string | null;
+          icon?: string;
+          id?: string;
+          image_url?: string | null;
+          name?: string | null;
+          rule?: string;
+          rule_value?: number | null;
+          slot?: number;
+        };
+        Relationships: [];
+      };
       content_categories: {
         Row: {
           label: string;
@@ -114,6 +195,39 @@ export type Database = {
           value?: number;
         };
         Relationships: [];
+      };
+      member_collectibles: {
+        Row: {
+          collectible_id: string;
+          earned_at: string;
+          user_id: string;
+        };
+        Insert: {
+          collectible_id: string;
+          earned_at?: string;
+          user_id: string;
+        };
+        Update: {
+          collectible_id?: string;
+          earned_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "member_collectibles_collectible_id_fkey";
+            columns: ["collectible_id"];
+            isOneToOne: false;
+            referencedRelation: "collectibles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "member_collectibles_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       profiles: {
         Row: {
@@ -428,6 +542,35 @@ export type Database = {
       admin_ship_order: {
         Args: { p_carrier: string; p_order_id: string; p_tracking: string };
         Returns: undefined;
+      };
+      collect_record: {
+        Args: { character_type?: string; content_id?: number; kind: string };
+        Returns: {
+          character_type: string;
+          description: string | null;
+          icon: string;
+          id: string;
+          image_url: string | null;
+          name: string | null;
+          rule: string;
+          rule_value: number | null;
+          slot: number;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "collectibles";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      collect_sync: {
+        Args: never;
+        Returns: {
+          collectible_id: string;
+          current: number;
+          earned_at: string;
+          target: number;
+        }[];
       };
       shop_attach_session: {
         Args: { p_order_id: string; p_session_id: string; p_url: string };
