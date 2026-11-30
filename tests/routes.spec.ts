@@ -11,8 +11,8 @@ const routes = [
   "/results/infp",
   "/results/esfp",
   "/share/infp",
-  "/collection",
-  "/collection/infp",
+  "/collectibles",
+  "/collectibles/infp",
 ];
 
 test("every public route renders at four widths with one h1 and no sideways scroll", async ({
@@ -44,7 +44,7 @@ test("not-found pages keep the navigation and a way home", async ({ page }) => {
     "/characters/nope",
     "/houses/nope",
     "/results/nope",
-    "/collection/nope",
+    "/collectibles/nope",
   ]) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(404);

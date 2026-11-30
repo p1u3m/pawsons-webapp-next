@@ -114,7 +114,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
         <section aria-labelledby="collection-title" className="grid gap-6 pb-12 md:pb-16">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SectionTitle id="collection-title">สมุดสะสม</SectionTitle>
-            <ChipLink href={`/collection/${c.type.toLowerCase()}`}>
+            <ChipLink href={`/collectibles/${c.type.toLowerCase()}`}>
               ดูทั้งหมด
               <ArrowRightIcon size={16} aria-hidden="true" />
             </ChipLink>

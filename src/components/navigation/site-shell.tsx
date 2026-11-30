@@ -20,7 +20,7 @@ const HREFS: Record<FinchTabId, string> = {
 
 const TILES: MenuItem[] = [
   { label: "ทำควิซ", href: "/quiz", emoji: "crystal_ball" },
-  { label: "สมุดสะสม", href: "/collection", emoji: "open_book" },
+  { label: "สมุดสะสม", href: "/collectibles", emoji: "open_book" },
   { label: "ออเดอร์ของฉัน", href: "/shop/orders", emoji: "package" },
   { label: "ตะกร้า", href: "/shop/cart", emoji: "shopping_cart" },
   { label: "ดูผลตัวอย่าง", href: "/results/infp", emoji: "envelope" },

@@ -47,7 +47,7 @@ test("a member who finishes the quiz sees the new item toast on the result page"
   await expect(toast.getByText("ได้ของใหม่")).toBeVisible();
   await expect(toast.getByRole("link", { name: "ดูสมุด" })).toHaveAttribute(
     "href",
-    /^\/collection\/[a-z]{4}$/,
+    /^\/collectibles\/[a-z]{4}$/,
   );
   await toast.getByRole("button", { name: "ปิด" }).click();
   await expect(toast).toHaveCount(0);

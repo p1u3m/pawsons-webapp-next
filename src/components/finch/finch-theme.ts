@@ -27,7 +27,7 @@ export function resolveFinchTheme(pathname: string, base = ""): FinchPageTheme {
   } else if (section === "houses") {
     tab = "houses";
     house = houses.find((h) => h.id === id)?.id ?? null;
-  } else if (section === "collection") {
+  } else if (section === "collectibles") {
     // The books belong to the account; one character's book wears that character's house.
     tab = "account";
     house = (id && getCharacter(id)?.house.id) || null;

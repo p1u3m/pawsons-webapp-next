@@ -15,7 +15,7 @@ const TOTAL = characters.length * SLOTS_PER_BOOK;
 export function CollectionOverview() {
   const { status, slots, refresh } = useCollection();
 
-  if (status === "guest") return <SignInCard next="/collection" />;
+  if (status === "guest") return <SignInCard next="/collectibles" />;
   if (status === "error") return <BookError onRetry={refresh} />;
 
   const ready = status === "ready";
@@ -28,7 +28,7 @@ export function CollectionOverview() {
         return (
           <li key={c.type} style={houseVars(c.house)}>
             <FinchLinkCard
-              href={`/collection/${c.type.toLowerCase()}`}
+              href={`/collectibles/${c.type.toLowerCase()}`}
               className="grid justify-items-center gap-2 p-4 text-center"
             >
               <span className="grid aspect-square w-4/5 place-items-center rounded-tile bg-(--band)">

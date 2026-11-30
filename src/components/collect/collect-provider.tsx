@@ -84,7 +84,7 @@ function NewItemToast({ item, onClose }: { item: Collectible; onClose: () => voi
         <p className="text-body-sm text-ink-muted">ได้ของใหม่!</p>
         <p className="truncate text-body text-ink">{title}</p>
         <Link
-          href={`/collection/${item.character_type.toLowerCase()}`}
+          href={`/collectibles/${item.character_type.toLowerCase()}`}
           className="text-body-sm text-ink underline"
           onClick={onClose}
         >

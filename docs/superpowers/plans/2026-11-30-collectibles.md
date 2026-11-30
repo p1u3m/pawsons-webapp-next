@@ -28,7 +28,7 @@
 2. A member reloads a post, or reads it again the next day. The read count does not double, but the day count does go up. (Task 1 test.)
 3. A network failure or a lost session during recording leaves the quiz still navigating, and the read page shows no error. (Task 3 test: route the RPC to a 500, and navigation still happens.)
 4. A post is deleted after it was read: `content_id` becomes null, and that member's earned items stay. (Task 1 test.)
-5. A visitor who is not signed in on `/collection/infp` sees the sign-in card with `next=/collection/infp`, and the page makes no RPC request. (Task 4 test.)
+5. A visitor who is not signed in on `/collectibles/infp` sees the sign-in card with `next=/collectibles/infp`, and the page makes no RPC request. (Task 4 test.)
 
 ---
 
@@ -182,7 +182,7 @@
     - It swallows every error.
     - It gives up after 1500 ms, so the quiz never waits longer than that.
     - Each item it returns is queued to the toast.
-  - The toast is a fixed `role="status"` cream card in the Finch style. It shows `ได้ของใหม่!`, the `CollectIcon` (earned) and `slotTitle`, with a link `ดูสมุด` to `/collection/<type lower>`. It closes itself after 5 s and has a close button labelled `ปิด`. Because the provider lives in the layout, it survives the quiz's client navigation to `/results/[type]`.
+  - The toast is a fixed `role="status"` cream card in the Finch style. It shows `ได้ของใหม่!`, the `CollectIcon` (earned) and `slotTitle`, with a link `ดูสมุด` to `/collectibles/<type lower>`. It closes itself after 5 s and has a close button labelled `ปิด`. Because the provider lives in the layout, it survives the quiz's client navigation to `/results/[type]`.
   - `ReadTracker({ contentId })` calls `record('read', { contentId })` once, after the page has been visible for 4000 ms (it pauses while `document.visibilityState !== 'visible'`). It renders nothing.
 
 - [ ] **Step 1: Write `tests/collect-record.spec.ts`.** It skips without env, and sets up `createTestUser` + `signInBrowser` in `beforeEach` and `deleteTestUser` in `afterEach`.
@@ -204,13 +204,13 @@
 **Files:**
 - Create: `src/components/collect/book.tsx` (`"use client"`: `CollectionBook`, `SlotTile`, `SlotDialog`, `SignInCard`)
 - Create: `src/components/collect/book-styles.ts` (class constants, not a client file)
-- Create: `src/app/collection/page.tsx`, `src/app/collection/collection-overview.tsx` (client)
-- Create: `src/app/collection/[type]/page.tsx`
+- Create: `src/app/collectibles/page.tsx`, `src/app/collectibles/collection-overview.tsx` (client)
+- Create: `src/app/collectibles/[type]/page.tsx`
 - Create: `src/components/collect/character-collection.tsx` (client: the strip on the character page)
 - Modify: `src/app/characters/[type]/page.tsx` (add a section after the "รู้จัก" section at line ~106)
-- Modify: `src/app/account/account-view.tsx:103` (a `Row emoji=… label="สมุดสะสม" href="/collection"` above the orders row, using an existing `FluentEmojiName`)
+- Modify: `src/app/account/account-view.tsx:103` (a `Row emoji=… label="สมุดสะสม" href="/collectibles"` above the orders row, using an existing `FluentEmojiName`)
 - Modify: `scripts/check-design.allow.json` only if a deliberate arbitrary value is needed
-- Test: `tests/collection.spec.ts`
+- Test: `tests/collectibles.spec.ts`
 
 **Interfaces:**
 - Consumes: `useCollection`, `Slot`, `slotHint`, `slotTitle`, `CollectIcon` (Task 2), `characters`/`getCharacter`/`houseVars` (existing), `FinchCard`/`FinchTitle`/`finchButton`.
@@ -224,24 +224,24 @@
     - soon: a dashed `border-line-strong` and a `LockIcon` with the text `เร็ว ๆ นี้`.
   - Each tile is a `<button>` whose accessible name is `${slotTitle} ${state label}` (`ได้แล้ว` / `ยังไม่ได้` / `เร็ว ๆ นี้`). It opens `SlotDialog`, a native `<dialog>` with the title, the description, the hint or earned date, and for locked read rules a link `ไปอ่านเรื่องของ {name}` to `/contents?character=<type>`. Check the actual filter param in `contents-browser.tsx` and use it, falling back to the character page if there is none.
   - `SignInCard({ next })` shows the `Chibi`, `เข้าสู่ระบบเพื่อเริ่มสะสม`, one line of explanation, and `finchButton("accent")` linking to `/auth/google?next=${encodeURIComponent(next)}`.
-  - `/collection` has the metadata title `สมุดสะสม` and a static shell. The client overview shows the total `n/192` and 16 `FinchLinkCard`s (Chibi, name, `n/12`) linking to `/collection/<type lower>`.
-  - `/collection/[type]` has `generateStaticParams` (16 lower-case types), `dynamicParams = false`, `BackButton` to `/collection` and the full `CollectionBook`.
-  - The character page section is titled `สมุดสะสม`. It renders `CharacterCollection` with `limit={3}` and a link `ดูทั้งหมด` to `/collection/<type>`.
+  - `/collectibles` has the metadata title `สมุดสะสม` and a static shell. The client overview shows the total `n/192` and 16 `FinchLinkCard`s (Chibi, name, `n/12`) linking to `/collectibles/<type lower>`.
+  - `/collectibles/[type]` has `generateStaticParams` (16 lower-case types), `dynamicParams = false`, `BackButton` to `/collectibles` and the full `CollectionBook`.
+  - The character page section is titled `สมุดสะสม`. It renders `CharacterCollection` with `limit={3}` and a link `ดูทั้งหมด` to `/collectibles/<type>`.
   - Every collection view shows `SignInCard` for visitors who are not signed in and the all-silhouette grid while loading.
 
-- [ ] **Step 1: Write `tests/collection.spec.ts`.**
-  - Visitor not signed in at `/collection/infp`: `getByRole('link', { name: 'เข้าสู่ระบบ' })` has an href containing `next=%2Fcollection%2Finfp`, there is no `getByRole('button', { name: /ยังไม่ได้/ })`, and there is no request to `/rpc/`.
+- [ ] **Step 1: Write `tests/collectibles.spec.ts`.**
+  - Visitor not signed in at `/collectibles/infp`: `getByRole('link', { name: 'เข้าสู่ระบบ' })` has an href containing `next=%2Fcollectibles%2Finfp`, there is no `getByRole('button', { name: /ยังไม่ได้/ })`, and there is no request to `/rpc/`.
   - Visitor not signed in at `/characters/infp`: the section `สมุดสะสม` shows the sign-in card.
-  - Signed in (test user) at `/collection/infp`: 12 slot buttons. The one named `/ได้แล้ว/` (the welcome gift, slot 9) is present, and 3 are named `/เร็ว ๆ นี้/`. Clicking slot 2 opens a dialog containing `อ่านเรื่องของ`.
-  - Signed in at `/collection`: the text `16/192` (the 16 welcome gifts) and 16 links to `/collection/`.
+  - Signed in (test user) at `/collectibles/infp`: 12 slot buttons. The one named `/ได้แล้ว/` (the welcome gift, slot 9) is present, and 3 are named `/เร็ว ๆ นี้/`. Clicking slot 2 opens a dialog containing `อ่านเรื่องของ`.
+  - Signed in at `/collectibles`: the text `16/192` (the 16 welcome gifts) and 16 links to `/collectibles/`.
   - Signed in at `/characters/infp`: 3 slot buttons and a link `ดูทั้งหมด`.
-  - `PW_PROD=1` only: `GET /collection/zzzz` answers 404.
+  - `PW_PROD=1` only: `GET /collectibles/zzzz` answers 404.
 
-- [ ] **Step 2: Run it.** Expected: FAIL (404 on `/collection`).
+- [ ] **Step 2: Run it.** Expected: FAIL (404 on `/collectibles`).
 
 - [ ] **Step 3: Implement the components, the pages and the two modifications** to the interfaces above.
 
-- [ ] **Step 4: Run the test.** Expected: PASS. Also run `npx playwright test tests/characters.spec.ts tests/routes.spec.ts tests/auth.spec.ts`. Expected: PASS. If `routes.spec.ts` lists routes, add `/collection` there.
+- [ ] **Step 4: Run the test.** Expected: PASS. Also run `npx playwright test tests/characters.spec.ts tests/routes.spec.ts tests/auth.spec.ts`. Expected: PASS. If `routes.spec.ts` lists routes, add `/collectibles` there.
 
 - [ ] **Step 5: Check by eye** in the preview at phone width (375) and desktop. The silhouettes must read as shapes, not blanks. The house colour follows each character.
 
@@ -249,7 +249,7 @@
 
 ### Task 5: Full checks
 
-- [ ] **Step 1: Run the checks.** Run `npm run typecheck`, `npm run check:design`, `npm run test:scripts`, `npx prettier --check src tests scripts` and `npm run build`. Expected: all clean. The build output lists `/characters/[type]` and `/contents/[id]` as static/SSG (not `ƒ`), and `/collection/[type]` as SSG.
+- [ ] **Step 1: Run the checks.** Run `npm run typecheck`, `npm run check:design`, `npm run test:scripts`, `npx prettier --check src tests scripts` and `npm run build`. Expected: all clean. The build output lists `/characters/[type]` and `/contents/[id]` as static/SSG (not `ƒ`), and `/collectibles/[type]` as SSG.
 - [ ] **Step 2: Run the full suite.** Run `npm test`. Expected: PASS (the tests that use the database skip without `.env.local`).
-- [ ] **Step 3: Check the 404.** Run `PW_PROD=1` against `next start -p 3100` for `tests/collection.spec.ts`. Expected: the 404 test passes.
+- [ ] **Step 3: Check the 404.** Run `PW_PROD=1` against `next start -p 3100` for `tests/collectibles.spec.ts`. Expected: the 404 test passes.
 - [ ] **Step 4: Commit any fixes.**

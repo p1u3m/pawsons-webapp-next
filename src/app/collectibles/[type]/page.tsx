@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
 
   return (
     <FinchPage style={houseVars(c.house)} className="md:max-w-xl">
-      <BackButton href="/collection" label="กลับไปสมุดสะสมทั้งหมด" />
+      <BackButton href="/collectibles" label="กลับไปสมุดสะสมทั้งหมด" />
       <FinchTitle hint={`ของสะสม 12 ชิ้นของ ${c.name} แตะที่ช่องเพื่อดูวิธีเก็บ`}>
         สมุดสะสม
       </FinchTitle>
