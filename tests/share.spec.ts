@@ -41,14 +41,14 @@ test("the story card downloads as a 1080x1920 PNG named after the friend", async
   expect(bytes.subarray(1, 4).toString("ascii")).toBe("PNG");
   expect(bytes.readUInt32BE(16)).toBe(1080);
   expect(bytes.readUInt32BE(20)).toBe(1920);
-  await expect(page.getByRole("status")).toContainText("บันทึกการ์ดแล้ว");
+  await expect(page.getByRole("status").filter({ hasText: "บันทึกการ์ดแล้ว" })).toBeVisible();
 });
 
 test("a failed card shows a calm Thai message and the button works again", async ({ page }) => {
   await page.route("**/characters/06_INFP.png", (route) => route.abort());
   await page.goto("/share/infp");
   await page.getByRole("button", { name: "ดาวน์โหลด Story Card" }).click();
-  await expect(page.getByRole("status")).toContainText("สร้างการ์ดไม่สำเร็จ");
+  await expect(page.getByRole("status").filter({ hasText: "สร้างการ์ดไม่สำเร็จ" })).toBeVisible();
   await expect(page.getByRole("button", { name: "ดาวน์โหลด Story Card" })).toBeEnabled();
 });
 
@@ -98,7 +98,7 @@ test("when the phone refuses to share, the card is downloaded instead", async ({
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "แชร์การ์ด" }).click();
   expect((await download).suggestedFilename()).toBe("pawsons-kumo-story.png");
-  await expect(page.getByRole("status")).toContainText("บันทึกการ์ดแล้ว");
+  await expect(page.getByRole("status").filter({ hasText: "บันทึกการ์ดแล้ว" })).toBeVisible();
 });
 
 test("share is called straight from the click once the card is ready", async ({ page }) => {
@@ -121,6 +121,6 @@ test("share is called straight from the click once the card is ready", async ({ 
     "true",
   );
   await page.getByRole("button", { name: "แชร์การ์ด" }).click();
-  await expect(page.getByRole("status")).toContainText("แชร์การ์ดแล้ว");
+  await expect(page.getByRole("status").filter({ hasText: "แชร์การ์ดแล้ว" })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { shared: number }).shared)).toBe(1);
 });

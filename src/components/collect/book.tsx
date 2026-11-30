@@ -169,7 +169,7 @@ export function SlotDialog({
       }}
       className={dialogClass}
     >
-      <div className="grid justify-items-center gap-3 text-center">
+      <div className="grid justify-items-center gap-3 p-6 text-center">
         <button
           type="button"
           aria-label="ปิด"

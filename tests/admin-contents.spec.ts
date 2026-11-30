@@ -27,7 +27,7 @@ test("an admin writes, edits and deletes a post", async ({ page, context }) => {
 
   await expect(page).toHaveURL(/\/admin\/contents\/\d+\?saved=1$/);
   const id = Number(new URL(page.url()).pathname.split("/").pop());
-  await expect(page.getByRole("status")).toContainText("บันทึกแล้ว");
+  await expect(page.getByRole("status").filter({ hasText: "บันทึกแล้ว" })).toBeVisible();
 
   await page.goto(`/contents/${id}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(title);

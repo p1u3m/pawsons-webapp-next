@@ -49,7 +49,7 @@ test("an admin ships a paid order and the member sees the parcel number", async 
   await page.getByLabel("ขนส่ง").fill("Kerry");
   await page.getByLabel("เลขพัสดุ").fill("TH123");
   await page.getByRole("button", { name: "บันทึกการจัดส่ง" }).click();
-  await expect(page.getByRole("status")).toContainText("บันทึกการจัดส่งแล้ว");
+  await expect(page.getByRole("status").filter({ hasText: "บันทึกการจัดส่งแล้ว" })).toBeVisible();
   await expect(page.getByTestId("order-badge")).toHaveText("จัดส่งแล้ว");
 
   const { data } = await adminClient()!

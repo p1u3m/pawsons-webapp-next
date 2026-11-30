@@ -44,7 +44,7 @@ test("a member who finishes the quiz sees the new item toast on the result page"
   await takeQuiz(page);
   await expect(page).toHaveURL(/\/results\/[a-z]{4}$/);
   const toast = page.getByRole("status").filter({ hasText: "ได้ของใหม่" });
-  await expect(toast).toBeVisible();
+  await expect(toast.getByText("ได้ของใหม่")).toBeVisible();
   await expect(toast.getByRole("link", { name: "ดูสมุด" })).toHaveAttribute(
     "href",
     /^\/collection\/[a-z]{4}$/,
@@ -60,7 +60,7 @@ test("a member who reads a post for a while earns the first read item", async ({
   const id = Number(href.split("/").pop());
   await first.click();
   await expect(page).toHaveURL(new RegExp(`${href}$`));
-  await expect(page.getByRole("status").filter({ hasText: "ได้ของใหม่" })).toBeVisible({
+  await expect(page.getByRole("status").getByText("ได้ของใหม่")).toBeVisible({
     timeout: 15_000,
   });
 
@@ -90,5 +90,5 @@ test("a failing record call never stops the quiz", async ({ page }) => {
   await page.route("**/rpc/collect_record", (route) => route.fulfill({ status: 500 }));
   await takeQuiz(page);
   await expect(page).toHaveURL(/\/results\/[a-z]{4}$/);
-  await expect(page.getByRole("status").filter({ hasText: "ได้ของใหม่" })).toHaveCount(0);
+  await expect(page.getByRole("status").getByText("ได้ของใหม่")).toHaveCount(0);
 });

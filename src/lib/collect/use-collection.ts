@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth/use-auth";
 import { createClient } from "@/lib/supabase/client";
+import { useCollect } from "@/components/collect/collect-provider";
 import { buildSlots, type Slot } from "./types";
 
 type Status = "loading" | "guest" | "ready" | "error";
@@ -16,13 +17,14 @@ export function useCollection(): {
   const supabase = useMemo(() => createClient(), []);
   const { user, loading } = useAuth();
   const userId = user?.id;
+  const { version } = useCollect();
   const [tick, setTick] = useState(0);
   const [loaded, setLoaded] = useState<{
     key: string;
     status: "ready" | "error";
     slots: Map<string, Slot[]>;
   } | null>(null);
-  const key = `${userId ?? ""}:${tick}`;
+  const key = `${userId ?? ""}:${tick}:${version}`;
 
   useEffect(() => {
     if (loading || !userId || !supabase) return;

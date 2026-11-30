@@ -12,11 +12,13 @@ import { CollectIcon } from "./collect-icon";
 
 type RecordArgs = { characterType?: string; contentId?: number };
 type CollectApi = {
+  /** Goes up whenever record returns new items, so the book can refetch. */
+  version: number;
   /** Records one activity for a signed-in member. Never throws and never waits past 1.5 s. */
   record(kind: "quiz_result" | "read", args: RecordArgs): Promise<void>;
 };
 
-const CollectContext = createContext<CollectApi>({ record: async () => {} });
+const CollectContext = createContext<CollectApi>({ version: 0, record: async () => {} });
 
 export const useCollect = () => useContext(CollectContext);
 
@@ -25,6 +27,7 @@ const TOAST_MS = 5000;
 
 export function CollectProvider({ children }: { children: React.ReactNode }) {
   const [queue, setQueue] = useState<Collectible[]>([]);
+  const [version, setVersion] = useState(0);
 
   const record = useCallback<CollectApi["record"]>(async (kind, args) => {
     const work = (async () => {
@@ -40,6 +43,7 @@ export function CollectProvider({ children }: { children: React.ReactNode }) {
         });
         if (error || !items?.length) return;
         setQueue((q) => [...q, ...items]);
+        setVersion((v) => v + 1);
       } catch {
         // Recording is a bonus; it must never get in the way.
       }
@@ -47,7 +51,7 @@ export function CollectProvider({ children }: { children: React.ReactNode }) {
     await Promise.race([work, new Promise<void>((done) => setTimeout(done, GIVE_UP_MS))]);
   }, []);
 
-  const api = useMemo(() => ({ record }), [record]);
+  const api = useMemo(() => ({ version, record }), [version, record]);
   const current = queue[0];
   const closeCurrent = useCallback(() => setQueue((q) => q.slice(1)), []);
 
@@ -60,7 +64,9 @@ export function CollectProvider({ children }: { children: React.ReactNode }) {
   return (
     <CollectContext.Provider value={api}>
       {children}
-      {current && <NewItemToast item={current} onClose={closeCurrent} />}
+      <div role="status" aria-live="polite">
+        {current && <NewItemToast item={current} onClose={closeCurrent} />}
+      </div>
     </CollectContext.Provider>
   );
 }
@@ -70,7 +76,6 @@ function NewItemToast({ item, onClose }: { item: Collectible; onClose: () => voi
   const title = slotTitle({ item, state: "earned", current: 0, target: 0, earnedAt: null });
   return (
     <div
-      role="status"
       style={character ? houseVars(character.house) : undefined}
       className="fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] left-4 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-card-sm border border-line bg-cream p-4 shadow-card md:right-6 md:bottom-6 md:left-auto md:mx-0"
     >

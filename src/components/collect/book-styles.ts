@@ -41,4 +41,4 @@ export const counterPill =
   "inline-flex min-h-8 items-center rounded-full bg-(--house-ink) px-3 text-body-sm font-bold text-cream";
 
 export const dialogClass =
-  "m-auto w-[min(100%-32px,420px)] rounded-card bg-cream p-6 text-ink shadow-card backdrop:bg-ink/40";
+  "m-auto w-[min(100%-32px,420px)] rounded-card bg-cream text-ink shadow-card backdrop:bg-ink/40";

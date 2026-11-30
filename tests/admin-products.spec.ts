@@ -38,7 +38,7 @@ test("an admin adds a product with a picture, edits its stock and the shop shows
   await page.getByRole("button", { name: "บันทึก" }).click();
 
   await expect(page).toHaveURL(`/admin/products/${slug}?saved=1`);
-  await expect(page.getByRole("status")).toContainText("บันทึกแล้ว");
+  await expect(page.getByRole("status").filter({ hasText: "บันทึกแล้ว" })).toBeVisible();
   const { data: created } = await adminClient()!
     .from("shop_products")
     .select("price_satang,stock_qty,character_type,image_path,active")
@@ -65,7 +65,7 @@ test("an admin adds a product with a picture, edits its stock and the shop shows
     })
     .toBe(7);
   await expect(page.getByRole("button", { name: "บันทึก" })).toBeEnabled();
-  await expect(page.getByRole("status")).toContainText("บันทึกแล้ว");
+  await expect(page.getByRole("status").filter({ hasText: "บันทึกแล้ว" })).toBeVisible();
 
   // A new main picture replaces the old file in Storage instead of leaving it behind.
   const first = created!.image_path!;
