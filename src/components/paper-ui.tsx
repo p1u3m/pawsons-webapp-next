@@ -1,34 +1,12 @@
 import Link from "next/link";
-import { CaretLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
-import { floatingButton, floatingSpot } from "@/components/finch/finch-shared";
 import { cn } from "@/lib/utils";
+
+export { BackButton } from "./back-button";
 
 /** Round cream button with an ink-blue icon (carousel arrows). */
 export const roundButton =
   "grid size-[46px] shrink-0 place-items-center rounded-full bg-cream text-navy press [--depth:3px]";
-
-/** The back button of a detail page: it floats beside the menu button and stays while the page scrolls. */
-export function BackButton({
-  href,
-  label,
-  className,
-}: {
-  href: string;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(floatingButton, floatingSpot.back, className)}
-      aria-label={label}
-      title={label}
-    >
-      <CaretLeftIcon size={26} weight="bold" aria-hidden="true" />
-    </Link>
-  );
-}
 
 /** Small cream chip link on a ledge (filters, "see all"). */
 export function ChipLink({ className, ...props }: ComponentProps<typeof Link>) {
