@@ -173,8 +173,8 @@ begin
   assert n2 = 1, 'admin update changes 1 row';
   execute 'reset role';
 
-  -- deleting a post keeps what A earned
-  delete from public.contents where id = p[1];
+  -- deleting two posts A read on the same day works and keeps what A earned
+  delete from public.contents where id in (p[1], p[2]);
   assert (select count(*) from public.member_collectibles where user_id = a) = n, 'earned stays after post delete';
 
   raise exception 'TEST_OK';
