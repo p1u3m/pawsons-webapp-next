@@ -19,6 +19,11 @@ test("a member syncs 192 rows, gets the signup gifts and earns a quiz result", a
   const user = await createTestUser();
   try {
     const { client } = await signedInClient(user);
+    const rec = await client.rpc("collect_record", { kind: "quiz_result", character_type: "ISTP" });
+    expect(rec.error).toBeNull();
+    expect(rec.data).toHaveLength(1);
+    expect(rec.data?.[0]).toMatchObject({ id: "istp-01" });
+
     const sync = await client.rpc("collect_sync");
     expect(sync.error).toBeNull();
     expect(sync.data).toHaveLength(192);
@@ -26,11 +31,6 @@ test("a member syncs 192 rows, gets the signup gifts and earns a quiz result", a
       (row) => row.collectible_id.endsWith("-09") && row.earned_at,
     );
     expect(gifts).toHaveLength(16);
-
-    const rec = await client.rpc("collect_record", { kind: "quiz_result", character_type: "ISTP" });
-    expect(rec.error).toBeNull();
-    expect(rec.data).toHaveLength(1);
-    expect(rec.data?.[0]).toMatchObject({ id: "istp-01" });
   } finally {
     await deleteTestUser(user);
   }

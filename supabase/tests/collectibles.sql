@@ -60,9 +60,11 @@ begin
     raise exception 'direct member_collectibles insert allowed';
   exception when insufficient_privilege then null; end;
 
-  -- the signup gifts (-09) are awarded by the first call of any kind, so take them first
+  -- a fresh member's first record call returns only infp-01 and awards no signup gift
+  assert (select array_agg(id) from public.collect_record('quiz_result', 'INFP')) = array['infp-01'], 'quiz earns exactly 01';
+  assert not exists (select 1 from public.member_collectibles where collectible_id like '%-09'), 'record awards no -09';
   perform * from public.collect_sync();
-  assert (select array_agg(id) from public.collect_record('quiz_result', 'INFP')) = array['infp-01'], 'quiz earns 01';
+  assert (select count(*) from public.member_collectibles where collectible_id like '%-09') = 16, 'sync awards all -09';
   assert (select count(*) from public.collect_record('quiz_result', 'INFP')) = 0, 'same-day repeat returns nothing';
   assert (select array_agg(id) from public.collect_record('quiz_result', 'ENTP')) = array['entp-01'], 'ENTP quiz';
 
@@ -125,10 +127,23 @@ begin
   exception when sqlstate '22023' then null; end;
 
   -- member cannot edit the catalogue
+  -- the post decides the type, not the argument
+  perform public.collect_record('read', 'ENTP', p[2]);
+  assert (select count(*) from public.collect_events
+          where user_id = b and kind = 'read' and content_id = p[2] and character_type = 'INFP') = 1, 'event stored as INFP';
+  assert exists (select 1 from public.member_collectibles where user_id = b and collectible_id = 'infp-02'), 'INFP progress advances';
+  assert not exists (select 1 from public.member_collectibles where user_id = b and collectible_id = 'entp-02'), 'ENTP does not';
+
   update public.collectibles set name = 'x';
   get diagnostics n2 = row_count;
   assert n2 = 0, 'member update changes 0 rows';
   execute 'reset role';
+
+  -- a counted rule needs a rule_value
+  begin
+    update public.collectibles set rule = 'read_count', rule_value = null where id = 'infp-10';
+    raise exception 'null rule_value accepted';
+  exception when check_violation then null; end;
 
   -- direct read events on 3 distinct days for C
   insert into public.collect_events (user_id, kind, character_type, content_id, day) values
