@@ -117,7 +117,7 @@ export function ContentCarousel({
             key={post.id}
             className="basis-[calc((100%-0.75rem)/2)] shrink-0 snap-start md:basis-[calc((100%-3rem)/4)]"
           >
-            <ContentCard post={post} compact className="h-full" />
+            <ContentCard post={post} className="h-full" />
           </li>
         ))}
       </ul>

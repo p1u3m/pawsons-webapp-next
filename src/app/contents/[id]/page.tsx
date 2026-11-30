@@ -68,7 +68,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <div className="wrap page-top pb-16">
       <BackButton href="/contents" label="กลับไปหน้าเรื่องเล็ก ๆ" />
-      <article className="mx-auto mt-6 grid max-w-[920px] items-start gap-8 md:grid-cols-[minmax(0,380px)_1fr] md:gap-14">
+      <article className="mt-6 grid items-start gap-8 md:grid-cols-[minmax(0,460px)_1fr] md:gap-14">
         <ReadTracker contentId={post.id} />
         <div className="relative aspect-[4/5] overflow-hidden rounded-card-sm bg-paper-soft">
           {post.cover_image_url ? (
@@ -77,14 +77,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               alt=""
               fill
               preload
-              sizes="(max-width: 767px) 92vw, 380px"
+              sizes="(max-width: 767px) 92vw, 460px"
               className="object-cover"
             />
           ) : (
             <PicturePlaceholder />
           )}
         </div>
-        <div className="grid gap-4">
+        <div className="grid max-w-[60ch] gap-4">
           <LanguageTag code={post.language} className="justify-self-start" />
           {quote ? (
             <>

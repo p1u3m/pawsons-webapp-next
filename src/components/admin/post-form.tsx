@@ -113,7 +113,29 @@ export function PostForm({
         )}
       </section>
 
-      <aside className={editorSide}>
+      <aside className={`${editorSide} max-lg:contents`}>
+        <section className={`${editorSection} max-lg:-order-1`}>
+          <div className="grid gap-0.5">
+            <h2 id="post-cover" className={sectionTitle}>
+              รูปปก
+            </h2>
+            <span className={adminHint}>สัดส่วน 4:5 · {PICTURE_HINT}</span>
+          </div>
+          <div className="w-40 max-lg:w-36">
+            <ImageUpload
+              bucket="content-images"
+              name="cover_image_url"
+              label="รูปปก"
+              store="url"
+              folder="posts"
+              shape="portrait"
+              eager
+              defaultValue={post?.cover_image_url ?? null}
+              onChange={markChanged}
+            />
+          </div>
+        </section>
+
         <SavePanel notice={<FormNotice state={state} />}>{buttons}</SavePanel>
 
         <section className={editorSection}>
@@ -148,60 +170,36 @@ export function PostForm({
               ))}
             </AdminSelect>
           </label>
-          <div className="grid grid-cols-2 gap-3">
+          <label className={adminLabel}>
+            ภาษา
+            <AdminSelect name="language" defaultValue={post?.language ?? "th"}>
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </AdminSelect>
+          </label>
+          {isQuote ? null : (
             <label className={adminLabel}>
-              ภาษา
-              <AdminSelect name="language" defaultValue={post?.language ?? "th"}>
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </AdminSelect>
-            </label>
-            {isQuote ? null : (
-              <label className={adminLabel}>
-                เรื่อง (เลขสถานการณ์)
-                <AdminSelect name="situation_no" defaultValue={String(post?.situation_no ?? "")}>
-                  <option value="">ไม่ระบุ</option>
+              เรื่อง (เลขสถานการณ์)
+              <AdminSelect name="situation_no" defaultValue={String(post?.situation_no ?? "")}>
+                <option value="">ไม่ระบุ</option>
+                <option value={nextNo}>+ เรื่องใหม่ (เลข {nextNo})</option>
+                <optgroup label="เรื่องที่มีอยู่แล้ว">
                   {situations.map((s) => (
                     <option key={s.no} value={s.no}>
-                      #{s.no} · {s.title.slice(0, 40)} · {s.count} เรื่อง
+                      #{s.no} {s.title} ({s.count})
                     </option>
                   ))}
-                  <option value={nextNo}>เรื่องใหม่ (เลข {nextNo})</option>
-                </AdminSelect>
-              </label>
-            )}
-          </div>
-          {isQuote ? null : (
-            <span className={adminHint}>
-              ตัวละครอื่นเล่าเรื่องเดียวกัน ให้เลือกเรื่องเดิม
-              โพสต์จะขึ้นเป็นเรื่องเดียวกันจากเพื่อนคนอื่น
-            </span>
+                </optgroup>
+              </AdminSelect>
+              <span className={adminHint}>
+                ตัวละครอื่นเล่าเรื่องเดียวกัน ให้เลือกเรื่องเดิม
+                โพสต์จะขึ้นเป็นเรื่องเดียวกันจากเพื่อนคนอื่น · ตัวเลขในวงเล็บคือจำนวนโพสต์
+              </span>
+            </label>
           )}
-        </section>
-
-        <section className={editorSection}>
-          <div className="grid gap-0.5">
-            <h2 id="post-cover" className={sectionTitle}>
-              รูปปก
-            </h2>
-            <span className={adminHint}>สัดส่วน 4:5 · {PICTURE_HINT}</span>
-          </div>
-          <div className="w-40 max-lg:w-36">
-            <ImageUpload
-              bucket="content-images"
-              name="cover_image_url"
-              label="รูปปก"
-              store="url"
-              folder="posts"
-              shape="portrait"
-              eager
-              defaultValue={post?.cover_image_url ?? null}
-              onChange={markChanged}
-            />
-          </div>
         </section>
       </aside>
 

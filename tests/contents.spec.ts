@@ -38,18 +38,12 @@ test("contents: the category chips filter the list and say which one is on", asy
   await expect(cards).toHaveCount(shown(quotes + situations));
 });
 
-test("contents: every card says its language, in that language", async ({ page }) => {
+test("contents: cards show the picture and title only, no name or tags", async ({ page }) => {
   await skipWhenSamplesPresent();
   await page.goto("/contents");
   const cards = page.locator("main ul a[href^='/contents/']");
   await expect(cards).toHaveCount(shown(await countPosts()));
-  const tags = cards.locator("[data-language]");
-  await expect(tags).toHaveCount(await cards.count());
-  for (const tag of await tags.all()) {
-    const th = (await tag.getAttribute("data-language")) === "th";
-    await expect(tag).toHaveText(th ? "ไทย" : "English");
-    if (!th) await expect(tag).toHaveAttribute("lang", "en");
-  }
+  await expect(cards.locator("[data-language]")).toHaveCount(0);
 });
 
 test("contents: one filter bar, the language switch beside the categories, and a live count", async ({
@@ -86,7 +80,6 @@ test("contents: the language chips filter too, together with the category", asyn
 
   await languages.getByRole("button", { name: "English" }).click();
   await expect(cards).toHaveCount(shown(await countPosts({ language: "en" })));
-  await expect(cards.locator("[data-language='th']")).toHaveCount(0);
   await expect(anyLanguage).toHaveAttribute("aria-pressed", "false");
 
   // Thai quotes: there are none, so a calm note and a way back.

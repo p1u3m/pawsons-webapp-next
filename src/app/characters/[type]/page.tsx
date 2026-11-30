@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { CharacterCollection } from "@/components/collect/character-collection";
 import { CharacterRelated } from "@/components/character-related";
+import { CharacterRelations } from "@/components/character-relations";
 import { CharacterSections } from "@/components/character-sections";
 import { characterHref, FriendFace, Keywords } from "@/components/character-ui";
 import { BackButton, ChipLink, SectionTitle } from "@/components/paper-ui";
@@ -144,6 +145,8 @@ export default async function Page({ params }: { params: Promise<{ type: string 
           <SectionTitle id="sections-title">เจาะลึก {c.name}</SectionTitle>
           <CharacterSections name={c.name} sections={sections} labelledBy="sections-title" />
         </section>
+
+        <CharacterRelations name={c.name} type={c.type} />
       </div>
 
       <HouseTile aria-labelledby="house-title">

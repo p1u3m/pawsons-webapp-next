@@ -25,18 +25,15 @@ export function LanguageTag({ code, className }: { code: string; className?: str
 }
 
 /**
- * One post: a 4:5 picture (or a quiet icon while it has none), the
- * title or quote, and who it is about. Safe in server and client components.
+ * One post: a 4:5 picture (or a quiet icon while it has none) and the
+ * title or quote. Safe in server and client components.
  */
 export function ContentCard({
   post,
-  compact = false,
   className,
   ...rest
 }: {
   post: ContentRow;
-  /** Picture and title only: no name, language or type tags (used in "read next" strips). */
-  compact?: boolean;
   className?: string;
   "data-testid"?: string;
 }) {
@@ -68,26 +65,10 @@ export function ContentCard({
       <span className="grid grid-cols-1 gap-1.5 px-1.5 pt-2.5 pb-1.5 md:px-2 md:pt-3.5 md:pb-2">
         <span
           lang={post.language === "en" ? "en" : undefined}
-          className="line-clamp-3 text-body font-bold text-pretty wrap-break-word"
+          className="line-clamp-2 min-h-[2lh] text-body font-bold text-pretty wrap-break-word"
         >
           {post.title}
         </span>
-        {compact ? null : (
-          <span className="grid gap-1.5 text-caption text-ink-muted">
-            <span lang="en" className="truncate">
-              {post.quote_author ?? c?.name}
-            </span>
-            {/* Under the name, not on the cover: many covers carry their own words in the corners. */}
-            <span className="flex flex-wrap items-center gap-1">
-              <LanguageTag code={post.language} />
-              {c ? (
-                <span className="shrink-0 rounded-full bg-(--band) px-2 py-0.5 font-bold text-(--house-ink)">
-                  {c.type}
-                </span>
-              ) : null}
-            </span>
-          </span>
-        )}
       </span>
     </Link>
   );

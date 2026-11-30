@@ -32,10 +32,7 @@ export function ContentRelated({
 
   if (sameTopic.length === 0 && character.length === 0) return null;
   return (
-    <section
-      aria-labelledby="related-title"
-      className="mx-auto mt-14 grid max-w-[920px] gap-8 md:mt-16 md:gap-10"
-    >
+    <section aria-labelledby="related-title" className="mt-14 grid gap-8 md:mt-16 md:gap-10">
       <h2 id="related-title" className="text-title md:text-heading">
         เรื่องเล็ก ๆ ที่น่าอ่านต่อ
       </h2>
