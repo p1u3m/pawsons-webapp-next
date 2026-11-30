@@ -5,7 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { FinchStrokeDefs, FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
 import { FinchMenu, FinchMenuButton, type MenuItem } from "./finch-menu";
-import { FINCH_THEMES, FinchFab, type FinchTabId } from "./finch-shared";
+import { FINCH_THEMES, FinchFab, floatingSpot, type FinchTabId } from "./finch-shared";
 
 export { FINCH_THEMES, FinchFab, type FinchTabId };
 
@@ -103,7 +103,10 @@ function TabItem({
           <FluentEmoji name={tab.emoji} size={layout === "stack" ? 32 : 26} />
         )}
       </span>
-      <span className="leading-[1.2]">{tabLabel(tab, account)}</span>
+      {/* Under lg the top pill shows icons only, so it clears the corner buttons. */}
+      <span className={cn("leading-[1.2]", layout === "row" && "max-lg:sr-only")}>
+        {tabLabel(tab, account)}
+      </span>
     </>
   );
 
@@ -177,7 +180,7 @@ export function FinchNav({
       >
         <ul className="flex items-stretch">{items}</ul>
       </nav>
-      <FinchMenuButton onClick={() => setMenuOpen(true)} className="fixed top-4 left-4 z-50" />
+      <FinchMenuButton onClick={() => setMenuOpen(true)} className={floatingSpot.menu} />
       {menuOpen ? (
         <FinchMenu
           theme={theme}

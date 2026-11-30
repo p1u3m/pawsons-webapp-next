@@ -50,7 +50,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
     <article style={houseVars(c.house)} className="focus-ink [--focus-ring:var(--house-ink)]">
       <div className="wrap page-top">
         <BackButton href="/characters" label="กลับไปหน้าเพื่อนทั้งหมด" />
-        <div className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4">
+        <div className="grid gap-3 md:grid-cols-2 md:gap-4">
           <PatternTile className="grid min-h-[280px] place-items-center p-6 md:min-h-[420px]">
             <Image
               src={`/characters/reference/chibis/${c.type}.webp`}

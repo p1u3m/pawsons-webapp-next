@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
+import { floatingButton, floatingSpot } from "@/components/finch/finch-shared";
 import { cn } from "@/lib/utils";
 
-/** Round cream button with an ink-blue icon (back, cart). */
+/** Round cream button with an ink-blue icon (carousel arrows). */
 export const roundButton =
   "grid size-[46px] shrink-0 place-items-center rounded-full bg-cream text-navy press [--depth:3px]";
 
-/** The round back button used at the top of every detail page. */
+/** The back button of a detail page: it floats beside the menu button and stays while the page scrolls. */
 export function BackButton({
   href,
   label,
@@ -18,8 +19,13 @@ export function BackButton({
   className?: string;
 }) {
   return (
-    <Link href={href} className={cn(roundButton, className)} aria-label={label} title={label}>
-      <ArrowLeftIcon size={20} weight="bold" aria-hidden="true" />
+    <Link
+      href={href}
+      className={cn(floatingButton, floatingSpot.back, className)}
+      aria-label={label}
+      title={label}
+    >
+      <CaretLeftIcon size={26} weight="bold" aria-hidden="true" />
     </Link>
   );
 }

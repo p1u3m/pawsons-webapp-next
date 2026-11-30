@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CaretLeftIcon, CaretRightIcon, ListIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
-import { FinchFab, type FinchTabId } from "./finch-shared";
+import { FinchFab, floatingButton, type FinchTabId } from "./finch-shared";
 
 export interface MenuLink {
   label: string;
@@ -49,13 +49,9 @@ export function FinchMenuButton({
       aria-label="เปิดเมนู"
       aria-haspopup="dialog"
       onClick={onClick}
-      className={cn(
-        "finch-fab grid size-12 place-items-center rounded-full bg-(--finch-card) shadow-(--finch-ledge-sm)",
-        focus,
-        className,
-      )}
+      className={cn(floatingButton, className)}
     >
-      <ListIcon size={26} weight="bold" aria-hidden="true" className="text-ink" />
+      <ListIcon size={26} weight="bold" aria-hidden="true" />
     </button>
   );
 }

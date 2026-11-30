@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const shell = (children: React.ReactNode) => (
     <div className="wrap page-top pb-16">
       <BackButton href="/shop/orders" label="กลับไปออเดอร์ของฉัน" />
-      <div className="mx-auto mt-6 grid max-w-[720px] gap-6">{children}</div>
+      <div className="mx-auto grid max-w-[720px] gap-6">{children}</div>
     </div>
   );
   if (!supabase || !user) return shell(<SignInPrompt next={`/shop/orders/${id}`} />);

@@ -68,7 +68,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <div className="wrap page-top pb-16">
       <BackButton href="/contents" label="กลับไปหน้าเรื่องเล็ก ๆ" />
-      <article className="mt-6 grid items-start gap-8 md:grid-cols-[minmax(0,460px)_1fr] md:gap-14">
+      <article className="grid items-start gap-8 md:grid-cols-[minmax(0,460px)_1fr] md:gap-14">
         <ReadTracker contentId={post.id} />
         <div className="relative aspect-[4/5] overflow-hidden rounded-card-sm bg-paper-soft">
           {post.cover_image_url ? (

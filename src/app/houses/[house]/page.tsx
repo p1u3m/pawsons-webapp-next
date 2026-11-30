@@ -32,7 +32,7 @@ export default async function Page({ params }: { params: Promise<{ house: string
     <article style={houseVars(house)} className="focus-ink [--focus-ring:var(--house-ink)]">
       <div className="wrap page-top">
         <BackButton href="/houses" label="กลับไปบ้านทั้งสี่" />
-        <div className="mt-6 grid gap-3 md:grid-cols-2 md:gap-4">
+        <div className="grid gap-3 md:grid-cols-2 md:gap-4">
           <PatternTile className="grid min-h-[260px] place-items-center p-6 md:min-h-[400px]">
             <Image
               src={houseEmblemSrc(house)}

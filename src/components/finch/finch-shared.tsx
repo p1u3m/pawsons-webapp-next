@@ -20,6 +20,17 @@ export const FINCH_THEMES: Record<FinchTabId, { bar: string; page: string }> = {
   account: STATIC,
 };
 
+/** The corner buttons that float over every page (menu, back, cart): one round shape. */
+export const floatingButton =
+  "finch-fab grid size-12 place-items-center rounded-full bg-(--finch-card) text-ink shadow-(--finch-ledge-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+
+/** Where they sit: the menu top left, back beside it, the cart top right. */
+export const floatingSpot = {
+  menu: "fixed top-4 left-4 z-50",
+  back: "fixed top-4 left-[76px] z-50",
+  end: "fixed top-4 right-4 z-50",
+} as const;
+
 /** Round floating button on the page (close, settings), like Finch's corner buttons. */
 export function FinchFab({
   children,

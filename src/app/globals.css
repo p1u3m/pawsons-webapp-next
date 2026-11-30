@@ -402,8 +402,8 @@
   }
 }
 
-/* Space between the navbar and the first thing on a page (usually the back
-   button), the same on every page. */
+/* Space between the navbar and the first thing on a page, the same on every
+   page (the back button floats beside the menu button, out of the flow). */
 @utility page-top {
   padding-top: 40px;
   @variant max-md {

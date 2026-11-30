@@ -5,7 +5,7 @@ import { FriendFace, characterHref } from "@/components/character-ui";
 import { BackButton } from "@/components/paper-ui";
 import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { AddToCart } from "@/components/shop/add-to-cart";
-import { CartLink } from "@/components/shop/cart-link";
+import { FloatingCartLink } from "@/components/shop/cart-link";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { RecommendedProducts } from "@/components/shop/recommended-products";
 import { getCharacter } from "@/lib/data";
@@ -41,11 +41,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
   return (
     <div className="wrap page-top pb-16">
-      <div className="flex items-center justify-between gap-3">
-        <BackButton href="/shop" label="กลับไปร้านค้า" />
-        <CartLink />
-      </div>
-      <article className="mx-auto mt-6 grid max-w-[920px] items-start gap-8 md:grid-cols-[minmax(0,380px)_1fr] md:gap-14">
+      <BackButton href="/shop" label="กลับไปร้านค้า" />
+      <FloatingCartLink />
+      <article className="mx-auto grid max-w-[920px] items-start gap-8 md:grid-cols-[minmax(0,380px)_1fr] md:gap-14">
         {gallery.length >= 2 ? (
           <ProductGallery images={gallery} />
         ) : (
