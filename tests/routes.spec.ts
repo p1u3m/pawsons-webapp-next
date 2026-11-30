@@ -11,6 +11,8 @@ const routes = [
   "/results/infp",
   "/results/esfp",
   "/share/infp",
+  "/collection",
+  "/collection/infp",
 ];
 
 test("every public route renders at four widths with one h1 and no sideways scroll", async ({
@@ -37,7 +39,13 @@ test("every public route renders at four widths with one h1 and no sideways scro
 });
 
 test("not-found pages keep the navigation and a way home", async ({ page }) => {
-  for (const route of ["/nope", "/characters/nope", "/houses/nope", "/results/nope"]) {
+  for (const route of [
+    "/nope",
+    "/characters/nope",
+    "/houses/nope",
+    "/results/nope",
+    "/collection/nope",
+  ]) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(404);
     await expect(page.getByRole("link", { name: "กลับหน้าแรก" }).first()).toBeVisible();

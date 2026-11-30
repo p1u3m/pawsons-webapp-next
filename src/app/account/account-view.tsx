@@ -100,6 +100,9 @@ export function AccountView() {
 
       <ul className="divide-y divide-black/8 overflow-hidden rounded-(--finch-r-card) bg-(--finch-card) shadow-(--finch-ledge)">
         <li>
+          <Row emoji="open_book" label="สมุดสะสม" href="/collection" />
+        </li>
+        <li>
           <Row emoji="package" label="ออเดอร์ของฉัน" href="/shop/orders" />
         </li>
         {auth.isAdmin ? (

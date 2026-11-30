@@ -72,7 +72,7 @@ function NewItemToast({ item, onClose }: { item: Collectible; onClose: () => voi
     <div
       role="status"
       style={character ? houseVars(character.house) : undefined}
-      className="fixed right-4 bottom-4 left-4 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-card-sm border border-line bg-cream p-4 shadow-card md:right-6 md:bottom-6 md:left-auto md:mx-0"
+      className="fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] left-4 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-card-sm border border-line bg-cream p-4 shadow-card md:right-6 md:bottom-6 md:left-auto md:mx-0"
     >
       <CollectIcon name={item.icon} earned className="size-10 shrink-0" />
       <div className="min-w-0 flex-1">
