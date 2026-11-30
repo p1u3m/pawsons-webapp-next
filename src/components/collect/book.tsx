@@ -22,7 +22,6 @@ import {
   tileClass,
   tileIcon,
   tilePress,
-  tileText,
 } from "./book-styles";
 
 export const SLOTS_PER_BOOK = 12;
@@ -98,11 +97,9 @@ export function CollectionBook({
   );
 }
 
-/** A square in the book. Earned: house tint and colour. Locked: a silhouette and how to earn it. */
+/** A square in the book. Earned: house tint and colour. Locked: a silhouette. Soon: a lock. */
 export function SlotTile({ slot, onOpen }: { slot: Slot; onOpen: () => void }) {
   const title = slotTitle(slot);
-  const character = getCharacter(slot.item.character_type);
-  const hint = slotHint(slot, character?.name ?? "");
   const share = slot.target > 1 ? Math.min(slot.current / slot.target, 1) : 0;
 
   return (
@@ -113,22 +110,11 @@ export function SlotTile({ slot, onOpen }: { slot: Slot; onOpen: () => void }) {
       aria-haspopup="dialog"
       className={cn(tileClass[slot.state], tilePress)}
     >
+      {/* Picture only: the name and how to earn it are in the dialog. */}
       {slot.state === "soon" ? (
-        <>
-          <LockIcon aria-hidden="true" weight="bold" className="size-8 md:size-10" />
-          <span className={tileText}>{stateLabel.soon}</span>
-        </>
+        <LockIcon aria-hidden="true" weight="bold" className="size-8 md:size-11" />
       ) : (
-        <>
-          <CollectIcon
-            name={slot.item.icon}
-            earned={slot.state === "earned"}
-            className={tileIcon}
-          />
-          <span className={cn(tileText, slot.state === "earned" && "font-bold")}>
-            {slot.state === "earned" ? title : hint}
-          </span>
-        </>
+        <CollectIcon name={slot.item.icon} earned={slot.state === "earned"} className={tileIcon} />
       )}
       {slot.state === "locked" && slot.target > 1 ? (
         <span aria-hidden="true" className={progressTrack}>

@@ -13,9 +13,9 @@ export const bookRing = "block h-7 w-3.5 rounded-full border-3 border-(--house-i
 /** Three columns on phones, the same three a little wider on desktop. */
 export const bookGrid = "grid grid-cols-3 gap-2.5 md:gap-4";
 
-/** Near-square: a phone tile grows a little taller so a three-line hint is never cut. */
+/** A square with the picture only; the words live in the slot dialog. */
 const tileBase =
-  "grid h-full min-h-28 w-full content-center justify-items-center gap-1 rounded-tile p-1.5 text-center md:aspect-square md:min-h-0 md:gap-1.5 md:p-2";
+  "relative grid aspect-square w-full place-items-center rounded-tile p-2 text-center";
 
 export const tileClass: Record<SlotState | "loading", string> = {
   earned: cn(tileBase, "bg-(--band) text-(--house-ink)"),
@@ -28,12 +28,11 @@ export const tilePress =
   "finch-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--house-ink)";
 
 /** The icon in a tile: large enough that a silhouette reads as a shape. */
-export const tileIcon = "size-9 md:size-14";
+export const tileIcon = "size-12 md:size-16";
 
-/** Three lines at most, so the count at the end of a hint stays readable. */
-export const tileText = "line-clamp-3 text-caption leading-tight md:text-body-sm";
-
-export const progressTrack = "mt-0.5 block h-1 w-3/4 overflow-hidden rounded-full bg-ink/10";
+/** A thin bar along the bottom of a locked tile that counts towards its goal. */
+export const progressTrack =
+  "absolute inset-x-3 bottom-2.5 block h-1 overflow-hidden rounded-full bg-ink/10 md:inset-x-5 md:bottom-4";
 export const progressFill = "block h-full rounded-full bg-(--house-ink)";
 
 /** The n/12 counter beside the heading. */
