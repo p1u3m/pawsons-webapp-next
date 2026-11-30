@@ -1,0 +1,94 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { XIcon } from "@phosphor-icons/react";
+import { houseVars } from "@/components/tiles";
+import { getCharacter } from "@/lib/data";
+import { slotTitle } from "@/lib/collect/hints";
+import type { Collectible } from "@/lib/collect/types";
+import { createClient } from "@/lib/supabase/client";
+import { CollectIcon } from "./collect-icon";
+
+type RecordArgs = { characterType?: string; contentId?: number };
+type CollectApi = {
+  /** Records one activity for a signed-in member. Never throws and never waits past 1.5 s. */
+  record(kind: "quiz_result" | "read", args: RecordArgs): Promise<void>;
+};
+
+const CollectContext = createContext<CollectApi>({ record: async () => {} });
+
+export const useCollect = () => useContext(CollectContext);
+
+const GIVE_UP_MS = 1500;
+const TOAST_MS = 5000;
+
+export function CollectProvider({ children }: { children: React.ReactNode }) {
+  const [queue, setQueue] = useState<Collectible[]>([]);
+
+  const record = useCallback<CollectApi["record"]>(async (kind, args) => {
+    const work = (async () => {
+      try {
+        const supabase = createClient();
+        if (!supabase) return;
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) return;
+        const { data: items, error } = await supabase.rpc("collect_record", {
+          kind,
+          character_type: args.characterType,
+          content_id: args.contentId,
+        });
+        if (error || !items?.length) return;
+        setQueue((q) => [...q, ...items]);
+      } catch {
+        // Recording is a bonus; it must never get in the way.
+      }
+    })();
+    await Promise.race([work, new Promise<void>((done) => setTimeout(done, GIVE_UP_MS))]);
+  }, []);
+
+  const api = useMemo(() => ({ record }), [record]);
+  const current = queue[0];
+  const closeCurrent = useCallback(() => setQueue((q) => q.slice(1)), []);
+
+  useEffect(() => {
+    if (!current) return;
+    const timer = setTimeout(closeCurrent, TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [current, closeCurrent]);
+
+  return (
+    <CollectContext.Provider value={api}>
+      {children}
+      {current && <NewItemToast item={current} onClose={closeCurrent} />}
+    </CollectContext.Provider>
+  );
+}
+
+function NewItemToast({ item, onClose }: { item: Collectible; onClose: () => void }) {
+  const character = getCharacter(item.character_type);
+  const title = slotTitle({ item, state: "earned", current: 0, target: 0, earnedAt: null });
+  return (
+    <div
+      role="status"
+      style={character ? houseVars(character.house) : undefined}
+      className="fixed right-4 bottom-4 left-4 z-50 mx-auto flex max-w-sm items-center gap-3 rounded-card-sm border border-line bg-cream p-4 shadow-card md:right-6 md:bottom-6 md:left-auto md:mx-0"
+    >
+      <CollectIcon name={item.icon} earned className="size-10 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="text-body-sm text-ink-muted">ได้ของใหม่!</p>
+        <p className="truncate text-body text-ink">{title}</p>
+        <Link
+          href={`/collection/${item.character_type.toLowerCase()}`}
+          className="text-body-sm text-ink underline"
+          onClick={onClose}
+        >
+          ดูสมุด
+        </Link>
+      </div>
+      <button type="button" aria-label="ปิด" onClick={onClose} className="shrink-0 p-1 text-ink">
+        <XIcon className="size-5" />
+      </button>
+    </div>
+  );
+}

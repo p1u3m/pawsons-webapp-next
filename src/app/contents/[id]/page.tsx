@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FriendFace, characterHref } from "@/components/character-ui";
+import { ReadTracker } from "@/components/collect/read-tracker";
 import { LanguageTag } from "@/components/content-card";
 import { ContentRelated } from "@/components/content-related";
 import { BackButton } from "@/components/paper-ui";
@@ -68,6 +69,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <div className="wrap page-top pb-16">
       <BackButton href="/contents" label="กลับไปหน้าเรื่องเล็ก ๆ" />
       <article className="mx-auto mt-6 grid max-w-[920px] items-start gap-8 md:grid-cols-[minmax(0,380px)_1fr] md:gap-14">
+        <ReadTracker contentId={post.id} />
         <div className="relative aspect-[4/5] overflow-hidden rounded-card-sm bg-paper-soft">
           {post.cover_image_url ? (
             <Image

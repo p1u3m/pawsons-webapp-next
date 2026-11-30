@@ -28,7 +28,8 @@ test("a member syncs 192 rows, gets the signup gifts and earns a quiz result", a
     expect(sync.error).toBeNull();
     expect(sync.data).toHaveLength(192);
     const gifts = (sync.data ?? []).filter(
-      (row) => row.collectible_id.endsWith("-09") && row.earned_at,
+      (row: { collectible_id: string; earned_at: string | null }) =>
+        row.collectible_id.endsWith("-09") && row.earned_at,
     );
     expect(gifts).toHaveLength(16);
   } finally {

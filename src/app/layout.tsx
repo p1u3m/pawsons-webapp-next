@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { CollectProvider } from "@/components/collect/collect-provider";
 import { HideOnAdmin } from "@/components/navigation/hide-on-admin";
 import { SiteShell } from "@/components/navigation/site-shell";
 import { SiteFooter } from "@/components/site-footer";
@@ -38,12 +39,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           ข้ามไปเนื้อหา
         </a>
-        <SiteShell>
-          <main id="main">{children}</main>
-          <HideOnAdmin>
-            <SiteFooter />
-          </HideOnAdmin>
-        </SiteShell>
+        <CollectProvider>
+          <SiteShell>
+            <main id="main">{children}</main>
+            <HideOnAdmin>
+              <SiteFooter />
+            </HideOnAdmin>
+          </SiteShell>
+        </CollectProvider>
       </body>
     </html>
   );

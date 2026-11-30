@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { QUIZ_QUESTIONS, scoreQuiz } from "@/lib/quiz-config";
+import { useCollect } from "@/components/collect/collect-provider";
 import { QuizProgress } from "./quiz-progress";
 import { QuizQuestionView } from "./quiz-question";
 import { QuizStart } from "./quiz-start";
@@ -12,6 +13,7 @@ import { useQuizProgress } from "./use-quiz-progress";
 /** The quiz: a start screen, then one question at a time, then the result page. */
 export default function Quiz() {
   const router = useRouter();
+  const { record } = useCollect();
   const progress = useQuizProgress();
   const { started, step, answers } = progress;
   const [leaving, setLeaving] = useState(false);
@@ -28,7 +30,7 @@ export default function Quiz() {
     wasStarted.current = started;
   }, [step, started]);
 
-  function next() {
+  async function next() {
     if (leaving || answers[step] === undefined) return;
     if (step < total - 1) {
       progress.goTo(step + 1);
@@ -36,7 +38,9 @@ export default function Quiz() {
     }
     const full = Array.from({ length: total }, (_, i) => answers[i] ?? 0);
     setLeaving(true);
-    router.push(`/results/${scoreQuiz(full).toLowerCase()}`);
+    const type = scoreQuiz(full);
+    await record("quiz_result", { characterType: type });
+    router.push(`/results/${type.toLowerCase()}`);
   }
 
   function back() {
