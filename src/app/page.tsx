@@ -15,8 +15,27 @@ import { SnapStrip } from "@/components/finch/snap-strip";
 import { characters, getCharacter, houseEmblemSrc, houses } from "@/lib/data";
 import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
 
-/** One friend from each house, standing on a disc in the colour of their house. */
-const HERO = ["INFJ", "INFP", "ISFJ", "ENTP"];
+/**
+ * Five friends from all four houses, each on a disc in the colour of their house,
+ * overlapping in depth: the middle one nearest, the ends farthest (smaller, higher, paler).
+ */
+const HERO = ["ENTP", "INFJ", "INFP", "ISFJ", "ESTP"];
+const HERO_DEPTH = [2, 1, 0, 1, 2];
+const heroDepth = [
+  "z-30 w-22 md:w-32",
+  "z-20 -mx-5 mb-4 w-17 md:-mx-7 md:mb-6 md:w-25",
+  "z-10 mb-8 w-13 md:mb-11 md:w-19",
+];
+/**
+ * Farther friends fade toward white but stay solid (no see-through): contrast then
+ * brightness mixes each colour with white, 15% for the middle pair and 30% for the ends.
+ * On the disc and friend only, so the white ring that separates them stays as it is.
+ */
+const heroFade = [
+  "",
+  "[filter:contrast(.74)_brightness(1.15)]",
+  "[filter:contrast(.54)_brightness(1.3)]",
+];
 const FEATURED = ["INFP", "ENFP", "ISFJ", "ENTP", "INFJ", "ESFP", "ISTJ", "INTJ"];
 /** The fanned result cards: one per house, like the old home's share teaser. */
 const SHARE = [
@@ -92,24 +111,23 @@ export default function FinchHome() {
           priority
           className="mx-auto h-10 w-auto"
         />
-        <ul
-          className="flex w-full max-w-[19rem] items-end justify-center -space-x-2 pt-4 md:max-w-[24rem]"
-          aria-hidden="true"
-        >
+        <ul className="flex w-full items-end justify-center pt-8" aria-hidden="true">
           {hero.map((c, i) => (
             <li
               key={c.type}
-              style={{ backgroundColor: HOUSE_THEMES[c.house.id].page }}
-              className={`relative aspect-square max-w-[76px] min-w-0 flex-1 rounded-full ring-4 ring-(--finch-card) md:max-w-24 ${
-                i === 1 || i === 2 ? "mb-4" : ""
-              }`}
+              className={`relative aspect-square shrink-0 rounded-full ring-4 ring-(--finch-card) ${heroDepth[HERO_DEPTH[i]]}`}
             >
-              <Chibi
-                type={c.type}
-                size={136}
-                priority
-                className="absolute bottom-1 left-1/2 h-auto w-[136%] max-w-none -translate-x-1/2"
-              />
+              <span
+                style={{ backgroundColor: HOUSE_THEMES[c.house.id].page }}
+                className={`absolute inset-0 rounded-full ${heroFade[HERO_DEPTH[i]]}`}
+              >
+                <Chibi
+                  type={c.type}
+                  size={176}
+                  priority
+                  className="absolute bottom-1 left-1/2 h-auto w-[136%] max-w-none -translate-x-1/2"
+                />
+              </span>
             </li>
           ))}
         </ul>

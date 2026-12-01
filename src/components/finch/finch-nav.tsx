@@ -195,7 +195,7 @@ export function FinchNav({
         style={style}
         className="finch-bar pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center max-md:hidden"
       >
-        <ul className="pointer-events-auto flex gap-1 rounded-full bg-(--finch-bar) p-1.5 shadow-[0_5px_0_rgb(0_0_0/0.18),0_10px_24px_rgb(0_0_0/0.16)]">
+        <ul className="pointer-events-auto flex gap-1 rounded-full bg-(--finch-bar) p-1.5">
           {rowItems}
         </ul>
       </nav>
