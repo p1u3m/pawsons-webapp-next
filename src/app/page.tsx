@@ -15,29 +15,37 @@ import { SnapStrip } from "@/components/finch/snap-strip";
 import { characters, getCharacter, houseEmblemSrc, houses } from "@/lib/data";
 import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
 
-/** One friend from each house, standing on a disc in the colour of their house. */
-const HERO = ["INFJ", "INFP", "ISFJ", "ENTP"];
+/**
+ * Five friends from all four houses, each on a disc in the colour of their house,
+ * overlapping in depth: the middle one nearest, the ends farthest (smaller, higher, paler).
+ */
+const HERO = ["ENTP", "INFJ", "INFP", "ISFJ", "ESTP"];
+const HERO_DEPTH = [2, 1, 0, 1, 2];
+const heroDepth = [
+  "z-30 w-22 md:w-32",
+  "z-20 -mx-5 mb-4 w-17 md:-mx-7 md:mb-6 md:w-25",
+  "z-10 mb-8 w-13 md:mb-11 md:w-19",
+];
+/**
+ * Farther friends fade toward white but stay solid (no see-through): contrast then
+ * brightness mixes each colour with white, 15% for the middle pair and 30% for the ends.
+ * On the disc and friend only, so the white ring that separates them stays as it is.
+ */
+const heroFade = [
+  "",
+  "[filter:contrast(.74)_brightness(1.15)]",
+  "[filter:contrast(.54)_brightness(1.3)]",
+];
 const FEATURED = ["INFP", "ENFP", "ISFJ", "ENTP", "INFJ", "ESFP", "ISTJ", "INTJ"];
 /** The fanned result cards: one per house, like the old home's share teaser. */
 const SHARE = [
-  { type: "INTJ", place: "left-0 bottom-[6%] -rotate-8" },
-  { type: "INFP", place: "left-[20%] bottom-[12%] -rotate-3" },
-  { type: "ISFJ", place: "left-[40%] bottom-[12%] rotate-3" },
-  { type: "ESTP", place: "left-[60%] bottom-[6%] rotate-8" },
+  { type: "INTJ", place: "left-[2%] bottom-[8%] z-10 -rotate-10" },
+  { type: "INFP", place: "left-[21%] bottom-[16%] z-20 -rotate-4" },
+  { type: "ISFJ", place: "left-[41%] bottom-[16%] z-30 rotate-4" },
+  { type: "ESTP", place: "left-[60%] bottom-[8%] z-20 rotate-10" },
 ];
 
 const pill = "rounded-full bg-(--finch-card) px-3 py-1 text-caption font-bold text-ink";
-
-function SeeAll({ href }: { href: string }) {
-  return (
-    <Link
-      href={href}
-      className="finch-press min-h-11 content-center px-1 text-body-sm font-bold text-(--finch-bar) underline decoration-2 underline-offset-4"
-    >
-      ดูทั้งหมด
-    </Link>
-  );
-}
 
 export default function FinchHome() {
   const hero = HERO.map((t) => getCharacter(t)!);
@@ -50,8 +58,8 @@ export default function FinchHome() {
     {
       house: houses[0],
       art: (
-        <span className="grid size-12 place-items-center rounded-full bg-(--finch-card)">
-          <ListChecksIcon size={24} weight="bold" />
+        <span className="grid size-16 place-items-center rounded-full bg-(--finch-card)">
+          <ListChecksIcon size={32} weight="bold" />
         </span>
       ),
       title: "ตอบคำถามสั้นๆ",
@@ -60,9 +68,9 @@ export default function FinchHome() {
     {
       house: houses[1],
       art: (
-        <span className="flex -space-x-2">
+        <span className="flex -space-x-3">
           {["ENFP", "ISFJ", "INTJ"].map((type) => (
-            <FriendFace key={type} type={type} className="w-7" />
+            <FriendFace key={type} type={type} className="w-10" />
           ))}
         </span>
       ),
@@ -72,8 +80,8 @@ export default function FinchHome() {
     {
       house: houses[2],
       art: (
-        <span className="grid size-12 place-items-center rounded-full bg-(--finch-card)">
-          <ShareNetworkIcon size={24} weight="bold" />
+        <span className="grid size-16 place-items-center rounded-full bg-(--finch-card)">
+          <ShareNetworkIcon size={32} weight="bold" />
         </span>
       ),
       title: "แชร์ให้เพื่อนดู",
@@ -92,24 +100,23 @@ export default function FinchHome() {
           priority
           className="mx-auto h-10 w-auto"
         />
-        <ul
-          className="flex w-full max-w-[19rem] items-end justify-center -space-x-2 pt-4 md:max-w-[24rem]"
-          aria-hidden="true"
-        >
+        <ul className="flex w-full items-end justify-center pt-8" aria-hidden="true">
           {hero.map((c, i) => (
             <li
               key={c.type}
-              style={{ backgroundColor: HOUSE_THEMES[c.house.id].page }}
-              className={`relative aspect-square max-w-[76px] min-w-0 flex-1 rounded-full ring-4 ring-(--finch-card) md:max-w-24 ${
-                i === 1 || i === 2 ? "mb-4" : ""
-              }`}
+              className={`relative aspect-square shrink-0 rounded-full ring-4 ring-(--finch-card) ${heroDepth[HERO_DEPTH[i]]}`}
             >
-              <Chibi
-                type={c.type}
-                size={136}
-                priority
-                className="absolute bottom-1 left-1/2 h-auto w-[136%] max-w-none -translate-x-1/2"
-              />
+              <span
+                style={{ backgroundColor: HOUSE_THEMES[c.house.id].page }}
+                className={`absolute inset-0 rounded-full ${heroFade[HERO_DEPTH[i]]}`}
+              >
+                <Chibi
+                  type={c.type}
+                  size={176}
+                  priority
+                  className="absolute bottom-1 left-1/2 h-auto w-[136%] max-w-none -translate-x-1/2"
+                />
+              </span>
             </li>
           ))}
         </ul>
@@ -146,22 +153,16 @@ export default function FinchHome() {
 
       <FinchSectionTitle>ง่ายๆ แค่สามขั้น</FinchSectionTitle>
       <ol className="grid gap-3 md:grid-cols-3">
-        {steps.map((s, i) => (
+        {steps.map((s) => (
           <li
             key={s.title}
             style={{ backgroundColor: HOUSE_THEMES[s.house.id].soft }}
-            className="grid grid-cols-[72px_1fr] items-center gap-4 rounded-(--finch-r-card) p-4 shadow-(--finch-ledge) md:grid-cols-1 md:content-start md:justify-items-center md:gap-3 md:p-5 md:text-center"
+            className="grid grid-cols-[96px_1fr] items-center gap-4 rounded-(--finch-r-card) p-4 shadow-(--finch-ledge) md:grid-cols-1 md:content-start md:justify-items-center md:gap-3 md:p-5 md:text-center"
           >
-            <span aria-hidden="true" className="grid min-h-14 place-items-center">
+            <span aria-hidden="true" className="grid min-h-16 place-items-center">
               {s.art}
             </span>
             <span className="grid gap-1 md:justify-items-center">
-              <span
-                style={{ color: HOUSE_THEMES[s.house.id].bar }}
-                className="text-caption font-bold"
-              >
-                ขั้นที่ {i + 1}
-              </span>
               <span className="text-body font-bold">{s.title}</span>
               <span className="text-body-sm text-ink/65">{s.desc}</span>
             </span>
@@ -169,9 +170,7 @@ export default function FinchHome() {
         ))}
       </ol>
 
-      <FinchSectionTitle action={<SeeAll href={"/houses"} />}>
-        สี่บ้าน สี่แบบของความสบายใจ
-      </FinchSectionTitle>
+      <FinchSectionTitle>สี่บ้าน สี่แบบของความสบายใจ</FinchSectionTitle>
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {houses.map((h) => {
           const t = HOUSE_THEMES[h.id];
@@ -182,7 +181,13 @@ export default function FinchHome() {
                 style={{ backgroundColor: t.soft }}
                 className="grid justify-items-center gap-2 px-3 pt-5 pb-4 text-center"
               >
-                <Image src={houseEmblemSrc(h)} width={84} height={120} alt="" />
+                <Image
+                  src={houseEmblemSrc(h)}
+                  width={112}
+                  height={160}
+                  alt=""
+                  className="h-36 w-auto md:h-40"
+                />
                 <span lang="en" className={pill}>
                   {h.name}
                 </span>
@@ -193,7 +198,7 @@ export default function FinchHome() {
         })}
       </ul>
 
-      <SnapStrip title="เพื่อนตัวน้อย" action={<SeeAll href={"/characters"} />}>
+      <SnapStrip title="เพื่อนตัวน้อย">
         {friends.map((c) => {
           const t = HOUSE_THEMES[c.house.id];
           return (
@@ -229,31 +234,36 @@ export default function FinchHome() {
       <section
         aria-labelledby="share-title"
         style={{ backgroundColor: HOUSE_THEMES.clover.soft }}
-        className="grid gap-5 rounded-(--finch-r-card) p-5 shadow-(--finch-ledge) md:grid-cols-2 md:items-center md:p-8"
+        className="grid gap-6 rounded-(--finch-r-card) p-6 shadow-(--finch-ledge) md:grid-cols-2 md:items-center md:gap-10 md:px-10 md:py-8"
       >
-        <div className="grid justify-items-start gap-3">
+        <div className="grid justify-items-center gap-3 text-center md:order-first md:justify-items-start md:text-left">
           <h2 id="share-title" className="text-title font-bold">
-            ผลของคุณ ส่งต่อได้เป็นการ์ด
+            ทำควิซเสร็จแล้ว
+            <br />
+            แชร์การ์ดให้เพื่อนดูได้ด้วยนะ
           </h2>
-          <p className="text-body-sm text-ink/70">
-            ทุกคนที่ทำควิซจะได้การ์ดของเพื่อนตัวนั้น บันทึกเป็นภาพไว้อวด หรือชวนเพื่อนมาลองด้วยกัน
+          <p className="max-w-md text-body-sm text-ink/70">
+            ได้เป็นเพื่อนตัวไหน ก็เซฟการ์ดเก็บไว้ หรือส่งให้เพื่อนดูได้เลย แล้วชวนมาเล่นด้วยกันสิ
           </p>
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="flex flex-wrap justify-center gap-3 pt-2 md:justify-start">
             <Link href="/quiz" className={finchButton("accent")}>
-              ทำควิซของฉัน
+              เริ่มทำควิซ
             </Link>
             <Link href="/results/infp" className={finchButton("white")}>
               ดูผลตัวอย่าง
             </Link>
           </div>
         </div>
-        <div aria-hidden="true" className="relative mx-auto aspect-[4/3] w-full max-w-[320px]">
+        <div
+          aria-hidden="true"
+          className="relative order-first mx-auto aspect-[5/3] w-full max-w-sm"
+        >
           {SHARE.map((card) => {
             const c = getCharacter(card.type)!;
             return (
               <div
                 key={card.type}
-                className={`absolute grid w-[40%] origin-bottom gap-1.5 rounded-(--finch-r-tile) bg-(--finch-card) p-1.5 shadow-(--finch-ledge) ${card.place}`}
+                className={`absolute grid w-[38%] origin-bottom gap-1.5 rounded-(--finch-r-tile) bg-(--finch-card) p-1.5 shadow-(--finch-ledge) ${card.place}`}
               >
                 <span
                   style={{ backgroundColor: HOUSE_THEMES[c.house.id].soft }}

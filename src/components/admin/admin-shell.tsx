@@ -200,7 +200,7 @@ function BottomTabs({ pathname }: { pathname: string }) {
               side="top"
               align="end"
               sideOffset={10}
-              className="w-56 rounded-card-sm bg-cream p-2 font-line text-ink shadow-card ring-1 ring-ink/5"
+              className="w-56 rounded-card-sm bg-cream p-2 font-line text-ink shadow-card"
             >
               {MORE.map((item) => {
                 const Icon = item.icon;

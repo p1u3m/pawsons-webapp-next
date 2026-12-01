@@ -78,7 +78,6 @@
 
   /* Ledges: the solid bands under cards and buttons (see `press`). */
   --color-ledge: #d7d3cc;
-  --color-ledge-2: #e6e1d8;
   --color-ledge-warm: #e2d3a4;
   --color-ledge-navy: #0a1a23;
 
@@ -101,9 +100,9 @@
      cream cards and buttons. */
   --shadow-soft: 0 2px 8px -2px rgb(24 24 24 / 0.04);
   --shadow-card: 0 14px 34px -10px rgb(24 24 24 / 0.08), 0 2px 6px -1px rgb(24 24 24 / 0.04);
-  --shadow-ledge: 0 4px 0 var(--color-ledge), 0 8px 0 var(--color-ledge-2);
-  --shadow-ledge-sm: 0 3px 0 var(--color-ledge), 0 5px 0 var(--color-ledge-2);
-  --shadow-ledge-pressed: 0 1px 0 var(--color-ledge), 0 2px 0 var(--color-ledge-2);
+  --shadow-ledge: 0 4px 0 var(--color-ledge);
+  --shadow-ledge-sm: 0 3px 0 var(--color-ledge);
+  --shadow-ledge-pressed: 0 1px 0 var(--color-ledge);
 }
 
 /* The site font: one variable file for Thai and English, every weight from 100 to 900. */
@@ -320,15 +319,13 @@
     var(--band) var(--pattern) 0 0 / 756px 504px repeat;
 }
 
-/* Buttons and cards stand on a solid ledge that rises 2px on hover and
-   keyboard focus and sinks when pressed, over a short ease-out transition
-   (none under reduced motion). Tune with --depth, --ledge and --ledge-2
-   (an optional outer band). */
+/* Buttons and cards stand on one solid ledge (two tiers: the face and its
+   ledge) that rises 2px on hover and keyboard focus and sinks when pressed,
+   over a short ease-out transition (none under reduced motion). Tune with
+   --depth and --ledge. */
 @utility press {
   --depth: 4px;
-  box-shadow:
-    0 var(--depth) 0 var(--ledge, var(--color-ledge)),
-    0 calc(var(--depth) * 1.75) 0 var(--ledge-2, transparent);
+  box-shadow: 0 var(--depth) 0 var(--ledge, var(--color-ledge));
   transition:
     translate var(--default-transition-duration) ease-out,
     box-shadow var(--default-transition-duration) ease-out,
@@ -337,33 +334,24 @@
     border-color var(--default-transition-duration) ease-out;
   &:not(:disabled, [aria-disabled="true"]):focus-visible {
     translate: 0 -2px;
-    box-shadow:
-      0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge)),
-      0 calc(var(--depth) * 1.75 + 2px) 0 var(--ledge-2, transparent);
+    box-shadow: 0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge));
   }
   @media (hover: hover) {
     &:not(:disabled, [aria-disabled="true"]):hover {
       translate: 0 -2px;
-      box-shadow:
-        0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge)),
-        0 calc(var(--depth) * 1.75 + 2px) 0 var(--ledge-2, transparent);
+      box-shadow: 0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge));
     }
   }
   &:not(:disabled, [aria-disabled="true"]):active {
     translate: 0 var(--depth);
-    box-shadow:
-      0 0 0 var(--ledge, var(--color-ledge)),
-      0 calc(var(--depth) * 0.5) 0 var(--ledge-2, transparent);
+    box-shadow: 0 0 0 var(--ledge, var(--color-ledge));
   }
 }
 
-/* `press` with the second, lighter ledge band by default: cards and chips.
-   Keep its body in step with `press` above. */
+/* The same ledge for cards and chips. Keep its body in step with `press` above. */
 @utility press-card {
   --depth: 4px;
-  box-shadow:
-    0 var(--depth) 0 var(--ledge, var(--color-ledge)),
-    0 calc(var(--depth) * 1.75) 0 var(--ledge-2, var(--color-ledge-2));
+  box-shadow: 0 var(--depth) 0 var(--ledge, var(--color-ledge));
   transition:
     translate var(--default-transition-duration) ease-out,
     box-shadow var(--default-transition-duration) ease-out,
@@ -372,23 +360,17 @@
     border-color var(--default-transition-duration) ease-out;
   &:not(:disabled, [aria-disabled="true"]):focus-visible {
     translate: 0 -2px;
-    box-shadow:
-      0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge)),
-      0 calc(var(--depth) * 1.75 + 2px) 0 var(--ledge-2, var(--color-ledge-2));
+    box-shadow: 0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge));
   }
   @media (hover: hover) {
     &:not(:disabled, [aria-disabled="true"]):hover {
       translate: 0 -2px;
-      box-shadow:
-        0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge)),
-        0 calc(var(--depth) * 1.75 + 2px) 0 var(--ledge-2, var(--color-ledge-2));
+      box-shadow: 0 calc(var(--depth) + 2px) 0 var(--ledge, var(--color-ledge));
     }
   }
   &:not(:disabled, [aria-disabled="true"]):active {
     translate: 0 var(--depth);
-    box-shadow:
-      0 0 0 var(--ledge, var(--color-ledge)),
-      0 calc(var(--depth) * 0.5) 0 var(--ledge-2, var(--color-ledge-2));
+    box-shadow: 0 0 0 var(--ledge, var(--color-ledge));
   }
 }
 
