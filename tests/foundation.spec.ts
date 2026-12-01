@@ -4,10 +4,10 @@ test("fonts: the site font really loads", async ({ page }) => {
   await page.goto("/");
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return document.fonts.check('16px "FC Iconic Rounded"');
+    return document.fonts.check('16px "FC Mittraphap Rounded"');
   });
   expect(loaded).toBe(true);
-  await expect(page.locator("body")).toHaveCSS("font-family", /FC Iconic Rounded/);
+  await expect(page.locator("body")).toHaveCSS("font-family", /FC Mittraphap Rounded/);
 });
 
 test("desktop shows the navbar, phones show the bottom nav, never both", async ({ page }) => {

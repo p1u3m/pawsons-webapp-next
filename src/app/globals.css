@@ -26,7 +26,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --font-sans:
-    "FC Iconic Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    "FC Mittraphap Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Pawsons design tokens. Use them as utilities: bg-paper,
@@ -106,11 +106,10 @@
   --shadow-ledge-pressed: 0 1px 0 var(--color-ledge), 0 2px 0 var(--color-ledge-2);
 }
 
-/* The site font: one file for Thai and English. It has a single weight, so the
-   range below stops the browser from faking a bold on top of it. */
+/* The site font: one variable file for Thai and English, every weight from 100 to 900. */
 @font-face {
-  font-family: "FC Iconic Rounded";
-  src: url("/fonts/fc-iconic-rounded.otf") format("opentype");
+  font-family: "FC Mittraphap Rounded";
+  src: url("/fonts/fc-mittraphap-rounded.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }

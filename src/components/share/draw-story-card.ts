@@ -8,7 +8,7 @@ import { houseSigilSrc, type Character } from "@/lib/data";
 
 const W = 1080;
 const H = 1920;
-const FONT = '"FC Iconic Rounded"';
+const FONT = '"FC Mittraphap Rounded"';
 
 // The same values as the tokens in globals.css (canvas cannot read CSS variables).
 const CREAM = "#fffdf9";
