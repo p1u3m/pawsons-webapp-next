@@ -29,9 +29,9 @@ Before adding a token, check that no existing role fits.
 
 ## Type
 
-One font for the whole site, Thai and English: FC Iconic Rounded (`public/fonts/fc-iconic-rounded.otf`,
-one weight declared as 100-900 so the browser never fakes a bold). It is the Non-commercial edition:
-get the commercial licence from Fontcraft before the shop goes live. LINE Seed EN/TH is only for `/admin`.
+One font for the whole site, Thai and English: FC Mittraphap Rounded
+(`public/fonts/fc-mittraphap-rounded.woff2`, one variable file with every weight from 100 to 900).
+Check its licence with Fontcraft before the shop goes live. LINE Seed EN/TH is only for `/admin`.
 
 Fixed sizes: `text-caption` 12, `text-body-sm` 14, `text-body` 16, `text-lead` 18, `text-title` 24,
 `text-heading` 32. None sets a line-height. Fluid headlines use `clamp()`; display sizes (48px and up)
