@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { countPosts, shown } from "./helpers/content-counts";
+import { countPosts, postIds, shown } from "./helpers/content-counts";
 import { sortPosts } from "../src/lib/contents-sort";
 import type { ContentRow } from "../src/lib/posts";
 import { loadSupabaseEnv } from "./helpers/env";
@@ -48,10 +48,12 @@ test.describe("contents character filter", () => {
     const intj = await countPosts({ character: "INTJ" });
     await expect(count).toHaveText(`${intj} เรื่อง`);
     await expect(cards).toHaveCount(shown(intj));
-    for (const badge of await cards.getByText("INTJ", { exact: true }).all()) {
-      await expect(badge).toBeVisible();
-    }
-    await expect(cards.getByText("INTJ", { exact: true })).toHaveCount(shown(intj));
+    // Cards carry no name, so check each one links to one of INTJ's posts.
+    const intjIds = await postIds("INTJ");
+    const cardIds = await cards.evaluateAll((els) =>
+      els.map((e) => Number(e.getAttribute("href")!.split("/").pop())),
+    );
+    expect(cardIds.filter((id) => !intjIds.has(id))).toEqual([]);
     // Together with the category and the sort.
     await page.getByRole("button", { name: "คำคม" }).click();
     await page.getByLabel("เรียงตาม").selectOption("oldest");

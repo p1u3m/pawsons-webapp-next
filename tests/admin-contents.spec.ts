@@ -19,7 +19,8 @@ test("an admin writes, edits and deletes a post", async ({ page, context }) => {
   await expect(page.getByRole("heading", { level: 1, name: "เขียนโพสต์" })).toBeVisible();
 
   await page.getByLabel("หมวด").selectOption("situation");
-  await page.getByLabel("ตัวละคร").selectOption("ENFP");
+  // The situation menu's hint also says "ตัวละคร", so match the label that starts with it.
+  await page.getByLabel(/^ตัวละคร/).selectOption("ENFP");
   await page.getByLabel("ภาษา").selectOption("th");
   await page.getByLabel("หัวเรื่อง").fill(title);
   await page.getByLabel("บรรทัดที่ 1").fill("บรรทัดแรก");

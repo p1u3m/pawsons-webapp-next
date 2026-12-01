@@ -21,3 +21,13 @@ export async function countPosts(
 }
 
 export const shown = (n: number) => Math.min(n, PAGE);
+
+/** The ids of one character's posts, to check which cards a filter shows (cards carry no name). */
+export async function postIds(character: string) {
+  const { url, key } = loadSupabaseEnv();
+  const params = new URLSearchParams({ select: "id", character_type: `eq.${character}` });
+  const res = await fetch(`${url}/rest/v1/contents?${params}`, { headers: { apikey: key! } });
+  if (!res.ok) throw new Error(`Cannot read the posts: ${res.status}`);
+  const rows = (await res.json()) as { id: number }[];
+  return new Set(rows.map((r) => r.id));
+}
