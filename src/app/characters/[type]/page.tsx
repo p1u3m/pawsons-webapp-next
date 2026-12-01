@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
-import { CharacterCollection } from "@/components/collect/character-collection";
 import { CharacterRelated } from "@/components/character-related";
 import { CharacterRelations } from "@/components/character-relations";
 import { CharacterSections } from "@/components/character-sections";
@@ -110,19 +109,6 @@ export default async function Page({ params }: { params: Promise<{ type: string 
         >
           <SectionTitle id="about-title">รู้จัก {c.name}</SectionTitle>
           <p className="max-w-[70ch] text-lead text-ink-soft">{detail.desc}</p>
-        </section>
-
-        <section aria-labelledby="collection-title" className="grid gap-6 pb-12 md:pb-16">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <SectionTitle id="collection-title">สมุดสะสม</SectionTitle>
-            <ChipLink href={`/collectibles/${c.type.toLowerCase()}`}>
-              ดูทั้งหมด
-              <ArrowRightIcon size={16} aria-hidden="true" />
-            </ChipLink>
-          </div>
-          <div className="w-full max-w-xl">
-            <CharacterCollection type={c.type} limit={3} headingLevel={3} />
-          </div>
         </section>
 
         <figure className="mx-auto mb-12 max-w-[800px] text-center md:mb-16">

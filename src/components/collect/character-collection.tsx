@@ -6,17 +6,9 @@ import { BookError, CollectionBook, SignInCard } from "./book";
 
 /**
  * One character's book for whoever is looking: the sign-in card for visitors, silhouettes while
- * it loads, then the member's slots. `limit={3}` is the strip on a character page.
+ * it loads, then the member's slots.
  */
-export function CharacterCollection({
-  type,
-  limit,
-  headingLevel,
-}: {
-  type: string;
-  limit?: number;
-  headingLevel?: 2 | 3;
-}) {
+export function CharacterCollection({ type }: { type: string }) {
   const { status, slots, refresh } = useCollection();
   const pathname = usePathname();
 
@@ -26,8 +18,6 @@ export function CharacterCollection({
     <CollectionBook
       type={type}
       slots={status === "ready" ? (slots.get(type.toUpperCase()) ?? []) : undefined}
-      limit={limit}
-      headingLevel={headingLevel}
     />
   );
 }

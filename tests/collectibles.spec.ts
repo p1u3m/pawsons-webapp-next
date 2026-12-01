@@ -39,18 +39,6 @@ test("a visitor sees the sign-in card on a book, and the page never calls the da
   expect(rpc).toEqual([]);
 });
 
-test("a visitor sees the sign-in card in the book section of a character page", async ({
-  page,
-}) => {
-  await page.goto("/characters/infp");
-  const section = page.getByRole("region", { name: "สมุดสะสม" });
-  await expect(section.getByText("เข้าสู่ระบบเพื่อเริ่มสะสม")).toBeVisible();
-  await expect(section.getByRole("link", { name: "เข้าสู่ระบบ" })).toHaveAttribute(
-    "href",
-    /next=%2Fcharacters%2Finfp/,
-  );
-});
-
 test("a member sees all 12 slots of a book, the welcome gift earned, and a slot's details", async ({
   page,
 }) => {
@@ -77,16 +65,6 @@ test("a member sees the whole collection with the 16 welcome gifts", async ({ pa
   await page.goto("/collectibles");
   await expect(page.locator("main").getByText("16/192")).toBeVisible();
   await expect(page.locator("main a[href^='/collectibles/']")).toHaveCount(16);
-});
-
-test("a member sees the first row of the book on a character page", async ({ page }) => {
-  await page.goto("/characters/infp");
-  const section = page.getByRole("region", { name: "สมุดสะสม" });
-  await expect(book(page).getByRole("button")).toHaveCount(3);
-  await expect(section.getByRole("link", { name: "ดูทั้งหมด" })).toHaveAttribute(
-    "href",
-    "/collectibles/infp",
-  );
 });
 
 test("an unknown book is a real 404", async ({ request }) => {

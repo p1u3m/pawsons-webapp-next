@@ -40,26 +40,14 @@ export const countEarned = (slots: Slot[]) => slots.filter((s) => s.state === "e
 /**
  * One character's notebook: binder rings on top, the heading and n/12, then a 3-column grid.
  * Without `slots` it is the loading page: the same grid in quiet silhouettes, nothing to press.
- * `limit={3}` shows the first row only (the strip on a character page).
  */
-export function CollectionBook({
-  type,
-  slots,
-  limit,
-  headingLevel = 2,
-}: {
-  type: string;
-  slots?: Slot[];
-  limit?: number;
-  headingLevel?: 2 | 3;
-}) {
+export function CollectionBook({ type, slots }: { type: string; slots?: Slot[] }) {
   const character = getCharacter(type);
   const headingId = useId();
   const [open, setOpen] = useState<Slot | null>(null);
   if (!character) return null;
-  const Heading = headingLevel === 2 ? "h2" : "h3";
-  const shown = (slots ?? []).slice(0, limit ?? SLOTS_PER_BOOK);
-  const placeholders = slots ? 0 : (limit ?? SLOTS_PER_BOOK);
+  const shown = slots ?? [];
+  const placeholders = slots ? 0 : SLOTS_PER_BOOK;
 
   return (
     <FinchCard
@@ -73,9 +61,9 @@ export function CollectionBook({
         ))}
       </span>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <Heading id={headingId} className="text-title font-bold text-ink">
+        <h2 id={headingId} className="text-title font-bold text-ink">
           สมุดของ <span lang="en">{character.name}</span>
-        </Heading>
+        </h2>
         <span className={counterPill}>
           {slots ? countEarned(slots) : 0}/{SLOTS_PER_BOOK}
         </span>
