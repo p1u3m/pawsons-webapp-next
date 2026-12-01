@@ -9,16 +9,15 @@ Read `docs/superpowers/specs/` for the design of this rebuild.
 - Read `node_modules/next/dist/docs/` before using an API you are unsure of; this version differs from older training data.
 - `params` / `searchParams` are Promises: `await` them.
 - Mutations are Server Actions that check the user (or `isAdmin()`) first and finish with `revalidatePath`.
+- Routes with a fixed set of `generateStaticParams` set `dynamicParams = false`: the root `loading.tsx` streams, so `notFound()` alone would answer HTTP 200. `/contents/[id]` keeps `dynamicParams` on so new posts need no rebuild; a production server still answers 404 for unknown ids (the dev server streams 200), so its tests check the status only with `PW_PROD=1` against `next start -p 3100`.
 
 ## Styling
 
-- Tailwind v4 is the only styling system. `src/app/globals.css` is the one CSS file. Use the tokens in `globals.css`; arbitrary values are for deliberate one-off shapes (and listed in `scripts/check-design.allow.json`).
-- Reuse before writing: `pill-button.tsx`, `paper-ui.tsx`, `tiles.tsx`, `card.tsx`, `states.tsx`, `character-ui.tsx`. Repeated class strings become a component or a constant beside it; `cn()` resolves overrides.
+The visual design (colors, type, shapes, components, motion) is being reworked and has no fixed rules yet. Only these code rules hold:
+
+- Tailwind v4 is the styling system. `src/app/globals.css` is the one CSS file. `cn()` resolves class overrides.
 - Class-string constants that server components import must not live in a `"use client"` file.
-- shadcn primitives live in `src/components/ui/` (style `base-nova`); add them with the shadcn CLI when a phase needs one.
-- Icons: `@phosphor-icons/react` only. Fonts: FC Mittraphap Rounded (site), LINE Seed (admin only); do not add others.
-- Motion: state changes only. No animation library.
-- Routes with a fixed set of `generateStaticParams` set `dynamicParams = false`: the root `loading.tsx` streams, so `notFound()` alone would answer HTTP 200. `/contents/[id]` keeps `dynamicParams` on so new posts need no rebuild; a production server still answers 404 for unknown ids (the dev server streams 200), so its tests check the status only with `PW_PROD=1` against `next start -p 3100`.
+- shadcn primitives live in `src/components/ui/`; add them with the shadcn CLI.
 - Copy shown to users is Thai. No em dashes in code or copy.
 
 ## Supabase
@@ -50,7 +49,6 @@ Read `docs/superpowers/specs/` for the design of this rebuild.
 
 ```sh
 npm run typecheck
-npm run check:design
 npm run test:scripts
 npx prettier --check src tests scripts   # npm run format fixes it
 npm run build
