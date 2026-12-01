@@ -1,0 +1,104 @@
+"use client";
+
+import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { FinchSectionTitle } from "./finch-ui";
+
+const arrow =
+  "finch-press grid size-11 place-items-center rounded-full bg-(--finch-card) text-ink shadow-(--finch-ledge-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-40";
+
+/**
+ * A titled strip of cards in two rows that you swipe, scroll or step with two arrows, a page at a
+ * time. It stays inside the page column and a page is whole columns (two on phones, four from md),
+ * so no card is cut at the screen edge. The cards are `<li>`s rendered by the server.
+ */
+export function SnapStrip({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  const headingId = useId();
+  const strip = useRef<HTMLUListElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: true });
+
+  const measure = useCallback(() => {
+    const el = strip.current;
+    if (!el) return;
+    setEdge({
+      start: el.scrollLeft <= 4,
+      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4,
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    measure();
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, [measure]);
+
+  function step(direction: 1 | -1) {
+    const el = strip.current;
+    if (!el) return;
+    // One page: the strip's width plus the gap, so the next whole column lands on the edge.
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    el.scrollBy({ left: direction * (el.clientWidth + gap), behavior: "auto" });
+  }
+
+  const scrollable = !(edge.start && edge.end);
+
+  return (
+    <>
+      <FinchSectionTitle
+        id={headingId}
+        action={
+          <span className="flex items-center gap-2">
+            {action}
+            {scrollable ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  disabled={edge.start}
+                  aria-label={`${title}: ก่อนหน้า`}
+                  className={arrow}
+                >
+                  <CaretLeftIcon size={20} weight="bold" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  disabled={edge.end}
+                  aria-label={`${title}: ถัดไป`}
+                  className={arrow}
+                >
+                  <CaretRightIcon size={20} weight="bold" aria-hidden="true" />
+                </button>
+              </>
+            ) : null}
+          </span>
+        }
+      >
+        {title}
+      </FinchSectionTitle>
+      <ul
+        ref={strip}
+        onScroll={measure}
+        aria-labelledby={headingId}
+        className={cn(
+          "grid snap-x snap-mandatory auto-cols-[calc((100%-0.75rem)/2)] grid-flow-col grid-rows-2 gap-3 overflow-x-auto overscroll-x-contain pt-1 pb-2 [scrollbar-width:none] md:auto-cols-[calc((100%-3rem)/4)] md:gap-4",
+          "[&>li]:snap-start",
+        )}
+      >
+        {children}
+      </ul>
+    </>
+  );
+}
