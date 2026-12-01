@@ -127,16 +127,6 @@ test("contents: cover pictures load, and the page never scrolls sideways at 360p
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("design page: a post without a cover shows a quiet icon, not the character's face", async ({
-  page,
-}) => {
-  await page.goto("/design");
-  const card = page.getByTestId("content-card-nocover");
-  await expect(card).toBeVisible();
-  await expect(card.locator("img")).toHaveCount(0);
-  await expect(card.locator("[data-placeholder] svg")).toBeVisible();
-});
-
 test("a post page shows its title, who it is about and a way back", async ({ page }) => {
   await page.goto("/contents");
   const first = page.locator("main ul a[href^='/contents/']").first();

@@ -1,4 +1,4 @@
-// Rules that keep the code on the design tokens in globals.css (see DESIGN.md).
+// Rules that keep the code on the design tokens in globals.css.
 
 const utilityPrefix =
   "bg|text|border-[xytrblse]|border|ring-offset|ring|inset-shadow|inset-ring|text-shadow|drop-shadow|shadow|fill|stroke|from|to|via|outline|divide|decoration|accent|caret";

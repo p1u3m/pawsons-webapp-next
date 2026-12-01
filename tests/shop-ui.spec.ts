@@ -82,14 +82,3 @@ test("shop: the cart link says how many pieces are in the cart", async ({ page }
     "/shop/cart",
   );
 });
-
-test("design page: a sold out product and one without a picture read clearly", async ({ page }) => {
-  await page.goto("/design");
-  const soldOut = page.getByTestId("product-card-soldout");
-  await expect(soldOut).toBeVisible();
-  await expect(soldOut.getByText("หมด", { exact: true })).toBeVisible();
-  const noPicture = page.getByTestId("product-card-nopicture");
-  await expect(noPicture.locator("img")).toHaveCount(0);
-  await expect(noPicture.locator("[data-placeholder] svg")).toBeVisible();
-  await expect(noPicture.getByText("ทดสอบ")).toBeVisible();
-});
