@@ -206,7 +206,7 @@ export default function FinchHome() {
                   style={{ backgroundColor: t.soft }}
                   className="grid aspect-square place-items-center rounded-(--finch-r-tile)"
                 >
-                  <Chibi type={c.type} size={160} className="h-auto w-3/5 md:w-4/5" />
+                  <Chibi type={c.type} size={160} className="h-auto w-[86%] md:w-4/5" />
                 </span>
                 <span className="flex items-center justify-between gap-2 px-1.5">
                   <span lang="en" className="text-body font-bold">

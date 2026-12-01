@@ -25,14 +25,20 @@ export function SnapStrip({
   const headingId = useId();
   const strip = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: true });
+  const [pages, setPages] = useState({ count: 1, current: 0 });
+
+  /** One page: the strip's width plus the gap, so the next whole column lands on the edge. */
+  const pageWidth = (el: HTMLElement) =>
+    el.clientWidth + (parseFloat(getComputedStyle(el).columnGap) || 0);
 
   const measure = useCallback(() => {
     const el = strip.current;
     if (!el) return;
-    setEdge({
-      start: el.scrollLeft <= 4,
-      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4,
-    });
+    const width = pageWidth(el);
+    const count = Math.max(1, Math.round((el.scrollWidth + width - el.clientWidth) / width));
+    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    setEdge({ start: el.scrollLeft <= 4, end });
+    setPages({ count, current: end ? count - 1 : Math.round(el.scrollLeft / width) });
   }, []);
 
   useEffect(() => {
@@ -47,9 +53,13 @@ export function SnapStrip({
   function step(direction: 1 | -1) {
     const el = strip.current;
     if (!el) return;
-    // One page: the strip's width plus the gap, so the next whole column lands on the edge.
-    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
-    el.scrollBy({ left: direction * (el.clientWidth + gap), behavior: "auto" });
+    el.scrollBy({ left: direction * pageWidth(el), behavior: "auto" });
+  }
+
+  function goTo(page: number) {
+    const el = strip.current;
+    if (!el) return;
+    el.scrollTo({ left: page * pageWidth(el), behavior: "auto" });
   }
 
   const scrollable = !(edge.start && edge.end);
@@ -99,6 +109,30 @@ export function SnapStrip({
       >
         {children}
       </ul>
+      {scrollable ? (
+        // Page dots: they tell a phone that the strip swipes, and how far there is to go.
+        <div className="-mt-3 flex justify-center">
+          {Array.from({ length: pages.count }, (_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`${title}: หน้า ${i + 1} จาก ${pages.count}`}
+              aria-current={i === pages.current ? "true" : undefined}
+              className="group grid min-h-11 min-w-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <span
+                className={cn(
+                  "block h-2 rounded-full transition-[width,background-color]",
+                  i === pages.current
+                    ? "w-5 bg-(--finch-bar)"
+                    : "w-2 bg-ink/20 group-hover:bg-ink/40",
+                )}
+              />
+            </button>
+          ))}
+        </div>
+      ) : null}
     </>
   );
 }
