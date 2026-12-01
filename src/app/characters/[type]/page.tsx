@@ -186,7 +186,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
                   <strong lang="en" className="text-lead">
                     {m.name}
                   </strong>
-                  <span className="rounded-full px-2 py-0.5 text-caption [[aria-current=page]_&]:bg-(--house-ink) [[aria-current=page]_&]:text-cream">
+                  <span className="rounded-full border border-(--house-ink)/30 bg-white px-2 py-0.5 text-caption [[aria-current=page]_&]:border-(--house-ink) [[aria-current=page]_&]:bg-(--house-ink) [[aria-current=page]_&]:text-cream">
                     {m.type}
                   </span>
                 </span>
