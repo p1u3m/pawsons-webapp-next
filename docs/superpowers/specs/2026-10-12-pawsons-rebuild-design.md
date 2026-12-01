@@ -37,33 +37,7 @@
 
 ## Design system
 
-**หน้าตา:** กระเบื้องมนแบนสีพาสเทลเป็นหน่วยหลักของหน้าภาพรวม การ์ดครีมบน ledge สำหรับรายการ (ตัวละคร สินค้า โพสต์) ปุ่มหลักแบบเดียวคือปุ่มเหลือง (`bg-sun text-sun-ink`) บน ledge อุ่น (`--color-ledge-warm`, `--depth: 3px`) ปุ่มรองเป็นครีม
-
-**Token (28 สี):**
-
-| บทบาท | token |
-| --- | --- |
-| พื้นผิว | `paper` (หน้า), `cream` (การ์ด/hover), `paper-soft` (ช่องกรอก ชิป ที่วางรูป) |
-| ตัวอักษร | `ink`, `ink-soft`, `ink-muted`, `ink-faint` |
-| เส้น | `line`, `line-strong` |
-| เน้น | `sun`, `sun-ink`, `navy` |
-| สถานะ | success `green`/`green-ink`, warning `amber`/`amber-ink`, info `blue-ink`, danger `danger`/`danger-ink`/`danger-tint` |
-| สีบ้าน | `clover`, `lavender`, `forget`, `dandelion` (+ `--house`, `--house-ink`, `--band` จาก `houseVars()`) |
-| ledge | `ledge`, `ledge-2`, `ledge-warm`, `ledge-navy` |
-
-**ตัวอักษร (6 ขนาด):** `caption` 12, `body-sm` 14, `body` 16, `lead` 18, `title` 24, `heading` 32 และหัวข้อ display ด้วย `clamp()` หรือขนาดตั้งแต่ 48px ขึ้นไป ไม่ตั้ง line-height ในขนาด ฟอนต์เว็บหลัก FC Iconic Rounded (ไฟล์ OTF รุ่น Non-commercial ต้องซื้อลิขสิทธิ์จาก Fontcraft ก่อนเปิดร้านจริง), admin ใช้ LINE Seed EN/TH
-
-**รูปทรงและเงา:** รัศมี `tile` 14, `card-sm` 22, `card` 28, `rounded-full` เงา `soft`, `card`, `ledge`, `ledge-sm`, `ledge-pressed` ปุ่มและการ์ดที่กดได้ใช้ utility `press`/`press-card` (ledge ยกขึ้น 2px เมื่อ hover/focus ยุบเมื่อกด)
-
-**ลาย:** ลายบ้าน (`public/patterns/house-*.svg`) ผ่าน utility `pattern-tile` ได้จุดเดียวต่อหน้าจอ: ช่องตัวละครหน้าแรก และภาพเหมือนในหัวหน้า house/ตัวละคร ความเข้มคือ `--pattern-opacity: 0.6` ตัวเดียว ห้ามใช้ในการ์ด สินค้า ตะกร้า ฟอร์ม ชั้นหนังสือ ไม่มีขอบคลื่น
-
-**การเคลื่อนไหว:** เปลี่ยนสี/เงา/ยกเล็กน้อย 160ms ease-out เท่านั้น เคารพ `prefers-reduced-motion` ข้อยกเว้นเดียว: ตัวละครหน้าแรกสลับด้วย GSAP (`HeroChibis`)
-
-**ขนาดหน้า:** utility `wrap` (`min(1040px, 100% - 40px)`) ตัวเดียว breakpoint หลัก `md` 768px หน้ารายละเอียดเริ่มด้วย `page-top` + `BackButton` ไอคอนอย่างเดียว
-
-**ตัวตรวจอัตโนมัติ:** `npm run check:design` ตรวจ: ขนาดตัวอักษรนอกสเกล, `text-[Npx]` ต่ำกว่า 48px, รัศมีและสี hex กำหนดเองใน class, token ที่ไม่มีในชุด รายการยกเว้นต้องมีเหตุผล (`scripts/check-design.allow.json`) ตัวตรวจต้องมีตั้งแต่เฟส 1 ของโปรเจกต์ใหม่
-
-**เอกสาร:** `DESIGN.md` (ระบบ), `PRODUCT.md` (ผู้ใช้และเป้าหมาย), `CLAUDE.md` (กติกาโค้ด) เขียนใหม่ให้ตรงกับของจริงตั้งแต่เฟส 1 และอัปเดตทุกครั้งที่เพิ่ม token
+กำลังรีเวิค UI/UX ใหม่ทั้งหมด ระบบหน้าตาเดิม (token สี สเกลตัวอักษร รัศมี เงา ลาย การ์ด ปุ่ม การเคลื่อนไหว) และตัวตรวจ `check:design` ถูกยกเลิกแล้ว ระบบใหม่จะเขียนเป็นสเปกแยกเมื่อสรุปได้ กติกาคุณภาพของทุกหน้าด้านล่างยังใช้อยู่
 
 ## ข้อมูลและความปลอดภัย (Supabase โปรเจกต์ใหม่)
 
