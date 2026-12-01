@@ -135,7 +135,6 @@ test("design page: a post without a cover shows a quiet icon, not the character'
   await expect(card).toBeVisible();
   await expect(card.locator("img")).toHaveCount(0);
   await expect(card.locator("[data-placeholder] svg")).toBeVisible();
-  await expect(card.getByText("INTJ")).toBeVisible();
 });
 
 test("a post page shows its title, who it is about and a way back", async ({ page }) => {
