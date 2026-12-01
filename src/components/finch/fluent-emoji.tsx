@@ -32,6 +32,12 @@ export const FLUENT_EMOJI = [
   "information",
   "scroll",
   "locked",
+  "sparkles",
+  "books",
+  "bookmark",
+  "trophy",
+  "spiral_calendar",
+  "tear-off_calendar",
 ] as const;
 
 export type FluentEmojiName = (typeof FLUENT_EMOJI)[number];

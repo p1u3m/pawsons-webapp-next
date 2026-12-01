@@ -1,36 +1,26 @@
-import {
-  BookBookmarkIcon,
-  BookOpenIcon,
-  BooksIcon,
-  CalendarCheckIcon,
-  CalendarStarIcon,
-  FlowerIcon,
-  GiftIcon,
-  HeartIcon,
-  QuotesIcon,
-  SparkleIcon,
-  StarIcon,
-  TrophyIcon,
-  type Icon,
-} from "@phosphor-icons/react";
+import { FluentEmoji, type FluentEmojiName } from "@/components/finch/fluent-emoji";
 import { cn } from "@/lib/utils";
 
-const icons: Record<string, Icon> = {
-  sparkle: SparkleIcon,
-  "book-open": BookOpenIcon,
-  books: BooksIcon,
-  "book-bookmark": BookBookmarkIcon,
-  trophy: TrophyIcon,
-  quotes: QuotesIcon,
-  "calendar-check": CalendarCheckIcon,
-  "calendar-star": CalendarStarIcon,
-  gift: GiftIcon,
-  star: StarIcon,
-  heart: HeartIcon,
-  flower: FlowerIcon,
+/** The icon names stored on collectibles (collectibles.icon) and the Fluent Emoji drawn for each. */
+const emoji: Record<string, FluentEmojiName> = {
+  sparkle: "sparkles",
+  "book-open": "open_book",
+  books: "books",
+  "book-bookmark": "bookmark",
+  trophy: "trophy",
+  quotes: "speech_balloon",
+  "calendar-check": "tear-off_calendar",
+  "calendar-star": "spiral_calendar",
+  gift: "wrapped_gift",
+  star: "star",
+  heart: "heart_suit",
+  flower: "blossom",
 };
 
-/** A collectible's icon: duotone in the house colour when earned, a faint silhouette otherwise. */
+/**
+ * A collectible's icon: the full-colour emoji with a white sticker edge when earned, and the same
+ * shape as a flat silhouette otherwise (so a locked slot still hints at what it holds).
+ */
 export function CollectIcon({
   name,
   earned,
@@ -40,12 +30,12 @@ export function CollectIcon({
   earned: boolean;
   className?: string;
 }) {
-  const Glyph = icons[name] ?? StarIcon;
   return (
-    <Glyph
-      aria-hidden
-      weight={earned ? "duotone" : "fill"}
-      className={cn(earned ? "text-(--house-ink)" : "text-ink-faint", className)}
+    <FluentEmoji
+      name={emoji[name] ?? "star"}
+      size={64}
+      outline={earned}
+      className={cn(!earned && "opacity-25 brightness-0", className)}
     />
   );
 }
