@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr";
+import { ListChecksIcon, ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr";
 import { FriendFace } from "@/components/character-ui";
 import {
   Chibi,
@@ -11,6 +11,7 @@ import {
   finchButton,
 } from "@/components/finch/finch-ui";
 import { HOUSE_THEMES } from "@/components/finch/finch-shared";
+import { SnapStrip } from "@/components/finch/snap-strip";
 import { characters, getCharacter, houseEmblemSrc, houses } from "@/lib/data";
 import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
 
@@ -40,20 +41,28 @@ function SeeAll({ href }: { href: string }) {
 
 export default function FinchHome() {
   const hero = HERO.map((t) => getCharacter(t)!);
-  const featured = FEATURED.map((t) => getCharacter(t)!);
+  // All friends: the featured eight first (the first desktop page), then the rest.
+  const friends = [
+    ...FEATURED.map((t) => getCharacter(t)!),
+    ...characters.filter((c) => !FEATURED.includes(c.type)),
+  ];
   const steps = [
     {
       house: houses[0],
-      art: <span className="text-heading leading-none font-bold">{QUIZ_QUESTIONS.length}</span>,
+      art: (
+        <span className="grid size-12 place-items-center rounded-full bg-(--finch-card)">
+          <ListChecksIcon size={24} weight="bold" />
+        </span>
+      ),
       title: "ตอบคำถามสั้นๆ",
       desc: `${QUIZ_QUESTIONS.length} ข้อ เลือกข้อที่ใกล้ใจที่สุด ไม่มีถูกผิด`,
     },
     {
       house: houses[1],
       art: (
-        <span className="flex gap-1">
+        <span className="flex -space-x-2">
           {["ENFP", "ISFJ", "INTJ"].map((type) => (
-            <FriendFace key={type} type={type} className="w-8" />
+            <FriendFace key={type} type={type} className="w-7" />
           ))}
         </span>
       ),
@@ -74,30 +83,30 @@ export default function FinchHome() {
 
   return (
     <FinchPage>
-      <FinchCard className="relative grid justify-items-center gap-7 px-5 pt-8 pb-8 text-center">
+      <FinchCard className="relative grid justify-items-center gap-6 px-5 pt-8 pb-8 text-center md:py-12">
         <Image
           src="/logos/Logo_main.svg"
           width={220}
           height={46}
           alt="Pawsons"
           priority
-          className="mx-auto mb-5 h-10 w-auto"
+          className="mx-auto h-10 w-auto"
         />
         <ul
-          className="flex w-full max-w-[19rem] items-end justify-center -space-x-2"
+          className="flex w-full max-w-[19rem] items-end justify-center -space-x-2 pt-4 md:max-w-[24rem]"
           aria-hidden="true"
         >
           {hero.map((c, i) => (
             <li
               key={c.type}
               style={{ backgroundColor: HOUSE_THEMES[c.house.id].page }}
-              className={`relative aspect-square max-w-[76px] min-w-0 flex-1 rounded-full ring-4 ring-(--finch-card) ${
+              className={`relative aspect-square max-w-[76px] min-w-0 flex-1 rounded-full ring-4 ring-(--finch-card) md:max-w-24 ${
                 i === 1 || i === 2 ? "mb-4" : ""
               }`}
             >
               <Chibi
                 type={c.type}
-                size={104}
+                size={136}
                 priority
                 className="absolute bottom-1 left-1/2 h-auto w-[136%] max-w-none -translate-x-1/2"
               />
@@ -105,7 +114,7 @@ export default function FinchHome() {
           ))}
         </ul>
 
-        <h1 className="text-heading leading-[1.15] font-bold tracking-tight">
+        <h1 className="text-heading leading-[1.15] font-bold tracking-tight md:text-[clamp(2rem,4.5vw,2.75rem)]">
           คุณคือตัวละคร
           <br />
           ไหนในบ้านของเรา?
@@ -141,16 +150,19 @@ export default function FinchHome() {
           <li
             key={s.title}
             style={{ backgroundColor: HOUSE_THEMES[s.house.id].soft }}
-            className="grid grid-cols-[88px_1fr] items-center gap-4 rounded-(--finch-r-card) p-4 shadow-(--finch-ledge)"
+            className="grid grid-cols-[72px_1fr] items-center gap-4 rounded-(--finch-r-card) p-4 shadow-(--finch-ledge) md:grid-cols-1 md:content-start md:justify-items-center md:gap-3 md:p-5 md:text-center"
           >
             <span aria-hidden="true" className="grid min-h-14 place-items-center">
               {s.art}
             </span>
-            <span className="grid gap-1">
-              <span className="text-body font-bold">
-                <span className="sr-only">ขั้นที่ {i + 1}: </span>
-                {s.title}
+            <span className="grid gap-1 md:justify-items-center">
+              <span
+                style={{ color: HOUSE_THEMES[s.house.id].bar }}
+                className="text-caption font-bold"
+              >
+                ขั้นที่ {i + 1}
               </span>
+              <span className="text-body font-bold">{s.title}</span>
               <span className="text-body-sm text-ink/65">{s.desc}</span>
             </span>
           </li>
@@ -181,12 +193,11 @@ export default function FinchHome() {
         })}
       </ul>
 
-      <FinchSectionTitle action={<SeeAll href={"/characters"} />}>เพื่อนตัวน้อย</FinchSectionTitle>
-      <ul className="finch-snap -mx-4 px-4">
-        {featured.map((c) => {
+      <SnapStrip title="เพื่อนตัวน้อย" action={<SeeAll href={"/characters"} />}>
+        {friends.map((c) => {
           const t = HOUSE_THEMES[c.house.id];
           return (
-            <li key={c.type} className="w-40">
+            <li key={c.type}>
               <FinchLinkCard
                 href={`/characters/${c.type.toLowerCase()}`}
                 className="grid h-full content-start gap-2 overflow-hidden p-1.5 pb-3"
@@ -195,7 +206,7 @@ export default function FinchHome() {
                   style={{ backgroundColor: t.soft }}
                   className="grid aspect-square place-items-center rounded-(--finch-r-tile)"
                 >
-                  <Chibi type={c.type} size={100} />
+                  <Chibi type={c.type} size={160} className="h-auto w-3/5 md:w-4/5" />
                 </span>
                 <span className="flex items-center justify-between gap-2 px-1.5">
                   <span lang="en" className="text-body font-bold">
@@ -213,7 +224,7 @@ export default function FinchHome() {
             </li>
           );
         })}
-      </ul>
+      </SnapStrip>
 
       <section
         aria-labelledby="share-title"
@@ -227,9 +238,14 @@ export default function FinchHome() {
           <p className="text-body-sm text-ink/70">
             ทุกคนที่ทำควิซจะได้การ์ดของเพื่อนตัวนั้น บันทึกเป็นภาพไว้อวด หรือชวนเพื่อนมาลองด้วยกัน
           </p>
-          <Link href="/results/infp" className={finchButton("white")}>
-            ดูผลตัวอย่าง
-          </Link>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Link href="/quiz" className={finchButton("accent")}>
+              ทำควิซของฉัน
+            </Link>
+            <Link href="/results/infp" className={finchButton("white")}>
+              ดูผลตัวอย่าง
+            </Link>
+          </div>
         </div>
         <div aria-hidden="true" className="relative mx-auto aspect-[4/3] w-full max-w-[320px]">
           {SHARE.map((card) => {

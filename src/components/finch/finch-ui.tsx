@@ -46,13 +46,17 @@ export function FinchTitle({ children, hint }: { children: ReactNode; hint?: str
 export function FinchSectionTitle({
   children,
   action,
+  id,
 }: {
   children: ReactNode;
   action?: ReactNode;
+  id?: string;
 }) {
   return (
     <div className="flex items-end justify-between gap-3 px-1 pt-3">
-      <h2 className="text-lead font-bold text-ink">{children}</h2>
+      <h2 id={id} className="text-lead font-bold text-ink">
+        {children}
+      </h2>
       {action}
     </div>
   );
