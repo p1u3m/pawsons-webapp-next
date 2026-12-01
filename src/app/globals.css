@@ -29,7 +29,7 @@
     "FC Mittraphap Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Pawsons design tokens (see DESIGN.md). Use them as utilities: bg-paper,
+/* Pawsons design tokens. Use them as utilities: bg-paper,
    text-ink, border-line, shadow-ledge, rounded-card, text-body... */
 @theme {
   /* The one transition: short and ease-out. */

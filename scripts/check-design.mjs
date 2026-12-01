@@ -28,7 +28,7 @@ for await (const file of walk("src")) {
 
 if (found.length) {
   for (const v of found) console.error(`${v.file}:${v.line}  ${v.rule}  ${v.text}`);
-  console.error(`\n${found.length} design violation(s). See DESIGN.md.`);
+  console.error(`\n${found.length} design violation(s).`);
   process.exit(1);
 }
 console.log("check:design ok");

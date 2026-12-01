@@ -65,7 +65,7 @@ test("source: no deprecated Image priority prop and no leftover gradient helpers
 });
 
 test("source: the house tint classes are written once", () => {
-  for (const file of ["src/app/houses/page.tsx", "src/app/design/page.tsx"]) {
+  for (const file of ["src/app/houses/page.tsx"]) {
     expect(readFileSync(file, "utf8"), file).not.toContain('"bg-lavender", "bg-clover"');
   }
 });

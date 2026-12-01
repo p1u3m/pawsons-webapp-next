@@ -5,7 +5,6 @@ const label = process.argv[2] ?? "current";
 const base = process.env.BASE_URL ?? "http://localhost:3100";
 const routes = [
   "/",
-  "/design",
   "/characters",
   "/characters/infp",
   "/houses",

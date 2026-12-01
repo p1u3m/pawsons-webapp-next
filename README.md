@@ -7,7 +7,7 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-Routes: `/`, `/characters`, `/characters/[type]`, `/houses`, `/houses/[house]`, `/quiz`, `/results/[type]`, `/share/[type]`, `/contents`, `/contents/[id]`, the sign-in routes `/auth/google`, `/auth/callback`, `/auth/complete`, and `/design` (style guide). The shop adds `/shop`, `/shop/[slug]`, `/shop/cart`, `/shop/orders`, `/shop/orders/[id]`, `/shop/order-result` and the Stripe webhook `/api/stripe/webhook`. Admins (profiles.role = 'admin') get `/admin`: overview, orders (shipping, cancelling unpaid ones), products (with pictures), contents, members (roles) and discount codes.
+Routes: `/`, `/characters`, `/characters/[type]`, `/houses`, `/houses/[house]`, `/quiz`, `/results/[type]`, `/share/[type]`, `/contents`, `/contents/[id]`, the sign-in routes `/auth/google`, `/auth/callback` and `/auth/complete`. The shop adds `/shop`, `/shop/[slug]`, `/shop/cart`, `/shop/orders`, `/shop/orders/[id]`, `/shop/order-result` and the Stripe webhook `/api/stripe/webhook`. Admins (profiles.role = 'admin') get `/admin`: overview, orders (shipping, cancelling unpaid ones), products (with pictures), contents, members (roles) and discount codes.
 
 The first admin is set by hand in the Supabase SQL editor: `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '<email>');`. After that, admins change roles in `/admin/members` (never their own).
 
@@ -39,4 +39,4 @@ node scripts/seed-sample-listings.mjs --remove --apply
 
 While samples are on, only the tests that count the real products and posts skip themselves (about 7); the rest still run. `--remove` deletes only rows that are exactly what the script made, never a real row that merely looks similar, and refuses to remove anything when it cannot read the orders.
 
-See `DESIGN.md` for the design system (live example at `/design`) and `docs/superpowers/` for the spec and plans.
+See `docs/superpowers/` for the spec and plans.
