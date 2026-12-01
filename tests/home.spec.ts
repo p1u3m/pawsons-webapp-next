@@ -1,15 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-test("home: headline and one primary button to the quiz, with a way to every friend", async ({
-  page,
-}) => {
+test("home: headline and a button to the quiz, and no see-all links", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: /คุณคือตัวละคร/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "เริ่มทำควิซ" })).toHaveAttribute("href", "/quiz");
-  const all = page.getByRole("link", { name: "ดูทั้งหมด" });
-  await expect(all).toHaveCount(2);
-  await expect(all.first()).toHaveAttribute("href", "/houses");
-  await expect(all.last()).toHaveAttribute("href", "/characters");
+  const quiz = page.getByRole("link", { name: "เริ่มทำควิซ" });
+  await expect(quiz).toHaveCount(2);
+  for (const link of await quiz.all()) await expect(link).toHaveAttribute("href", "/quiz");
+  await expect(page.getByRole("link", { name: "ดูทั้งหมด" })).toHaveCount(0);
 });
 
 test("home: every link in the page content leads to a page that exists", async ({ page }) => {

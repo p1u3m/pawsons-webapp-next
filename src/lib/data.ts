@@ -58,12 +58,7 @@ export const houseSigilSrc = (house: House) => `/houses/${house.sigil}`;
 export const houseEmblemSrc = (house: House) => `/houses/emblems/${house.id}.webp`;
 
 const entries = [
-  [
-    "INTJ",
-    "Caine",
-    "นักวางแผนที่มีโลกเล็ก ๆ ของตัวเอง",
-    "แม้จะดูเงียบ ๆ แต่ในหัวมีเรื่องน่าสนใจเกิดขึ้นเสมอ",
-  ],
+  ["INTJ", "Caine", "นักวางแผนในโลกส่วนตัว", "แม้จะดูเงียบ ๆ แต่ในหัวมีเรื่องน่าสนใจเกิดขึ้นเสมอ"],
   ["INTP", "Mavis", "เพื่อนช่างสงสัย", "ชอบเก็บคำถามเล็ก ๆ ไปคิดต่อในมุมที่สบายใจ"],
   [
     "ENTJ",
