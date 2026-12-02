@@ -74,7 +74,7 @@ export function ContentCarousel({
   return (
     <div className="grid gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h3 id={headingId} className="text-title">
+        <h3 id={headingId} className="text-title text-balance">
           {title}
         </h3>
         {scrollable ? (

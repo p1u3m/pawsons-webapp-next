@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
-import { IconDisc, pillButton } from "@/components/pill-button";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { kitButton, kitCheck } from "@/components/kit/kit";
 import type { QuizQuestion } from "@/lib/quiz-config";
 import { cn } from "@/lib/utils";
 import { choice, idle, picked, questionHeading } from "./quiz-ui";
@@ -32,7 +33,7 @@ export const QuizQuestionView = forwardRef<
             <input
               type="radio"
               name={`question-${index}`}
-              className="size-5 shrink-0 accent-green"
+              className={kitCheck}
               checked={selected === i}
               onChange={() => onSelect(i)}
             />
@@ -42,12 +43,12 @@ export const QuizQuestionView = forwardRef<
       </fieldset>
       <button
         type="button"
-        className={cn(pillButton(), "mt-7 ml-auto flex")}
+        className={cn(kitButton({ size: "lg" }), "mt-7 md:ml-auto md:flex md:w-auto")}
         disabled={selected === undefined || busy}
         onClick={onNext}
       >
         {last ? "ดูเพื่อนของคุณ" : "ข้อต่อไป"}
-        <IconDisc>↗</IconDisc>
+        <ArrowRightIcon size={20} weight="bold" aria-hidden />
       </button>
       <p className="mt-6 text-center text-caption text-ink-muted">
         ไม่ต้องคิดมาก เลือกแบบที่รู้สึกเป็นคุณก็พอ

@@ -6,6 +6,7 @@ import { XIcon } from "@phosphor-icons/react";
 import { houseVars } from "@/components/tiles";
 import { getCharacter } from "@/lib/data";
 import { slotTitle } from "@/lib/collect/hints";
+import { readQuizResult } from "@/lib/quiz-result";
 import type { Collectible } from "@/lib/collect/types";
 import { createClient } from "@/lib/supabase/client";
 import { CollectIcon } from "./collect-icon";
@@ -50,6 +51,39 @@ export function CollectProvider({ children }: { children: React.ReactNode }) {
     })();
     await Promise.race([work, new Promise<void>((done) => setTimeout(done, GIVE_UP_MS))]);
   }, []);
+
+  // A visitor who took the quiz before signing in: once signed in, save that result to the account
+  // (once per sign-in), unless the account already has a newer one. It also earns slot 01.
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    let savedFor: string | null = null;
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const userId = session?.user.id;
+      if (!userId || savedFor === userId) return;
+      savedFor = userId;
+      const local = readQuizResult();
+      if (!local) return;
+      // Leave the auth callback first: Supabase asks not to await inside it.
+      setTimeout(async () => {
+        try {
+          const { data: last } = await supabase
+            .from("collect_events")
+            .select("created_at")
+            .eq("user_id", userId)
+            .eq("kind", "quiz_result")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (last && Date.parse(last.created_at) >= local.at) return;
+          await record("quiz_result", { characterType: local.type });
+        } catch {
+          // Saving is a bonus; the result still lives in this browser.
+        }
+      }, 0);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [record]);
 
   const api = useMemo(() => ({ version, record }), [version, record]);
   const current = queue[0];

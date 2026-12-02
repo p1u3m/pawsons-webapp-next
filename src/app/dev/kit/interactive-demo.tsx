@@ -112,7 +112,7 @@ export function QuizDemo() {
             <input
               type="radio"
               name="kit-quiz"
-              className="size-5 shrink-0 accent-green"
+              className="size-5 shrink-0 accent-(--finch-bar)"
               checked={selected === i}
               onChange={() => setSelected(i)}
             />

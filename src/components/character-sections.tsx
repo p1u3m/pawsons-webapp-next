@@ -23,11 +23,12 @@ export function CharacterSections({
         <li key={s.kind}>
           <Card
             className={cn(
-              "flex items-stretch gap-0 overflow-hidden p-0 md:p-0",
-              i % 2 === 1 && "flex-row-reverse",
+              "flex flex-col items-stretch gap-0 overflow-hidden p-0 md:flex-row md:p-0",
+              i % 2 === 1 && "md:flex-row-reverse",
             )}
           >
-            <div className="grid w-32 shrink-0 place-items-center bg-(--band) p-2 md:w-60 md:p-4">
+            {/* On a phone the picture is a band above the text, so the text keeps the full width. */}
+            <div className="grid shrink-0 place-items-center bg-(--band) p-3 *:w-32 md:w-60 md:p-4 md:*:w-full">
               {/* Animated webp must bypass next/image (it would re-encode to a still). It always plays, like the home chibis. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -40,8 +41,8 @@ export function CharacterSections({
                 className="h-auto w-full"
               />
             </div>
-            <div className="grid content-center gap-2 p-4 md:gap-3 md:p-8">
-              <h3 className="flex flex-wrap items-baseline gap-x-2">
+            <div className="grid content-center gap-2 p-5 md:gap-3 md:p-8">
+              <h3 className="grid gap-0.5">
                 <span lang="en" className="text-lead font-medium text-(--house-ink)">
                   {sectionKinds[s.kind].en}
                 </span>

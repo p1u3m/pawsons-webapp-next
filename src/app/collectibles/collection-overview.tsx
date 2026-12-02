@@ -15,10 +15,11 @@ const TOTAL = characters.length * SLOTS_PER_BOOK;
 export function CollectionOverview() {
   const { status, slots, refresh } = useCollection();
 
-  if (status === "guest") return <SignInCard next="/collectibles" />;
   if (status === "error") return <BookError onRetry={refresh} />;
 
   const ready = status === "ready";
+  // A visitor still sees every book (without counts) under the way in, so the page does not swap out.
+  const guest = status === "guest";
   const total = ready ? [...slots.values()].reduce((sum, list) => sum + countEarned(list), 0) : 0;
 
   const grid = (
@@ -37,15 +38,26 @@ export function CollectionOverview() {
               <strong lang="en" className="text-lead">
                 {c.name}
               </strong>
-              <span className={cn(counterPill, !ready && "opacity-40")}>
-                {earned}/{SLOTS_PER_BOOK}
-              </span>
+              {guest ? null : (
+                <span className={cn(counterPill, !ready && "opacity-40")}>
+                  {earned}/{SLOTS_PER_BOOK}
+                </span>
+              )}
             </FinchLinkCard>
           </li>
         );
       })}
     </ul>
   );
+
+  if (guest) {
+    return (
+      <>
+        <SignInCard next="/collectibles" />
+        {grid}
+      </>
+    );
+  }
 
   return (
     <>

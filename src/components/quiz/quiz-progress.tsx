@@ -1,3 +1,4 @@
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 
 /** The back button, "question N of M" and one bar segment per question. */
@@ -16,9 +17,10 @@ export function QuizProgress({
         <button
           type="button"
           onClick={onBack}
-          className="min-h-11 rounded-full bg-ink/5 px-4 text-body-sm font-medium text-ink hover:bg-ink/10"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink/5 pr-4 pl-3 text-body-sm font-bold text-ink hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-          ← ย้อนกลับ
+          <CaretLeftIcon size={16} weight="bold" aria-hidden />
+          ย้อนกลับ
         </button>
         {/* Not a live region: the focused heading already announces each step. */}
         <span>
@@ -36,7 +38,10 @@ export function QuizProgress({
         {Array.from({ length: total }, (_, i) => (
           <span
             key={i}
-            className={cn("h-1.5 flex-1 rounded-full", i <= step ? "bg-green" : "bg-ink/10")}
+            className={cn(
+              "h-1.5 flex-1 rounded-full",
+              i <= step ? "bg-(--finch-bar)" : "bg-ink/10",
+            )}
           />
         ))}
       </div>

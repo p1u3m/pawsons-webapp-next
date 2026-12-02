@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { ContentCard } from "@/components/content-card";
 import { LoadMore } from "@/components/load-more";
-import { chipButton } from "@/components/paper-ui";
-import { pillButton } from "@/components/pill-button";
-import { SelectField } from "@/components/select-field";
+import { PawPrintIcon } from "@phosphor-icons/react";
+import { kitButton } from "@/components/kit/kit";
+import { SortButton } from "@/components/kit/sort-button";
 import { POST_SORT_OPTIONS, sortPosts, type PostSortKey } from "@/lib/contents-sort";
 import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
 import { characters } from "@/lib/data";
@@ -114,13 +114,14 @@ export function ContentsBrowser({
     <>
       <div className="grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          {/* A few categories: the same quiet switch as the languages, not big chips. */}
           <FilterGroup
             label="กรองตามหมวด"
             options={categoryOptions}
             active={category}
             onChange={setCategory}
-            className="flex flex-wrap gap-2"
-            buttonClass={chipButton}
+            className="inline-flex rounded-full bg-paper-soft p-0.5"
+            buttonClass={segmentButton}
           />
           {/* Only worth showing when the posts come in more than one language. */}
           {languageOptions.length > 2 ? (
@@ -134,24 +135,28 @@ export function ContentsBrowser({
             />
           ) : null}
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <p role="status" className="text-body-sm text-ink-muted">
+        {/* The kit's pills: a sheet from the bottom on a phone, a menu under the pill on a computer. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <SortButton
+            title="ตัวละคร"
+            prefix="ตัวละคร:"
+            icon={
+              <PawPrintIcon
+                size={18}
+                weight="fill"
+                aria-hidden
+                className="shrink-0 text-(--finch-bar)"
+              />
+            }
+            value={character}
+            options={characterOptions}
+            onChange={setCharacter}
+            className="max-w-64"
+          />
+          <SortButton value={sort} options={POST_SORT_OPTIONS} onChange={setSort} />
+          <p role="status" className="ml-auto px-1 text-body-sm text-ink-muted">
             {shown.length} เรื่อง
           </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <SelectField
-              label="ตัวละคร"
-              value={character}
-              options={characterOptions}
-              onChange={setCharacter}
-            />
-            <SelectField
-              label="เรียงตาม"
-              value={sort}
-              options={POST_SORT_OPTIONS}
-              onChange={setSort}
-            />
-          </div>
         </div>
       </div>
       {shown.length === 0 ? (
@@ -161,7 +166,7 @@ export function ContentsBrowser({
           <button
             type="button"
             onClick={reset}
-            className={pillButton({ variant: "secondary", size: "sm" })}
+            className={kitButton({ tone: "outline", size: "sm" })}
           >
             ดูทั้งหมด
           </button>

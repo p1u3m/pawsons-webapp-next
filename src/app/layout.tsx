@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { CollectProvider } from "@/components/collect/collect-provider";
-import { HideOnAdmin } from "@/components/navigation/hide-on-admin";
+import { HideOnAdmin, HideOnHome } from "@/components/navigation/hide-on-admin";
 import { SiteShell } from "@/components/navigation/site-shell";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
@@ -22,7 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th">
+    // The home page's boot script may set data-room before React hydrates (src/lib/quiz-result.ts).
+    <html lang="th" suppressHydrationWarning>
       <head>
         <link
           rel="preload"
@@ -43,7 +44,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteShell>
             <main id="main">{children}</main>
             <HideOnAdmin>
-              <SiteFooter />
+              <HideOnHome>
+                <SiteFooter />
+              </HideOnHome>
             </HideOnAdmin>
           </SiteShell>
         </CollectProvider>

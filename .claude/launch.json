@@ -12,6 +12,18 @@
       "autoPort": true
     },
     {
+      "name": "prod-3100",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "start",
+        "--",
+        "-p",
+        "3100"
+      ],
+      "port": 3100
+    },
+    {
       "name": "test-3100",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

@@ -2,7 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { characterHref } from "@/components/character-ui";
-import { IconDisc, pillButton, textLink } from "@/components/pill-button";
+import { ArrowRightIcon, ArrowUpRightIcon, ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr";
+import { kitButton } from "@/components/kit/kit";
+import { textLink } from "@/components/pill-button";
+import { SaveResultPrompt } from "@/components/quiz/save-result-prompt";
 import { PatternTile, TextTile, houseVars } from "@/components/tiles";
 import { characters, getCharacter } from "@/lib/data";
 
@@ -48,26 +51,36 @@ export default async function Page({ params }: { params: Promise<{ type: string 
         <p className="max-w-[44ch] text-body text-ink-soft">{c.description}</p>
         <Link
           href={`/houses/${c.house.id}`}
-          className="inline-flex min-h-11 items-center rounded-full bg-paper-soft px-4 text-body-sm font-medium text-ink"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-paper-soft px-4 text-body-sm font-bold text-ink hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <span lang="en">{c.house.name} House</span>
-          <span aria-hidden="true">&nbsp;↗</span>
+          <ArrowUpRightIcon size={14} weight="bold" aria-hidden />
         </Link>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link href={`/share/${c.type.toLowerCase()}`} className={pillButton()}>
+        {/* The main action fills the row on a phone; the two sit side by side on a wide screen. */}
+        <div
+          style={houseVars(c.house)}
+          className="grid w-full max-w-md gap-3 [--finch-bar:var(--house-ink)] sm:flex sm:justify-center"
+        >
+          <Link href={`/share/${c.type.toLowerCase()}`} className={kitButton()}>
+            <ShareNetworkIcon size={20} weight="bold" aria-hidden />
             แชร์เพื่อนของคุณ
-            <IconDisc>↗</IconDisc>
           </Link>
-          <Link href={characterHref(c)} className={pillButton({ variant: "secondary" })}>
+          <Link href={characterHref(c)} className={kitButton({ tone: "outline" })}>
             รู้จัก {c.name} ให้มากขึ้น
-            <IconDisc>→</IconDisc>
+            <ArrowRightIcon size={18} weight="bold" aria-hidden />
           </Link>
         </div>
+        <SaveResultPrompt
+          character={c}
+          next={`/results/${c.type.toLowerCase()}`}
+          onlyAfterQuiz
+          className="max-w-md"
+        />
         <Link href="/quiz" className={textLink}>
           ลองทำอีกครั้ง
           <span aria-hidden="true">↺</span>
         </Link>
-        <p className="text-caption text-ink-muted">
+        <p className="text-caption text-balance text-ink-muted">
           ผลจากแบบทดสอบเพื่อความสนุก คุณเป็นได้มากกว่าบุคลิกเพียงแบบเดียวเสมอ
         </p>
       </TextTile>

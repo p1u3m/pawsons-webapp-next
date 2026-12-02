@@ -19,7 +19,7 @@ export function SelectField<K extends string>({
   return (
     <label
       className={cn(
-        "flex gap-2 text-body-sm font-semibold text-ink-soft",
+        "flex gap-1.5 text-body-sm font-bold text-ink",
         stacked ? "min-w-0 flex-col md:flex-row md:items-center" : "items-center",
       )}
     >
@@ -28,7 +28,7 @@ export function SelectField<K extends string>({
         <select
           value={value}
           onChange={(event) => onChange(event.target.value as K)}
-          className="min-h-11 w-full min-w-0 appearance-none rounded-full border border-ink/10 bg-paper pr-10 pl-4 text-body font-semibold text-ink md:text-body-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
+          className="min-h-12 w-full min-w-0 cursor-pointer appearance-none rounded-full border-2 border-line-strong bg-white pr-11 pl-5 text-body font-semibold text-ink hover:border-ink-faint focus-visible:border-(--finch-bar) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           {options.map((option) => (
             <option key={option.key} value={option.key}>
@@ -40,7 +40,7 @@ export function SelectField<K extends string>({
           size={16}
           weight="bold"
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-soft"
+          className="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-ink-muted"
         />
       </span>
     </label>

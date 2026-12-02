@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import Image from "next/image";
-import { IconDisc, pillButton } from "@/components/pill-button";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { kitButton } from "@/components/kit/kit";
 import { characters } from "@/lib/data";
 import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
 import { cn } from "@/lib/utils";
@@ -28,17 +29,17 @@ export const QuizStart = forwardRef<HTMLHeadingElement, { onStart: () => void }>
         <br />
         คล้ายคุณอยู่บ้างนะ?
       </h1>
-      <p className="text-body">
-        {QUIZ_QUESTIONS.length} คำถามสบาย ๆ
-        <br />
-        เลือกสิ่งที่เป็นคุณ แล้วมาพบเพื่อนตัวน้อยกัน
+      {/* Two blocks, not a <br>: balancing works per block, so no word is left alone on a line. */}
+      <p className="grid text-body">
+        <span>{QUIZ_QUESTIONS.length} คำถามสบาย ๆ</span>
+        <span className="text-balance">เลือกสิ่งที่เป็นคุณ แล้วมาพบเพื่อนตัวน้อยกัน</span>
       </p>
-      <button type="button" className={pillButton()} onClick={onStart}>
+      <button type="button" className={cn(kitButton(), "mt-2 min-w-56")} onClick={onStart}>
         เริ่มทำแบบทดสอบ
-        <IconDisc>↗</IconDisc>
+        <ArrowRightIcon size={20} weight="bold" aria-hidden />
       </button>
       <p className="text-caption text-ink-muted">ใช้เวลาไม่นาน · ไม่เก็บคำตอบของคุณ</p>
-      <p className="mt-6 text-body-sm text-ink-muted">
+      <p className="mt-6 text-body-sm text-balance text-ink-muted">
         แบบทดสอบเพื่อความสนุกและการผ่อนคลายใจ ไม่ใช่การประเมิน
       </p>
     </section>

@@ -374,6 +374,46 @@
   }
 }
 
+/* The character room's world: sky fading down to a horizon, two soft hills, then grass.
+   The clouds are drawn on top of it (CharacterRoom). */
+@utility meadow {
+  background:
+    radial-gradient(75% 14% at 15% 62%, #9ad884 0 98%, transparent 100%),
+    radial-gradient(80% 15% at 90% 63%, #8bcf76 0 98%, transparent 100%),
+    linear-gradient(
+      to bottom,
+      #9fd6f5 0%,
+      #c9ecfb 40%,
+      #e8f8ff 58%,
+      #86cb6f 58%,
+      #74bf5f 80%,
+      #66b353 100%
+    );
+}
+
+/* Clouds drift a few pixels side to side; they stay still under reduced motion. */
+@keyframes cloud-drift {
+  from {
+    translate: -6px 0;
+  }
+  to {
+    translate: 6px 0;
+  }
+}
+@utility cloud-drift {
+  animation: cloud-drift 9s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Home before the browser is read: <html data-room> (set before paint) picks the room or the
+   quiz hero, so neither flashes. After that, HomeView renders only the one it needs. */
+:root[data-room] .home-hero,
+:root:not([data-room]) .home-room-pending {
+  display: none;
+}
+
 /* Ink focus ring for links and buttons inside (character, house, shop and
    contents pages); --focus-ring and --focus-offset tune it. */
 @utility focus-ink {

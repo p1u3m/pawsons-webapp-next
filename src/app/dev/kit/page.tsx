@@ -11,7 +11,6 @@ import {
   ListRow,
   Notice,
   MenuCard,
-  ProgressBar,
   Ribbon,
   StatCard,
   Tag,
@@ -34,7 +33,6 @@ import { getContents } from "@/lib/contents";
 import { getProducts } from "@/lib/shop/products";
 import { SectionTitle } from "@/components/paper-ui";
 import { houseVars } from "@/components/tiles";
-import { BookDemo } from "./book-demo";
 import { DialogDemo, FormsDemo, NavigationDemo, QuizDemo, SortDemo } from "./interactive-demo";
 import { cn } from "@/lib/utils";
 
@@ -221,13 +219,12 @@ export default async function KitPage() {
           <MenuCard href="#" icon={<FluentEmoji name="wrapped_gift" size={36} />} title="ร้านค้า" />
           <MenuCard href="#" icon={<FluentEmoji name="newspaper" size={36} />} title="คอนเทนต์" />
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-3 gap-3">
           <MenuCard
             stacked
             href="#"
             icon={<FluentEmoji name="envelope" size={44} />}
             title="จดหมาย"
-            className="col-span-2"
           />
           <MenuCard
             stacked
@@ -345,19 +342,7 @@ export default async function KitPage() {
         </ListGroup>
       </Section>
 
-      <Section title="ความคืบหน้า ป้าย และแท็บ">
-        <div
-          className="grid gap-3 rounded-(--finch-r-card) p-5"
-          style={{ backgroundColor: HOUSE_THEMES.clover.page }}
-        >
-          <div className="flex items-center gap-3">
-            <FluentEmoji name="star" size={36} />
-            <div className="grid flex-1 gap-1">
-              <span className="text-body font-bold text-ink">เก็บครบบ้าน Clover</span>
-              <ProgressBar value={3} max={15} label="ของสะสมบ้าน Clover" />
-            </div>
-          </div>
-        </div>
+      <Section title="ป้ายและแท็บ">
         <div className={cn(finchCard, "flex flex-wrap items-center gap-6 p-5")}>
           <WithBadge count={1}>
             <FluentEmoji name="wrapped_gift" size={44} />
@@ -377,10 +362,6 @@ export default async function KitPage() {
         <div className={cn(finchCard, "p-3")}>
           <KitTabs label="ข้อมูลตัวละคร" items={["เกี่ยวกับ", "รายละเอียด", "นิสัย"]} />
         </div>
-      </Section>
-
-      <Section title="สมุดสะสม" hint="ช่องสามสถานะ: ได้แล้ว ยังไม่ได้ (เงา) และเร็ว ๆ นี้">
-        <BookDemo />
       </Section>
 
       <Section title="ฉลอง" hint="ช่วงสำคัญ เช่นผลควิซหรือได้ของใหม่ บนลายบ้านแบบหน้าตัวละคร">

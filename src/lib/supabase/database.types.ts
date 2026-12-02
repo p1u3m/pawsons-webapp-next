@@ -8,6 +8,83 @@ export type Database = {
   };
   public: {
     Tables: {
+      coin_items: {
+        Row: {
+          active: boolean;
+          description: string | null;
+          icon: string;
+          id: string;
+          name: string;
+          price: number;
+          sort: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          description?: string | null;
+          icon: string;
+          id: string;
+          name: string;
+          price: number;
+          sort?: number;
+        };
+        Update: {
+          active?: boolean;
+          description?: string | null;
+          icon?: string;
+          id?: string;
+          name?: string;
+          price?: number;
+          sort?: number;
+        };
+        Relationships: [];
+      };
+      coin_ledger: {
+        Row: {
+          created_at: string;
+          day: string;
+          delta: number;
+          id: number;
+          item_id: string | null;
+          reason: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          day: string;
+          delta: number;
+          id?: never;
+          item_id?: string | null;
+          reason: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          day?: string;
+          delta?: number;
+          id?: never;
+          item_id?: string | null;
+          reason?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "coin_ledger_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "coin_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "coin_ledger_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       collect_events: {
         Row: {
           character_type: string;
@@ -222,6 +299,28 @@ export type Database = {
           },
           {
             foreignKeyName: "member_collectibles_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      member_items: {
+        Row: { bought_at: string; item_id: string; placed: boolean; user_id: string };
+        ComputedFields: never;
+        Insert: { bought_at?: string; item_id: string; placed?: boolean; user_id: string };
+        Update: { bought_at?: string; item_id?: string; placed?: boolean; user_id?: string };
+        Relationships: [
+          {
+            foreignKeyName: "member_items_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "coin_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "member_items_user_id_fkey";
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
@@ -542,6 +641,15 @@ export type Database = {
       admin_ship_order: {
         Args: { p_carrier: string; p_order_id: string; p_tracking: string };
         Returns: undefined;
+      };
+      coin_buy: { Args: { item: string }; Returns: { balance: number }[] };
+      coin_checkin: {
+        Args: Record<PropertyKey, never>;
+        Returns: { added: number; balance: number; bonus: number; streak: number }[];
+      };
+      coin_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: { balance: number; checked_today: boolean; streak: number; week: string[] }[];
       };
       collect_record: {
         Args: { character_type?: string; content_id?: number; kind: string };

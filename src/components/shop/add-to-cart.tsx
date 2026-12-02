@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { pillButton, textLink } from "@/components/pill-button";
+import { kitButton } from "@/components/kit/kit";
+import { textLink } from "@/components/pill-button";
 import { QuantityStepper } from "@/components/shop/quantity-stepper";
 import { quantityOf, roomFor } from "@/lib/shop/cart";
 import { useCart } from "@/lib/shop/cart-store";
@@ -31,19 +32,22 @@ export function AddToCart({ slug, stock }: { slug: string; stock: number }) {
 
   const quantity = Math.min(wanted, room);
   return (
-    <div className="grid justify-items-start gap-3">
-      <QuantityStepper value={quantity} max={room} onChange={setWanted} />
-      <button
-        type="button"
-        onClick={() => {
-          add(slug, quantity);
-          setWanted(1);
-          setAdded(true);
-        }}
-        className={pillButton()}
-      >
-        ใส่ตะกร้า
-      </button>
+    <div className="grid gap-3">
+      {/* The main action of the page: beside the quantity, filling the rest of the row. */}
+      <div className="flex items-center gap-4">
+        <QuantityStepper value={quantity} max={room} onChange={setWanted} />
+        <button
+          type="button"
+          onClick={() => {
+            add(slug, quantity);
+            setWanted(1);
+            setAdded(true);
+          }}
+          className={kitButton({ size: "lg" })}
+        >
+          ใส่ตะกร้า
+        </button>
+      </div>
       <p role="status" className="min-h-6 text-body-sm text-ink-muted">
         {added ? (
           <>

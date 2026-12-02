@@ -37,7 +37,9 @@ export function FinchLinkCard({ className, ...props }: ComponentProps<typeof Lin
 export function FinchTitle({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
     <header className="grid gap-1 px-1 pb-1">
-      <h1 className="flex items-center gap-2.5 text-heading font-bold text-ink">{children}</h1>
+      <h1 className="flex items-center gap-2.5 text-heading font-bold text-balance text-ink">
+        {children}
+      </h1>
       {hint ? <p className="text-body-sm text-ink/70">{hint}</p> : null}
     </header>
   );
@@ -54,7 +56,7 @@ export function FinchSectionTitle({
 }) {
   return (
     <div className="flex items-end justify-between gap-3 px-1 pt-3">
-      <h2 id={id} className="text-lead font-bold text-ink">
+      <h2 id={id} className="text-lead font-bold text-balance text-ink">
         {children}
       </h2>
       {action}

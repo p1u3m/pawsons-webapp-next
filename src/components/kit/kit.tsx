@@ -118,10 +118,13 @@ export function BannerCard({
   action,
   art,
   pattern,
+  titleId,
   className,
 }: {
   eyebrow?: string;
   title: string;
+  /** An id for the title, which then names the banner as a region for screen readers. */
+  titleId?: string;
   text?: string;
   action?: ReactNode;
   art?: ReactNode;
@@ -131,33 +134,51 @@ export function BannerCard({
 }) {
   return (
     <section
+      aria-labelledby={titleId}
       style={pattern ? houseVars(pattern) : undefined}
       className={cn(
-        "relative isolate overflow-hidden rounded-(--finch-r-card) p-5",
+        // A container: the layout follows the banner's own width, not the screen's, so it also
+        // fits inside a narrow card.
+        "@container relative isolate overflow-hidden rounded-(--finch-r-card)",
         pattern ? "pattern-tile text-ink" : "bg-(--finch-bar) text-white",
-        art && "pr-32 md:pr-44",
         className,
       )}
     >
-      {eyebrow ? (
-        <p
+      {/* Wide: the character stands at the right of the whole banner. Narrow: it sits small at the
+          top right beside the title, and the text below keeps the full width. */}
+      <div className={cn("p-5", art && "@sm:pr-32 @2xl:pr-44")}>
+        {eyebrow ? (
+          <p
+            className={cn(
+              "text-caption font-bold tracking-wide uppercase",
+              pattern ? "text-(--house-ink)" : "text-white",
+            )}
+          >
+            {eyebrow}
+          </p>
+        ) : null}
+        <h3
+          id={titleId}
           className={cn(
-            "text-caption font-bold tracking-wide uppercase",
-            pattern ? "text-(--house-ink)" : "text-white",
+            "text-lead leading-tight font-bold text-balance @sm:text-title",
+            pattern ? "text-ink" : "text-white",
+            art && "pr-14 @sm:pr-0",
           )}
         >
-          {eyebrow}
-        </p>
-      ) : null}
-      <h3 className={cn("text-title leading-tight font-bold", pattern ? "text-ink" : "text-white")}>
-        {title}
-      </h3>
-      {text ? (
-        <p className={cn("mt-1 text-body-sm", pattern ? "text-ink-muted" : "text-white")}>{text}</p>
-      ) : null}
-      {action ? <div className="mt-4">{action}</div> : null}
+          {title}
+        </h3>
+        {text ? (
+          <p className={cn("mt-1 text-body-sm", pattern ? "text-ink-muted" : "text-white")}>
+            {text}
+          </p>
+        ) : null}
+        {action ? <div className="mt-4">{action}</div> : null}
+      </div>
       {art ? (
-        <div aria-hidden className="absolute -right-3 -bottom-4 -z-10 w-32 md:w-44">
+        <div
+          aria-hidden
+          className="absolute top-2 right-1 -z-10 w-16 @sm:top-auto @sm:-right-3 @sm:-bottom-4 @sm:w-32 @2xl:w-44"
+        >
           {art}
         </div>
       ) : null}
