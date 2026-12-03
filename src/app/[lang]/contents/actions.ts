@@ -38,7 +38,7 @@ async function setReaction(table: Table, contentId: number, on: boolean): Promis
   if (!post) return { ok: false, reason: "not_found" };
 
   if (table === "content_likes") revalidatePage(`/contents/${contentId}`);
-  else revalidatePage("/account/saved");
+  else revalidatePage("/bookmarks");
   return { ok: true, on, likeCount: post.like_count };
 }
 

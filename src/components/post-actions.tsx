@@ -118,11 +118,8 @@ export function PostActions({
       if (result.ok) {
         setNote(
           on
-            ? tr(
-                "บันทึกไว้แล้ว ดูได้ที่ บัญชี > เรื่องที่บันทึกไว้",
-                "Saved. Find it in Account > Saved stories.",
-              )
-            : tr("เอาออกจากที่บันทึกไว้แล้ว", "Removed from your saved stories."),
+            ? tr("บันทึกไว้แล้ว ดูได้ที่ เมนู > บุ๊กมาร์ก", "Saved. Find it in Menu > Bookmarks.")
+            : tr("เอาออกจากบุ๊กมาร์กแล้ว", "Removed from your bookmarks."),
         );
         return;
       }
