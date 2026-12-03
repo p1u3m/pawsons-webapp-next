@@ -2,7 +2,8 @@
 
 import { useCallback, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePagePath, useT } from "@/lib/i18n/client";
+import type { Translate } from "@/lib/i18n/lang";
 import { cn } from "@/lib/utils";
 import { FinchStrokeDefs, FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
 import { FinchMenu, FinchMenuButton, type MenuItem } from "./finch-menu";
@@ -15,16 +16,30 @@ export interface FinchTab {
   id: FinchTabId;
   href: string;
   label: string;
+  /** The label in English. */
+  en: string;
   emoji: FluentEmojiName;
 }
 
 export const FINCH_TABS: FinchTab[] = [
-  { id: "home", href: "/", label: "หน้าแรก", emoji: "house" },
-  { id: "characters", href: "/characters", label: "ตัวละคร", emoji: "paw_prints" },
-  { id: "houses", href: "/houses", label: "บ้าน", emoji: "school" },
-  { id: "contents", href: "/contents", label: "คอนเทนต์", emoji: "open_book" },
-  { id: "shop", href: "/shop", label: "ร้านค้า", emoji: "wrapped_gift" },
-  { id: "account", href: "/shop/orders", label: "บัญชี", emoji: "bust_in_silhouette" },
+  { id: "home", href: "/", label: "หน้าแรก", en: "Home", emoji: "house" },
+  {
+    id: "characters",
+    href: "/characters",
+    label: "ตัวละคร",
+    en: "Characters",
+    emoji: "paw_prints",
+  },
+  { id: "houses", href: "/houses", label: "บ้าน", en: "Houses", emoji: "school" },
+  { id: "contents", href: "/contents", label: "คอนเทนต์", en: "Stories", emoji: "open_book" },
+  { id: "shop", href: "/shop", label: "ร้านค้า", en: "Shop", emoji: "wrapped_gift" },
+  {
+    id: "account",
+    href: "/shop/orders",
+    label: "บัญชี",
+    en: "Account",
+    emoji: "bust_in_silhouette",
+  },
 ];
 
 export type FinchAccount =
@@ -68,9 +83,9 @@ function AccountPicture({ account, size }: { account: FinchAccount; size: number
   );
 }
 
-function tabLabel(tab: FinchTab, account: FinchAccount) {
-  if (tab.id !== "account") return tab.label;
-  return account.state === "out" ? "ล็อกอิน" : "บัญชี";
+function tabLabel(tab: FinchTab, account: FinchAccount, tr: Translate) {
+  if (tab.id !== "account") return tr(tab.label, tab.en);
+  return account.state === "out" ? tr("ล็อกอิน", "Sign in") : tr("บัญชี", "Account");
 }
 
 function TabItem({
@@ -96,6 +111,7 @@ function TabItem({
   layout: "stack" | "row";
   onSelect?: (id: FinchTabId) => void;
 }) {
+  const { tr } = useT();
   const className = cn(
     "finch-tab group flex items-center justify-center rounded-(--finch-r-tile) font-semibold",
     layout === "stack"
@@ -115,7 +131,7 @@ function TabItem({
       </span>
       {/* Under lg the top pill shows icons only, so it clears the corner buttons. */}
       <span className={cn("leading-[1.2]", layout === "row" && "max-lg:sr-only")}>
-        {tabLabel(tab, account)}
+        {tabLabel(tab, account, tr)}
       </span>
     </>
   );
@@ -168,7 +184,7 @@ export function FinchNav({
 }: FinchNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   // The picker belongs to the page it was opened on, so going to any other page closes it.
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const [shopOpenOn, setShopOpenOn] = useState<string | null>(null);
   const shopOpen = shopOpenOn === pathname;
   const toggleShop = () => setShopOpenOn((on) => (on === pathname ? null : pathname));

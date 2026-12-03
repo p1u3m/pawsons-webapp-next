@@ -1,4 +1,5 @@
-import { houseSigilSrc, type Character } from "@/lib/data";
+import { characterText, houseSigilSrc, type Character } from "@/lib/data";
+import type { Lang } from "@/lib/i18n/lang";
 
 /**
  * The 1080 x 1920 story card, drawn on a canvas. It follows the site: a flat
@@ -77,7 +78,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, max
 }
 
 /** Draw the card for one friend and return it as a PNG blob. */
-export async function drawStoryCard(c: Character, keywords: readonly string[]) {
+export async function drawStoryCard(c: Character, keywords: readonly string[], lang: Lang = "th") {
+  const text = characterText(c, lang);
   await Promise.all([
     document.fonts.load(`400 32px ${FONT}`),
     document.fonts.load(`600 90px ${FONT}`),
@@ -188,7 +190,7 @@ export async function drawStoryCard(c: Character, keywords: readonly string[]) {
   // A line about them
   ctx.fillStyle = INK;
   ctx.font = `600 54px ${FONT}`;
-  const lines = wrap(ctx, c.tagline, TEXT_W, 2);
+  const lines = wrap(ctx, text.tagline, TEXT_W, 2);
   lines.forEach((line, i) => ctx.fillText(line, PAD, 1448 + i * 76));
 
   // A longer line, only as many rows as fit above the keywords.
@@ -197,7 +199,7 @@ export async function drawStoryCard(c: Character, keywords: readonly string[]) {
   if (descRows > 0) {
     ctx.fillStyle = MUTED;
     ctx.font = `400 38px ${FONT}`;
-    wrap(ctx, c.description, TEXT_W, descRows).forEach((line, i) =>
+    wrap(ctx, text.description, TEXT_W, descRows).forEach((line, i) =>
       ctx.fillText(line, PAD, descStart + i * 54),
     );
   }
@@ -223,7 +225,11 @@ export async function drawStoryCard(c: Character, keywords: readonly string[]) {
   ctx.fillText("A little place to be you.", W / 2, 1838);
   ctx.fillStyle = MUTED;
   ctx.font = `400 34px ${FONT}`;
-  ctx.fillText("ค้นหาเพื่อนของคุณที่ Pawsons", W / 2, 1888);
+  ctx.fillText(
+    lang === "en" ? "Find your friend at Pawsons" : "ค้นหาเพื่อนของคุณที่ Pawsons",
+    W / 2,
+    1888,
+  );
 
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Cannot export"))), "image/png"),

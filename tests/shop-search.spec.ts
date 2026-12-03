@@ -10,6 +10,8 @@ function p(over: Partial<ProductRow> = {}): ProductRow {
     slug: "infp-sticker",
     title: "INFP · Sticker",
     description: "สติกเกอร์เพื่อนตัวน้อย",
+    title_en: null,
+    description_en: null,
     kind: "sticker",
     character_type: "INFP",
     price_satang: 5900,

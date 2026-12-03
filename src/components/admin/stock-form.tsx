@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon } from "@phosphor-icons/react";
-import { setStock } from "@/app/admin/products/actions";
+import { setStock } from "@/app/[lang]/admin/products/actions";
 import { adminButton, adminInput } from "./admin-ui";
 import { useAdminForm } from "./use-admin-form";
 

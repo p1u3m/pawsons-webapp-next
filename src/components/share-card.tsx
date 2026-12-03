@@ -8,6 +8,7 @@ import { drawStoryCard } from "@/components/share/draw-story-card";
 import { IconDisc, pillButton, textLink } from "@/components/pill-button";
 import { Bone } from "@/components/states";
 import type { Character } from "@/lib/data";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 function download(blob: Blob, name: string) {
@@ -26,6 +27,7 @@ export default function ShareCard({
   character: Character;
   keywords: readonly string[];
 }) {
+  const { lang, tr } = useT();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   // The card is drawn as soon as the page opens: it is the preview, and a tap
@@ -40,7 +42,7 @@ export default function ShareCard({
     let url = "";
     setCard(null);
     setFailed(false);
-    drawStoryCard(c, keywords)
+    drawStoryCard(c, keywords, lang)
       .then((blob) => {
         if (!live) return;
         url = URL.createObjectURL(blob);
@@ -51,14 +53,14 @@ export default function ShareCard({
       live = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [c, keywords]);
+  }, [c, keywords, lang]);
 
   async function save(share: boolean) {
     setBusy(true);
     setMessage("");
     const name = `pawsons-${c.name.toLowerCase()}-story.png`;
     try {
-      const blob = card?.blob ?? (await drawStoryCard(c, keywords));
+      const blob = card?.blob ?? (await drawStoryCard(c, keywords, lang));
       const file = new File([blob], name, { type: "image/png" });
       if (share && navigator.canShare?.({ files: [file] })) {
         try {
@@ -66,20 +68,27 @@ export default function ShareCard({
             files: [file],
             title: `My Pawson is ${c.name}`,
           });
-          setMessage("แชร์การ์ดแล้ว");
+          setMessage(tr("แชร์การ์ดแล้ว", "Card shared."));
           return;
         } catch (error) {
           if (error instanceof Error && error.name === "AbortError") {
-            setMessage("ยกเลิกการแชร์แล้ว");
+            setMessage(tr("ยกเลิกการแชร์แล้ว", "Sharing cancelled."));
             return;
           }
           // Sharing was refused (for example no user activation): save it instead.
         }
       }
       download(blob, name);
-      setMessage("บันทึกการ์ดแล้ว นำภาพไปเลือกใน Instagram Story ได้เลย");
+      setMessage(
+        tr(
+          "บันทึกการ์ดแล้ว นำภาพไปเลือกใน Instagram Story ได้เลย",
+          "Card saved. Pick the picture in your Instagram Story.",
+        ),
+      );
     } catch {
-      setMessage("สร้างการ์ดไม่สำเร็จ ลองอีกครั้งนะ");
+      setMessage(
+        tr("สร้างการ์ดไม่สำเร็จ ลองอีกครั้งนะ", "Could not make the card. Please try again."),
+      );
     } finally {
       setBusy(false);
     }
@@ -93,14 +102,20 @@ export default function ShareCard({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={card.url}
-            alt={`การ์ดของ ${c.name} (${c.type}) จาก Pawsons`}
+            alt={tr(
+              `การ์ดของ ${c.name} (${c.type}) จาก Pawsons`,
+              `${c.name} (${c.type}) card from Pawsons`,
+            )}
             width={1080}
             height={1920}
             className="size-full rounded-card-sm shadow-card"
           />
         ) : failed ? (
           <p className="grid size-full place-items-center rounded-card-sm bg-paper-soft p-6 text-center text-body-sm text-ink-muted">
-            แสดงตัวอย่างการ์ดไม่ได้ในตอนนี้ กดปุ่มด้านล่างเพื่อลองสร้างอีกครั้ง
+            {tr(
+              "แสดงตัวอย่างการ์ดไม่ได้ในตอนนี้ กดปุ่มด้านล่างเพื่อลองสร้างอีกครั้ง",
+              "The card preview cannot show right now. Tap a button below to try again.",
+            )}
           </p>
         ) : (
           <Bone className="size-full rounded-card-sm" />
@@ -109,11 +124,16 @@ export default function ShareCard({
 
       <div className="grid justify-items-start gap-3">
         <h1 className="text-[clamp(32px,4vw,44px)]">
-          ส่งต่อมุมเล็ก ๆ
+          {tr("ส่งต่อมุมเล็ก ๆ", "Share a little")}
           <br />
-          ที่เป็นคุณ
+          {tr("ที่เป็นคุณ", "bit of you")}
         </h1>
-        <p className="text-body">เก็บการ์ดของ {c.name} ไว้ หรือส่งให้เพื่อนรู้จักคุณอีกนิด</p>
+        <p className="text-body">
+          {tr(
+            `เก็บการ์ดของ ${c.name} ไว้ หรือส่งให้เพื่อนรู้จักคุณอีกนิด`,
+            `Keep ${c.name}'s card, or send it so friends get to know you a little more.`,
+          )}
+        </p>
         <div className="mt-3 grid w-full gap-3">
           <button
             type="button"
@@ -121,7 +141,9 @@ export default function ShareCard({
             onClick={() => save(false)}
             className={cn(pillButton(), "max-md:w-full max-md:whitespace-normal")}
           >
-            {busy ? "กำลังสร้างการ์ด…" : "ดาวน์โหลด Story Card"}
+            {busy
+              ? tr("กำลังสร้างการ์ด…", "Making the card…")
+              : tr("ดาวน์โหลด Story Card", "Download Story Card")}
             <IconDisc>
               <DownloadSimpleIcon size={18} weight="bold" aria-hidden="true" />
             </IconDisc>
@@ -136,7 +158,7 @@ export default function ShareCard({
               "max-md:w-full max-md:whitespace-normal",
             )}
           >
-            แชร์การ์ด
+            {tr("แชร์การ์ด", "Share card")}
             <IconDisc>
               <ShareNetworkIcon size={18} weight="bold" aria-hidden="true" />
             </IconDisc>
@@ -146,7 +168,7 @@ export default function ShareCard({
           {message}
         </p>
         <Link href={characterHref(c)} className={textLink}>
-          กลับไปหา {c.name}
+          {tr(`กลับไปหา ${c.name}`, `Back to ${c.name}`)}
           <span aria-hidden="true">↗</span>
         </Link>
       </div>

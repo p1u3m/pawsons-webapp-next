@@ -3,6 +3,7 @@
 import { useEffect, type CSSProperties } from "react";
 import Link from "next/link";
 import { CaretLeftIcon, CaretRightIcon, ListIcon } from "@phosphor-icons/react";
+import { T, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
 import { BannerCard, ChibiStill, kitButton } from "@/components/kit/kit";
@@ -45,10 +46,11 @@ export function FinchMenuButton({
   onClick: () => void;
   className?: string;
 }) {
+  const { tr } = useT();
   return (
     <button
       type="button"
-      aria-label="เปิดเมนู"
+      aria-label={tr("เปิดเมนู", "Open menu")}
       aria-haspopup="dialog"
       onClick={onClick}
       className={cn(floatingButton, className)}
@@ -112,21 +114,28 @@ function AccountCard({
       <section className={cn(card, "flex items-center gap-4 p-4")}>
         <FluentEmoji name="bust_in_silhouette" size={48} className="shrink-0" />
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <h2 className="text-body font-bold text-ink">ยังไม่ได้เข้าสู่ระบบ</h2>
-          <p className="text-body-sm text-ink-muted">เก็บของสะสม เหรียญ และออเดอร์ไว้ในบัญชี</p>
+          <h2 className="text-body font-bold text-ink">
+            <T th="ยังไม่ได้เข้าสู่ระบบ" en="Not signed in" />
+          </h2>
+          <p className="text-body-sm text-ink-muted">
+            <T
+              th="เก็บของสะสม เหรียญ และออเดอร์ไว้ในบัญชี"
+              en="Keep your collection, coins and orders in your account"
+            />
+          </p>
         </div>
         <a
           href={`/auth/google?next=${encodeURIComponent(next)}`}
           className={cn(kitButton({ size: "sm" }), "shrink-0")}
         >
-          เข้าสู่ระบบ
+          <T th="เข้าสู่ระบบ" en="Sign in" />
         </a>
       </section>
     );
   }
   return (
     <Row
-      item={{ label: "บัญชี", href: "/account", tab: "account" }}
+      item={{ label: "account", href: "/account", tab: "account" }}
       onSelect={onSelect}
       onClose={onClose}
       className={cn(card, "finch-tile flex w-full items-center gap-4 p-4 text-left", focus)}
@@ -146,7 +155,9 @@ function AccountCard({
       </span>
       <span className="grid min-w-0 flex-1">
         <span className="truncate text-lead font-bold text-ink">{account.name}</span>
-        <span className="text-body-sm text-ink-muted">ดูบัญชีของฉัน</span>
+        <span className="text-body-sm text-ink-muted">
+          <T th="ดูบัญชีของฉัน" en="See my account" />
+        </span>
       </span>
       <CaretRightIcon
         size={20}
@@ -183,6 +194,7 @@ export function FinchMenu({
   tiles?: MenuItem[];
   more?: MenuItem[];
 }) {
+  const { tr } = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -200,18 +212,22 @@ export function FinchMenu({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="เมนู"
+      aria-label={tr("เมนู", "Menu")}
       style={{ "--finch-bar": theme.bar, backgroundColor: theme.page } as CSSProperties}
       className="finch-menu fixed inset-0 z-[60] overflow-y-auto px-4 pt-20 pb-10"
     >
-      <FinchFab label="ปิดเมนู" onClick={onClose} className="fixed top-4 left-4 z-[61]">
+      <FinchFab
+        label={tr("ปิดเมนู", "Close menu")}
+        onClick={onClose}
+        className="fixed top-4 left-4 z-[61]"
+      >
         <CaretLeftIcon size={26} weight="bold" aria-hidden="true" className="text-ink" />
       </FinchFab>
 
       <div className="mx-auto grid max-w-md gap-3">
         <AccountCard account={account} onSelect={onSelect} onClose={onClose} />
 
-        {tiles.length ? <GroupLabel>ของฉัน</GroupLabel> : null}
+        {tiles.length ? <GroupLabel>{tr("ของฉัน", "Mine")}</GroupLabel> : null}
         <ul className="grid grid-cols-2 gap-3">
           {tiles.map((item) => (
             <li key={item.label}>
@@ -239,23 +255,26 @@ export function FinchMenu({
 
         <div className="pt-2">
           <BannerCard
-            title="คุณคือตัวละครไหน?"
-            text="ตอบคำถามสั้น ๆ แล้วมาเจอเพื่อนตัวน้อยของคุณ"
+            title={tr("คุณคือตัวละครไหน?", "Which character are you?")}
+            text={tr(
+              "ตอบคำถามสั้น ๆ แล้วมาเจอเพื่อนตัวน้อยของคุณ",
+              "Answer a few short questions and meet your little friend.",
+            )}
             art={<ChibiStill type="INFP" size={176} />}
             action={
               <Row
-                item={{ label: "เริ่มทำควิซ", href: "/quiz" }}
+                item={{ label: tr("เริ่มทำควิซ", "Take the quiz"), href: "/quiz" }}
                 onSelect={onSelect}
                 onClose={onClose}
                 className={kitButton({ tone: "white", size: "sm" })}
               >
-                เริ่มทำควิซ
+                {tr("เริ่มทำควิซ", "Take the quiz")}
               </Row>
             }
           />
         </div>
 
-        {more.length ? <GroupLabel>เพิ่มเติม</GroupLabel> : null}
+        {more.length ? <GroupLabel>{tr("เพิ่มเติม", "More")}</GroupLabel> : null}
         <ul className={cn(card, "overflow-hidden", more.length ? "" : "hidden")}>
           {more.map((item, i) => (
             <li key={item.label} className={i > 0 ? "border-t border-black/8" : undefined}>

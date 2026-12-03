@@ -5,6 +5,8 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const nextConfig: NextConfig = {
   // Hide the dev "N" badge: it covers the mobile bottom nav.
   devIndicators: false,
+  // The root layout lives in app/[lang], so unknown addresses need app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
   images: {
     // Cover and product pictures live in public buckets of the project.
     remotePatterns: supabaseUrl

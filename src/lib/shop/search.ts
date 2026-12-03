@@ -8,7 +8,7 @@ function normalize(text: string): string {
 
 /**
  * Does a product match what the visitor typed? Every word must appear somewhere in the title,
- * description, character type or the Thai name of the kind. An empty query matches everything.
+ * description (Thai or English), character type or the name of the kind in either language. An empty query matches everything.
  */
 export function matchesQuery(product: ProductRow, query: string): boolean {
   const words = normalize(query).split(" ").filter(Boolean);
@@ -17,8 +17,11 @@ export function matchesQuery(product: ProductRow, query: string): boolean {
     [
       product.title,
       product.description,
+      product.title_en ?? "",
+      product.description_en ?? "",
       product.character_type ?? "",
       kindLabel(product.kind),
+      kindLabel(product.kind, "en"),
     ].join(" "),
   );
   return words.every((word) => text.includes(word));

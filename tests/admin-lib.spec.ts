@@ -15,6 +15,8 @@ const product = {
   slug: "kumo-mug-2",
   title: "Kumo Mug",
   description: "แก้วใบโปรด",
+  title_en: "Kumo mug",
+  description_en: "  ",
   kind: "mug",
   character_type: "infp",
   price: "59",
@@ -33,6 +35,8 @@ test("a product form becomes satang, a known type and the extra pictures in orde
       slug: "kumo-mug-2",
       title: "Kumo Mug",
       description: "แก้วใบโปรด",
+      title_en: "Kumo mug",
+      description_en: null,
       kind: "mug",
       character_type: "INFP",
       price_satang: 5900,
@@ -71,6 +75,7 @@ test("a product form refuses what the shop cannot sell", () => {
   expect(bad({ slug: "Bad Slug" }).ok).toBe(false);
   expect(bad({ slug: "cart" }).ok).toBe(false);
   expect(bad({ kind: "weapon" }).ok).toBe(false);
+  expect(bad({ title_en: "x".repeat(81) }).ok).toBe(false);
   expect(bad({ character_type: "ABCD" }).ok).toBe(false);
 });
 

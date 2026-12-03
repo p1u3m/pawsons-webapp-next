@@ -1,6 +1,6 @@
 "use client";
 
-import { saveProduct } from "@/app/admin/products/actions";
+import { saveProduct } from "@/app/[lang]/admin/products/actions";
 import { characters } from "@/lib/data";
 import { KINDS } from "@/lib/shop/kinds";
 import {
@@ -24,6 +24,8 @@ export type ProductFormValues = {
   slug: string;
   title: string;
   description: string;
+  title_en: string | null;
+  description_en: string | null;
   kind: string;
   character_type: string | null;
   price_satang: number;
@@ -111,6 +113,28 @@ export function ProductForm({
               rows={5}
               maxLength={2000}
               defaultValue={product?.description}
+              className={adminInput}
+            />
+          </label>
+          <label className={adminLabel}>
+            ชื่อภาษาอังกฤษ
+            <input
+              name="title_en"
+              lang="en"
+              maxLength={80}
+              defaultValue={product?.title_en ?? ""}
+              className={adminInput}
+            />
+            <span className={adminHint}>เว้นว่างได้ หน้าเว็บภาษาอังกฤษจะแสดงชื่อภาษาไทยแทน</span>
+          </label>
+          <label className={adminLabel}>
+            รายละเอียดภาษาอังกฤษ
+            <textarea
+              name="description_en"
+              lang="en"
+              rows={4}
+              maxLength={2000}
+              defaultValue={product?.description_en ?? ""}
               className={adminInput}
             />
           </label>

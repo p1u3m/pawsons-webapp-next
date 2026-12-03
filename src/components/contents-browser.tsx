@@ -8,8 +8,9 @@ import { kitButton } from "@/components/kit/kit";
 import { SortButton } from "@/components/kit/sort-button";
 import { scrollRow } from "@/components/layout/page-layout";
 import { cn } from "@/lib/utils";
-import { POST_SORT_OPTIONS, sortPosts, type PostSortKey } from "@/lib/contents-sort";
-import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";
+import { postSortOptions, sortPosts, type PostSortKey } from "@/lib/contents-sort";
+import type { CategoryRow, ContentRow } from "@/lib/posts";
+import { useT } from "@/lib/i18n/client";
 import { characters } from "@/lib/data";
 import { PAGE_SIZE } from "@/lib/paging";
 import { usePaged } from "@/lib/use-paged";
@@ -23,9 +24,9 @@ const ROWS = 4;
  */
 const LEAD = 1 + ROWS + 8 - PAGE_SIZE;
 
-type Option = { value: string; label: string; lang?: string };
+type Option = { value: string; label: string };
 
-/** One segment of the language switch: quieter than a chip, a cream lift when on. */
+/** One segment of the category switch: quieter than a chip, a cream lift when on. */
 const segmentButton =
   "inline-flex min-h-10 items-center rounded-full px-3.5 text-body-sm font-semibold text-ink-muted hover:text-ink aria-pressed:bg-cream aria-pressed:text-ink aria-pressed:shadow-soft";
 
@@ -51,7 +52,6 @@ function FilterGroup({
         <button
           key={o.value}
           type="button"
-          lang={o.lang}
           aria-pressed={active === o.value}
           onClick={() => onChange(o.value)}
           className={buttonClass}
@@ -64,9 +64,8 @@ function FilterGroup({
 }
 
 /**
- * The list under one filter bar: category chips on the left, a small language
- * switch on the right, and a count of what is shown. All posts arrive from the
- * server; the filters only hide some, and both apply together.
+ * The list under one filter bar: a category switch, the sort pill and a count of what is
+ * shown. The server sends only the posts in the site's language; the filters hide some.
  */
 export function ContentsBrowser({
   posts,
@@ -76,38 +75,29 @@ export function ContentsBrowser({
   categories: CategoryRow[];
 }) {
   const [category, setCategory] = useState(ALL);
-  const [language, setLanguage] = useState(ALL);
   const [character, setCharacter] = useState(ALL);
   const [sort, setSort] = useState<PostSortKey>("newest");
   const shown = sortPosts(
     posts.filter(
       (p) =>
         (category === ALL || p.category === category) &&
-        (language === ALL || p.language === language) &&
         (character === ALL || p.character_type === character),
     ),
     sort,
   );
   const paged = usePaged<ContentRow, HTMLDivElement>(
     shown,
-    `${category}|${language}|${character}|${sort}`,
+    `${category}|${character}|${sort}`,
     LEAD,
   );
 
   // An option with no posts at all would lead nowhere.
+  const { tr } = useT();
   const categoryOptions: Option[] = [
-    { value: ALL, label: "ทั้งหมด" },
+    { value: ALL, label: tr("ทั้งหมด", "All") },
     ...categories
       .filter((c) => posts.some((p) => p.category === c.slug))
       .map((c) => ({ value: c.slug, label: c.label })),
-  ];
-  const languageOptions: Option[] = [
-    { value: ALL, label: "ทุกภาษา" },
-    ...LANGUAGES.filter((l) => posts.some((p) => p.language === l.code)).map((l) => ({
-      value: l.code,
-      label: l.label,
-      lang: l.code,
-    })),
   ];
 
   // Only characters that have a post, in the characters' own order.
@@ -121,7 +111,6 @@ export function ContentsBrowser({
 
   function reset() {
     setCategory(ALL);
-    setLanguage(ALL);
     setCharacter(ALL);
   }
 
@@ -131,38 +120,30 @@ export function ContentsBrowser({
           scrolls sideways, then the two pills sharing the next row. */}
       <div className="grid gap-2 md:flex md:flex-wrap md:items-center md:gap-3">
         <div className={cn(scrollRow, "gap-3")}>
-          {/* A few categories: the same quiet switch as the languages, not big chips. */}
+          {/* A few categories: a quiet switch, not big chips. */}
           <FilterGroup
-            label="กรองตามหมวด"
+            label={tr("กรองตามหมวด", "Filter by category")}
             options={categoryOptions}
             active={category}
             onChange={setCategory}
             className="inline-flex rounded-full bg-paper-soft p-0.5"
             buttonClass={segmentButton}
           />
-          {/* Only worth showing when the posts come in more than one language. */}
-          {languageOptions.length > 2 ? (
-            <FilterGroup
-              label="กรองตามภาษา"
-              options={languageOptions}
-              active={language}
-              onChange={setLanguage}
-              className="inline-flex rounded-full bg-paper-soft p-0.5"
-              buttonClass={segmentButton}
-            />
-          ) : null}
         </div>
         {/* The kit's pills: a sheet from the bottom on a phone, a menu under the pill on a computer. */}
         <div className="flex min-w-0 grow items-center gap-2">
           <SortButton
             value={sort}
-            options={POST_SORT_OPTIONS}
+            options={postSortOptions(tr)}
             onChange={setSort}
             className="shrink-0"
           />
           {/* Not shown: screen readers still hear how many posts the filters leave. */}
           <p role="status" className="sr-only">
-            {shown.length} เรื่อง
+            {tr(
+              `${shown.length} เรื่อง`,
+              `${shown.length} ${shown.length === 1 ? "story" : "stories"}`,
+            )}
           </p>
         </div>
       </div>
@@ -183,14 +164,18 @@ export function ContentsBrowser({
       ) : null}
       {shown.length === 0 ? (
         <div className="grid justify-items-center gap-3 rounded-card-sm bg-paper-soft px-6 py-12 text-center">
-          <p className="text-lead font-semibold">ยังไม่มีเรื่องที่ตรงกับตัวกรองนี้</p>
-          <p className="text-body-sm text-ink-muted">ลองเลือกหมวด ภาษา หรือตัวละครอื่นดูนะ</p>
+          <p className="text-lead font-semibold">
+            {tr("ยังไม่มีเรื่องที่ตรงกับตัวกรองนี้", "No stories match this filter yet")}
+          </p>
+          <p className="text-body-sm text-ink-muted">
+            {tr("ลองเลือกหมวดหรือตัวละครอื่นดูนะ", "Try another category or character.")}
+          </p>
           <button
             type="button"
             onClick={reset}
             className={kitButton({ tone: "outline", size: "sm" })}
           >
-            ดูทั้งหมด
+            {tr("ดูทั้งหมด", "See all")}
           </button>
         </div>
       ) : null}
@@ -206,7 +191,7 @@ export function ContentsBrowser({
         {rows.length > 0 ? (
           <section aria-labelledby="contents-rows" className="grid gap-3">
             <h2 id="contents-rows" className="px-1 text-lead font-bold">
-              {isNewest ? "ล่าสุด" : "เรื่องถัดไป"}
+              {isNewest ? tr("ล่าสุด", "Latest") : tr("เรื่องถัดไป", "Up next")}
             </h2>
             <PostRows posts={rows} categories={categories} />
           </section>
@@ -214,7 +199,7 @@ export function ContentsBrowser({
         {boxes.length > 0 ? (
           <section aria-labelledby="contents-boxes" className="grid gap-3">
             <h2 id="contents-boxes" className="px-1 text-lead font-bold">
-              เรื่องอื่น ๆ
+              {tr("เรื่องอื่น ๆ", "More stories")}
             </h2>
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
               {boxes.map((post) => (
@@ -229,7 +214,7 @@ export function ContentsBrowser({
       <LoadMore
         count={paged.count}
         total={paged.total}
-        noun="เรื่อง"
+        noun={tr("เรื่อง", "stories")}
         hasMore={paged.hasMore}
         onMore={paged.more}
         firstPage={paged.firstPage}

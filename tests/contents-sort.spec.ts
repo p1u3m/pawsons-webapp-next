@@ -59,10 +59,10 @@ test.describe("contents character filter", () => {
     );
     expect(cardIds.filter((id) => !intjIds.has(id))).toEqual([]);
     // Together with the category and the sort.
-    await page.getByRole("button", { name: "คำคม" }).click();
+    await page.getByRole("button", { name: "สถานการณ์" }).click();
     await pick(page, "เรียงตาม", "เก่าสุด");
-    const quotes = await countPosts({ character: "INTJ", category: "quote" });
-    await expect(count).toHaveText(`${quotes} เรื่อง`);
+    const situations = await countPosts({ character: "INTJ", category: "situation" });
+    await expect(count).toHaveText(`${situations} เรื่อง`);
     await expect(caine).toHaveAttribute("aria-pressed", "true");
     // Back to everyone.
     await everyone.click();
@@ -104,7 +104,7 @@ test.describe("contents sort", () => {
     expect(oldest).toEqual([...oldest].sort((a, b) => a - b));
     expect(oldest[0]).toBeLessThan(newest[0]);
     // The filters still apply on top of the chosen order.
-    await page.getByRole("button", { name: "คำคม" }).click();
+    await page.getByRole("button", { name: "สถานการณ์" }).click();
     await expect(page.getByRole("status").filter({ hasText: "เรื่อง" })).toBeVisible();
     await expect(sort).toHaveAccessibleName("เรียงตาม: เก่าสุด");
   });

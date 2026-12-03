@@ -6,6 +6,7 @@ import { pillButton, textLink } from "@/components/pill-button";
 import { LinkTile, TextTile, houseVars } from "@/components/tiles";
 import { characters, getCharacter, houseSigilSrc, houses } from "@/lib/data";
 import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
+import { getT } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
 const sampleType = "INFP";
@@ -199,7 +200,8 @@ export function ShareTeaser() {
  * The closing nudge back to the quiz. With `house` it takes the house pattern and ink of the
  * surrounding page (needs houseVars on an ancestor), otherwise the dandelion tint.
  */
-export function QuizInvite({ house = false }: { house?: boolean }) {
+export async function QuizInvite({ house = false }: { house?: boolean }) {
+  const { tr } = await getT();
   return (
     <TextTile
       aria-labelledby="invite-title"
@@ -212,7 +214,7 @@ export function QuizInvite({ house = false }: { house?: boolean }) {
         id="invite-title"
         className="text-[clamp(32px,6vw,48px)] leading-[1.1] tracking-[-0.02em] text-balance"
       >
-        พร้อมเจอเพื่อนของคุณหรือยัง?
+        {tr("พร้อมเจอเพื่อนของคุณหรือยัง?", "Ready to meet your friend?")}
       </h2>
       <p
         className={cn(
@@ -220,10 +222,13 @@ export function QuizInvite({ house = false }: { house?: boolean }) {
           house ? "text-(--house-ink)" : "text-ink-soft",
         )}
       >
-        ใช้เวลาไม่กี่นาที แล้วค่อย ๆ ทำความรู้จักตัวเองไปพร้อมกัน
+        {tr(
+          "ใช้เวลาไม่กี่นาที แล้วค่อย ๆ ทำความรู้จักตัวเองไปพร้อมกัน",
+          "It only takes a few minutes, and you get to know yourself along the way.",
+        )}
       </p>
       <Link href="/quiz" className={pillButton()}>
-        เริ่มทำควิซ
+        {tr("เริ่มทำควิซ", "Take the quiz")}
       </Link>
     </TextTile>
   );

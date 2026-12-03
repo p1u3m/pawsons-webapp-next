@@ -22,17 +22,21 @@ test("pickForDay walks the list a step a day and wraps around", () => {
   expect(pickForDay(list, 3, 2)).not.toEqual(pickForDay(list, 4, 2));
 });
 
-test("every character greets for morning, day and night, in Thai without em dashes", () => {
+test("every character greets for morning, day and night, in Thai and English without em dashes", () => {
   for (const c of characters) {
     const lines = GREETINGS[c.type];
     expect(lines, c.type).toBeTruthy();
     for (const line of [lines.morning, lines.day, lines.night]) {
-      expect(line.length, c.type).toBeGreaterThan(5);
-      expect(line, c.type).not.toMatch(/[—–]/);
+      for (const text of [line.th, line.en]) {
+        expect(text.length, c.type).toBeGreaterThan(5);
+        expect(text, c.type).not.toMatch(/[—–]/);
+      }
+      expect(line.th, c.type).toMatch(/[฀-๿]/);
+      expect(line.en, c.type).not.toMatch(/[฀-๿]/);
     }
   }
-  expect(greetingFor("INTJ", 7)).toBe(GREETINGS.INTJ.morning);
-  expect(greetingFor("INTJ", 14)).toBe(GREETINGS.INTJ.day);
-  expect(greetingFor("INTJ", 23)).toBe(GREETINGS.INTJ.night);
-  expect(greetingFor("INTJ", 3)).toBe(GREETINGS.INTJ.night);
+  expect(greetingFor("INTJ", 7, "th")).toBe(GREETINGS.INTJ.morning.th);
+  expect(greetingFor("INTJ", 14, "en")).toBe(GREETINGS.INTJ.day.en);
+  expect(greetingFor("INTJ", 23, "th")).toBe(GREETINGS.INTJ.night.th);
+  expect(greetingFor("INTJ", 3, "en")).toBe(GREETINGS.INTJ.night.en);
 });

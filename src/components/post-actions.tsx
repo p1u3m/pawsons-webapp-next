@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { BookmarkSimpleIcon, HeartIcon, ShareNetworkIcon } from "@phosphor-icons/react";
-import { setBookmark, setLike } from "@/app/contents/actions";
+import { setBookmark, setLike } from "@/app/[lang]/contents/actions";
 import { useAuth } from "@/lib/auth/use-auth";
+import { useT } from "@/lib/i18n/client";
+import { LOCALE } from "@/lib/i18n/lang";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +28,7 @@ export function PostActions({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const { user, loading } = useAuth();
+  const { lang, tr } = useT();
   const [likes, setLikes] = useState(initialLikes);
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -98,7 +101,10 @@ export function PostActions({
       setLiked(!on);
       setLikes((n) => Math.max(0, n + (on ? -1 : 1)));
       if (result.reason === "not_signed_in") signIn();
-      else setNote("ยังกดถูกใจไม่ได้ ลองใหม่อีกครั้งนะ");
+      else
+        setNote(
+          tr("ยังกดถูกใจไม่ได้ ลองใหม่อีกครั้งนะ", "Could not like this yet. Please try again."),
+        );
     });
   }
 
@@ -111,13 +117,21 @@ export function PostActions({
       const result = await setBookmark(contentId, on);
       if (result.ok) {
         setNote(
-          on ? "บันทึกไว้แล้ว ดูได้ที่ บัญชี > เรื่องที่บันทึกไว้" : "เอาออกจากที่บันทึกไว้แล้ว",
+          on
+            ? tr(
+                "บันทึกไว้แล้ว ดูได้ที่ บัญชี > เรื่องที่บันทึกไว้",
+                "Saved. Find it in Account > Saved stories.",
+              )
+            : tr("เอาออกจากที่บันทึกไว้แล้ว", "Removed from your saved stories."),
         );
         return;
       }
       setSaved(!on);
       if (result.reason === "not_signed_in") signIn();
-      else setNote("ยังบันทึกไม่ได้ ลองใหม่อีกครั้งนะ");
+      else
+        setNote(
+          tr("ยังบันทึกไม่ได้ ลองใหม่อีกครั้งนะ", "Could not save this yet. Please try again."),
+        );
     });
   }
 
@@ -133,7 +147,7 @@ export function PostActions({
     }
     try {
       await navigator.clipboard.writeText(url);
-      setNote("คัดลอกลิงก์แล้ว ส่งต่อให้เพื่อนได้เลย");
+      setNote(tr("คัดลอกลิงก์แล้ว ส่งต่อให้เพื่อนได้เลย", "Link copied. Send it to a friend."));
     } catch {
       setNote(url);
     }
@@ -147,11 +161,11 @@ export function PostActions({
           onClick={toggleLike}
           disabled={loading}
           aria-pressed={liked}
-          aria-label={`ถูกใจ ${likes} คน`}
+          aria-label={tr(`ถูกใจ ${likes} คน`, `${likes} ${likes === 1 ? "like" : "likes"}`)}
           className={cn(button, liked && "text-[#e0245e]")}
         >
           <HeartIcon size={20} weight={liked ? "fill" : "bold"} aria-hidden />
-          <span aria-hidden>{likes.toLocaleString("th-TH")}</span>
+          <span aria-hidden>{likes.toLocaleString(LOCALE[lang])}</span>
         </button>
         <button
           type="button"
@@ -161,11 +175,11 @@ export function PostActions({
           className={button}
         >
           <BookmarkSimpleIcon size={20} weight={saved ? "fill" : "bold"} aria-hidden />
-          {saved ? "บันทึกแล้ว" : "บันทึก"}
+          {saved ? tr("บันทึกแล้ว", "Saved") : tr("บันทึก", "Save")}
         </button>
         <button type="button" onClick={share} className={button}>
           <ShareNetworkIcon size={20} weight="bold" aria-hidden />
-          แชร์
+          {tr("แชร์", "Share")}
         </button>
       </div>
       <p role="status" className="min-h-[1lh] text-caption text-ink-muted">

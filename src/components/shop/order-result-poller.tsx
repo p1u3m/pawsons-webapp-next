@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 const MAX_TRIES = 20;
 
@@ -9,6 +10,7 @@ const MAX_TRIES = 20;
 export function OrderResultPoller({ active }: { active: boolean }) {
   const router = useRouter();
   const [tries, setTries] = useState(0);
+  const { tr } = useT();
 
   useEffect(() => {
     if (!active || tries >= MAX_TRIES) return;
@@ -23,8 +25,11 @@ export function OrderResultPoller({ active }: { active: boolean }) {
   return (
     <p role="status" className="max-w-[44ch] text-body-sm text-ink-muted">
       {tries >= MAX_TRIES
-        ? "ธนาคารยังไม่ยืนยันกลับมา ไม่ต้องจ่ายซ้ำนะ ดูสถานะล่าสุดได้ที่ออเดอร์ของฉัน"
-        : "กำลังรอการยืนยันการชำระเงิน…"}
+        ? tr(
+            "ธนาคารยังไม่ยืนยันกลับมา ไม่ต้องจ่ายซ้ำนะ ดูสถานะล่าสุดได้ที่ออเดอร์ของฉัน",
+            "The bank has not confirmed yet. Please do not pay again: see the latest status in My orders.",
+          )
+        : tr("กำลังรอการยืนยันการชำระเงิน…", "Waiting for the payment to be confirmed…")}
     </p>
   );
 }

@@ -8,6 +8,8 @@ import { FLUENT_EMOJI, FluentEmoji, type FluentEmojiName } from "@/components/fi
 import { kitButton, Notice } from "@/components/kit/kit";
 import { useAuth } from "@/lib/auth/use-auth";
 import { bangkokDay } from "@/lib/daily";
+import { useT } from "@/lib/i18n/client";
+import { LOCALE, pick } from "@/lib/i18n/lang";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -69,22 +71,31 @@ export function CoinsProvider({ children }: { children: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Coins["message"]>(null);
   const userId = user?.id;
+  const { lang, tr } = useT();
 
   useEffect(() => {
     if (!supabase) return;
     let live = true;
     supabase
       .from("coin_items")
-      .select("id, name, description, icon, price")
+      .select("id, name, name_en, description, description_en, icon, price")
       .eq("active", true)
       .order("sort")
       .then(({ data }) => {
-        if (live && data) setItems(data);
+        if (!live || !data) return;
+        // Names in the site's language: Thai when an item has no English name.
+        setItems(
+          data.map(({ name_en, description_en, ...item }) => ({
+            ...item,
+            name: pick(lang, item.name, name_en),
+            description: pick(lang, item.description, description_en),
+          })),
+        );
       });
     return () => {
       live = false;
     };
-  }, [supabase]);
+  }, [supabase, lang]);
 
   useEffect(() => {
     if (!supabase || !userId) return;
@@ -110,7 +121,10 @@ export function CoinsProvider({ children }: { children: React.ReactNode }) {
     const { data, error } = await supabase.rpc("coin_checkin");
     const row = data?.[0];
     if (error || !row) {
-      setMessage({ tone: "danger", text: "เช็กอินไม่สำเร็จ ลองใหม่อีกครั้งนะ" });
+      setMessage({
+        tone: "danger",
+        text: tr("เช็กอินไม่สำเร็จ ลองใหม่อีกครั้งนะ", "Check-in did not work. Please try again."),
+      });
     } else {
       const today = isoDay(bangkokDay());
       setStatus((s) => ({
@@ -123,14 +137,20 @@ export function CoinsProvider({ children }: { children: React.ReactNode }) {
         tone: "success",
         text:
           row.bonus > 0
-            ? `ได้ 1 เหรียญ และโบนัสครบ ${BONUS_EVERY} วันอีก ${row.bonus} เหรียญ!`
+            ? tr(
+                `ได้ 1 เหรียญ และโบนัสครบ ${BONUS_EVERY} วันอีก ${row.bonus} เหรียญ!`,
+                `You got 1 coin, plus a ${BONUS_EVERY}-day bonus of ${row.bonus} coins!`,
+              )
             : row.added > 0
-              ? "ได้ 1 เหรียญ พรุ่งนี้มาใหม่นะ"
-              : "วันนี้รับไปแล้ว พรุ่งนี้มาใหม่นะ",
+              ? tr("ได้ 1 เหรียญ พรุ่งนี้มาใหม่นะ", "You got 1 coin. See you tomorrow!")
+              : tr(
+                  "วันนี้รับไปแล้ว พรุ่งนี้มาใหม่นะ",
+                  "Already collected today. See you tomorrow!",
+                ),
       });
     }
     setBusy(false);
-  }, [supabase]);
+  }, [supabase, tr]);
 
   const buy = useCallback(
     async (id: string) => {
@@ -138,24 +158,36 @@ export function CoinsProvider({ children }: { children: React.ReactNode }) {
       setBusy(true);
       setMessage(null);
       const { data, error } = await supabase.rpc("coin_buy", { item: id });
-      const name = items.find((i) => i.id === id)?.name ?? "ของ";
+      const name = items.find((i) => i.id === id)?.name ?? tr("ของ", "item");
       if (error || !data?.[0]) {
         setMessage({
           tone: "danger",
           text:
             error?.message === "not enough coins"
-              ? "เหรียญยังไม่พอ เช็กอินทุกวันเพื่อเก็บเพิ่มนะ"
-              : `แลก${name}ไม่สำเร็จ ลองใหม่อีกครั้งนะ`,
+              ? tr(
+                  "เหรียญยังไม่พอ เช็กอินทุกวันเพื่อเก็บเพิ่มนะ",
+                  "Not enough coins yet. Check in every day to collect more.",
+                )
+              : tr(
+                  `แลก${name}ไม่สำเร็จ ลองใหม่อีกครั้งนะ`,
+                  `Could not get the ${name}. Please try again.`,
+                ),
         });
       } else {
         const balance = data[0].balance;
         setStatus((s) => (s ? { ...s, balance } : s));
         setOwned((o) => new Map(o).set(id, true));
-        setMessage({ tone: "success", text: `ได้${name}แล้ว วางไว้ในห้องให้แล้ว` });
+        setMessage({
+          tone: "success",
+          text: tr(
+            `ได้${name}แล้ว วางไว้ในห้องให้แล้ว`,
+            `You got the ${name}. It is in your room now.`,
+          ),
+        });
       }
       setBusy(false);
     },
-    [supabase, items],
+    [supabase, items, tr],
   );
 
   const setPlaced = useCallback(
@@ -169,10 +201,13 @@ export function CoinsProvider({ children }: { children: React.ReactNode }) {
         .eq("item_id", id);
       if (error) {
         setOwned((o) => new Map(o).set(id, !placed));
-        setMessage({ tone: "danger", text: "บันทึกไม่สำเร็จ ลองใหม่อีกครั้งนะ" });
+        setMessage({
+          tone: "danger",
+          text: tr("บันทึกไม่สำเร็จ ลองใหม่อีกครั้งนะ", "Could not save. Please try again."),
+        });
       }
     },
-    [supabase, userId],
+    [supabase, userId, tr],
   );
 
   const signedIn = Boolean(userId);
@@ -225,6 +260,7 @@ export function RoomItems() {
 /** Seven paw stamps (the last seven Bangkok days), the balance and today's button. */
 export function CheckinCard() {
   const { status, signedIn, loading, busy, checkin, message } = useCoins();
+  const { lang, tr } = useT();
   if (loading) return <div aria-hidden className={cn(finchCard, "h-40 animate-pulse")} />;
   if (!signedIn || !status) {
     return (
@@ -232,7 +268,7 @@ export function CheckinCard() {
       <div className={cn(finchCard, "grid gap-4 p-5")}>
         <p className="flex items-center gap-2 text-lead font-bold text-ink">
           <CoinIcon size={28} weight="fill" aria-hidden className="shrink-0 text-amber-500" />
-          เช็กอินทุกวัน รับวันละ 1 เหรียญ
+          {tr("เช็กอินทุกวัน รับวันละ 1 เหรียญ", "Check in every day for 1 coin a day")}
         </p>
         <ol aria-hidden className="grid grid-cols-7 gap-1.5">
           {Array.from({ length: 7 }, (_, i) => (
@@ -247,8 +283,10 @@ export function CheckinCard() {
           ))}
         </ol>
         <p className="text-body-sm text-ink-muted">
-          เข้าสู่ระบบแล้วมาทักทายกันทุกวัน ครบ {BONUS_EVERY} วันติดได้โบนัส
-          เอาเหรียญไปแลกของแต่งห้อง
+          {tr(
+            `เข้าสู่ระบบแล้วมาทักทายกันทุกวัน ครบ ${BONUS_EVERY} วันติดได้โบนัส เอาเหรียญไปแลกของแต่งห้อง`,
+            `Sign in and say hi every day. ${BONUS_EVERY} days in a row earns a bonus. Trade coins for things for your room.`,
+          )}
         </p>
       </div>
     );
@@ -261,22 +299,28 @@ export function CheckinCard() {
         <p className="flex items-center gap-2 text-title font-bold text-ink">
           <CoinIcon size={28} weight="fill" aria-hidden className="text-amber-500" />
           <span>
-            <span data-testid="coin-balance">{status.balance}</span> เหรียญ
+            <span data-testid="coin-balance">{status.balance}</span>{" "}
+            {tr("เหรียญ", status.balance === 1 ? "coin" : "coins")}
           </span>
         </p>
-        <p className="text-body-sm text-ink-muted">ติดกัน {status.streak} วัน</p>
+        <p className="text-body-sm text-ink-muted">
+          {tr(`ติดกัน ${status.streak} วัน`, `${status.streak}-day streak`)}
+        </p>
       </div>
-      <ol aria-label="เช็กอิน 7 วันล่าสุด" className="grid grid-cols-7 gap-1.5">
+      <ol
+        aria-label={tr("เช็กอิน 7 วันล่าสุด", "Check-ins, last 7 days")}
+        className="grid grid-cols-7 gap-1.5"
+      >
         {days.map((d) => {
           const done = status.week.includes(isoDay(d));
-          const label = new Date(d * 86_400_000).toLocaleDateString("th-TH", {
+          const label = new Date(d * 86_400_000).toLocaleDateString(LOCALE[lang], {
             weekday: "narrow",
             timeZone: "UTC",
           });
           return (
             <li
               key={d}
-              aria-label={`${label} ${done ? "เช็กอินแล้ว" : "ยังไม่ได้เช็กอิน"}`}
+              aria-label={`${label} ${done ? tr("เช็กอินแล้ว", "checked in") : tr("ยังไม่ได้เช็กอิน", "not checked in")}`}
               className="grid justify-items-center gap-1"
             >
               <span
@@ -308,7 +352,9 @@ export function CheckinCard() {
         disabled={busy || status.checked_today}
         className={cn(kitButton(), "w-full disabled:opacity-60")}
       >
-        {status.checked_today ? "รับเหรียญวันนี้แล้ว" : "รับเหรียญวันนี้"}
+        {status.checked_today
+          ? tr("รับเหรียญวันนี้แล้ว", "Collected today")
+          : tr("รับเหรียญวันนี้", "Collect today's coin")}
       </button>
       {message ? (
         <Notice tone={message.tone} announce>
@@ -319,7 +365,7 @@ export function CheckinCard() {
         href="/shop/coins"
         className="justify-self-center text-body-sm font-bold text-(--finch-bar) underline underline-offset-4"
       >
-        เอาเหรียญไปแลกของ
+        {tr("เอาเหรียญไปแลกของ", "Trade your coins")}
       </Link>
     </div>
   );
@@ -328,13 +374,14 @@ export function CheckinCard() {
 /** What the member owns, each with a switch to put it in the room or take it out. */
 export function MyItems() {
   const { items, owned, setPlaced, message } = useCoins();
+  const { tr } = useT();
   const mine = items.filter((i) => owned.has(i.id));
   if (mine.length === 0) {
     return (
       <div className={cn(finchCard, "grid justify-items-center gap-3 p-6 text-center")}>
-        <p className="text-body text-ink">ยังไม่มีของแต่งห้อง</p>
+        <p className="text-body text-ink">{tr("ยังไม่มีของแต่งห้อง", "No room decorations yet")}</p>
         <Link href="/shop/coins" className={kitButton()}>
-          ไปแลกของ
+          {tr("ไปแลกของ", "Get some")}
         </Link>
       </div>
     );
@@ -363,14 +410,14 @@ export function MyItems() {
               <button
                 type="button"
                 aria-pressed={placed}
-                aria-label={`วาง${item.name}ในห้อง`}
+                aria-label={tr(`วาง${item.name}ในห้อง`, `Put the ${item.name} in the room`)}
                 onClick={() => setPlaced(item.id, !placed)}
                 className={cn(
                   kitButton({ tone: placed ? "primary" : "outline", size: "sm" }),
                   "mt-auto",
                 )}
               >
-                {placed ? "อยู่ในห้อง" : "เก็บไว้"}
+                {placed ? tr("อยู่ในห้อง", "In the room") : tr("เก็บไว้", "Stored")}
               </button>
             </li>
           );

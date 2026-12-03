@@ -10,6 +10,7 @@ import { ChibiStill, themeVars } from "@/components/kit/kit";
 import { SaveResultPrompt } from "@/components/quiz/save-result-prompt";
 import { characters, getCharacter, type Character } from "@/lib/data";
 import type { ContentRow } from "@/lib/posts";
+import { T, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { CheckinCard } from "@/components/coins/coins";
 import { CollectionGlance } from "./collection-glance";
@@ -40,7 +41,7 @@ function QuoteOfTheDay({ post }: { post: ContentRow }) {
         {post.quote_author ? <span lang="en">{post.quote_author}</span> : <span />}
         {picker ? (
           <span className="flex items-center gap-2">
-            เลือกโดย <span lang="en">{picker.name}</span>
+            <T th="เลือกโดย" en="Picked by" /> <span lang="en">{picker.name}</span>
             <FriendFace type={picker.type} className="w-8" />
           </span>
         ) : null}
@@ -62,9 +63,10 @@ export function Today({
   character: Character;
   quote: ContentRow | undefined;
   stories: ContentRow[];
-  /** Today, written in Thai ("วันอังคารที่ 2 ธันวาคม"). */
+  /** Today, in the page's language ("วันอังคารที่ 2 ธันวาคม", "Tuesday 2 December"). */
   date: string;
 }) {
+  const { tr } = useT();
   const friends = characters.filter((f) => f.house.id === c.house.id && f.type !== c.type);
   return (
     <section
@@ -76,7 +78,7 @@ export function Today({
       <header className="grid gap-1 px-1">
         <p className="text-body-sm text-ink-muted">{date}</p>
         <h2 id="today-title" className="text-heading font-bold text-ink">
-          วันนี้ของคุณ
+          {tr("วันนี้ของคุณ", "Your day")}
         </h2>
       </header>
 
@@ -86,13 +88,13 @@ export function Today({
           the check-in, book and neighbours on the right. */}
       <div className="grid gap-8 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:items-start md:gap-x-8 md:gap-y-10">
         <div id="coins" className="grid scroll-mt-4 gap-3 md:col-start-2 md:row-start-1">
-          <Heading>เช็กอินรายวัน</Heading>
+          <Heading>{tr("เช็กอินรายวัน", "Daily check-in")}</Heading>
           <CheckinCard />
         </div>
 
         {quote ? (
           <div className="grid gap-3 md:col-start-1 md:row-start-1">
-            <Heading>คำคมประจำวัน</Heading>
+            <Heading>{tr("คำคมประจำวัน", "Quote of the day")}</Heading>
             <QuoteOfTheDay post={quote} />
           </div>
         ) : null}
@@ -100,7 +102,7 @@ export function Today({
         {stories.length > 0 ? (
           <div className="grid gap-3 md:col-start-1 md:row-span-2 md:row-start-2">
             <Heading>
-              เรื่องเล่าจาก <span lang="en">{c.name}</span>
+              {tr("เรื่องเล่าจาก", "Stories from")} <span lang="en">{c.name}</span>
             </Heading>
             <div className="grid grid-cols-2 gap-3">
               {stories.map((post) => (
@@ -111,13 +113,13 @@ export function Today({
         ) : null}
 
         <div className="grid gap-3 md:col-start-2 md:row-start-2">
-          <Heading>สมุดสะสม</Heading>
+          <Heading>{tr("สมุดสะสม", "Collection book")}</Heading>
           <CollectionGlance character={c} />
         </div>
 
         <div className="grid gap-3 md:col-start-2 md:row-start-3">
           <Heading>
-            เพื่อนบ้าน <span lang="en">{c.house.name}</span>
+            {tr("เพื่อนบ้าน", "Neighbours in")} <span lang="en">{c.house.name}</span>
           </Heading>
           <ul className="grid grid-cols-3 gap-3">
             {friends.map((f) => (

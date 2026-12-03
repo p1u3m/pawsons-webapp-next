@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { loadSupabaseEnv } from "./helpers/env";
 import { countPosts, shown } from "./helpers/content-counts";
 import { skipWhenSamplesPresent } from "./helpers/samples";
@@ -17,23 +17,38 @@ test("contents: one h1, a page of cards, each linking to its own page", async ({
   }
 });
 
-test("contents: the category chips filter the list and say which one is on", async ({ page }) => {
+/** Show the site in English for this page, as the TH | ENG switch does. */
+async function useEnglish(page: Page, baseURL: string | undefined) {
+  await page.context().addCookies([{ name: "lang", value: "en", url: baseURL! }]);
+}
+
+test("contents: the category chips filter the list and say which one is on", async ({
+  page,
+  baseURL,
+}) => {
   await skipWhenSamplesPresent();
+  // English: the language with posts in both categories.
+  const quotes = await countPosts({ category: "quote", language: "en" });
+  const situations = await countPosts({ category: "situation", language: "en" });
+  test.skip(quotes === 0 || situations === 0, "needs English posts in both categories");
+  await useEnglish(page, baseURL);
   await page.goto("/contents");
   const cards = page.locator("main ul a[href^='/contents/']");
-  const count = page.getByRole("status").filter({ hasText: "เรื่อง" });
-  const all = page.getByRole("button", { name: "ทั้งหมด", exact: true });
+  const count = page.getByRole("status").filter({ hasText: /stor/ });
+  const all = page
+    .getByRole("group", { name: "Filter by category" })
+    .getByRole("button", { name: "All", exact: true });
   await expect(all).toHaveAttribute("aria-pressed", "true");
-  const quotes = await countPosts({ category: "quote" });
-  const situations = await countPosts({ category: "situation" });
-  await page.getByRole("button", { name: "คำคม" }).click();
+  await page.getByRole("button", { name: "Quotes" }).click();
   await expect(cards).toHaveCount(shown(quotes));
-  await expect(count).toHaveText(`${quotes} เรื่อง`);
-  await expect(page.getByRole("button", { name: "คำคม" })).toHaveAttribute("aria-pressed", "true");
+  await expect(count).toHaveText(`${quotes} ${quotes === 1 ? "story" : "stories"}`);
+  await expect(page.getByRole("button", { name: "Quotes" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(all).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: "สถานการณ์" }).click();
+  await page.getByRole("button", { name: "Stories", exact: true }).click();
   await expect(cards).toHaveCount(shown(situations));
-  await expect(count).toHaveText(`${situations} เรื่อง`);
   await all.click();
   await expect(cards).toHaveCount(shown(quotes + situations));
 });
@@ -46,58 +61,26 @@ test("contents: cards show the picture and title only, no name or tags", async (
   await expect(cards.locator("[data-language]")).toHaveCount(0);
 });
 
-test("contents: one filter bar, the language switch beside the categories, and a live count", async ({
+test("contents: only stories in the site's language, with no language filter", async ({
   page,
+  baseURL,
 }) => {
   await skipWhenSamplesPresent();
-  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/contents");
-  const categories = page.getByRole("group", { name: "กรองตามหมวด" });
-  const languages = page.getByRole("group", { name: "กรองตามภาษา" });
-  const catBox = (await categories.boundingBox())!;
-  const langBox = (await languages.boundingBox())!;
-  // Same row on desktop, the language switch on the right.
-  expect(Math.abs(catBox.y + catBox.height / 2 - (langBox.y + langBox.height / 2))).toBeLessThan(8);
-  expect(langBox.x).toBeGreaterThan(catBox.x + catBox.width);
-  // No row titles any more: the switch reads as language on its own.
-  await expect(page.getByText("หมวด", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("ภาษา", { exact: true })).toHaveCount(0);
-
+  await expect(page.getByRole("group", { name: "กรองตามภาษา" })).toHaveCount(0);
   const count = page.getByRole("status").filter({ hasText: "เรื่อง" });
-  await expect(count).toHaveText(`${await countPosts()} เรื่อง`);
-  await expect(count).toBeVisible();
-  await languages.getByRole("button", { name: "English" }).click();
-  await expect(count).toHaveText(`${await countPosts({ language: "en" })} เรื่อง`);
-});
-
-test("contents: the language chips filter too, together with the category", async ({ page }) => {
-  await skipWhenSamplesPresent();
-  await page.goto("/contents");
-  const cards = page.locator("main ul a[href^='/contents/']");
-  const languages = page.getByRole("group", { name: "กรองตามภาษา" });
-  const anyLanguage = languages.getByRole("button", { name: "ทุกภาษา" });
-  await expect(anyLanguage).toHaveAttribute("aria-pressed", "true");
-
-  await languages.getByRole("button", { name: "English" }).click();
-  await expect(cards).toHaveCount(shown(await countPosts({ language: "en" })));
-  await expect(anyLanguage).toHaveAttribute("aria-pressed", "false");
-
-  // Thai quotes: there are none, so a calm note and a way back.
+  await expect(count).toHaveText(`${await countPosts({ language: "th" })} เรื่อง`);
+  // Thai has no quotes, so its category switch does not offer them.
   expect(await countPosts({ category: "quote", language: "th" })).toBe(0);
-  await languages.getByRole("button", { name: "ไทย" }).click();
-  await page.getByRole("button", { name: "คำคม" }).click();
-  await expect(cards).toHaveCount(0);
-  await expect(page.getByText("ยังไม่มีเรื่องที่ตรงกับตัวกรองนี้")).toBeVisible();
-  await page.getByRole("button", { name: "ดูทั้งหมด" }).click();
-  await expect(cards).toHaveCount(shown(await countPosts()));
-  await expect(anyLanguage).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "ทั้งหมด", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("button", { name: "คำคม" })).toHaveCount(0);
 
-  await languages.getByRole("button", { name: "ไทย" }).click();
-  await expect(cards).toHaveCount(shown(await countPosts({ language: "th" })));
+  await useEnglish(page, baseURL);
+  await page.goto("/contents");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Stories from the friends/);
+  const english = await countPosts({ language: "en" });
+  await expect(page.getByRole("status").filter({ hasText: /stor/ })).toHaveText(
+    `${english} ${english === 1 ? "story" : "stories"}`,
+  );
 });
 
 test("contents: cover pictures load, and the page never scrolls sideways at 360px", async ({
@@ -141,13 +124,16 @@ test("a post page shows its title, who it is about and a way back", async ({ pag
 
 test("a quote post shows the quote and its author; a situation shows its two lines", async ({
   page,
+  baseURL,
 }) => {
+  // Quotes are in English only.
+  await useEnglish(page, baseURL);
   await page.goto("/contents");
-  await page.getByRole("button", { name: "คำคม" }).click();
+  await page.getByRole("button", { name: "Quotes" }).click();
   await page.locator("main ul a[href^='/contents/']").first().click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("“");
   await page.goBack();
-  await page.getByRole("button", { name: "สถานการณ์" }).click();
+  await page.getByRole("button", { name: "Stories", exact: true }).click();
   await page.locator("main ul a[href^='/contents/']").first().click();
   await expect(page.locator("main article p")).not.toHaveCount(0);
 });

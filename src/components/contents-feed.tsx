@@ -3,7 +3,8 @@ import Link from "next/link";
 import { CaretRightIcon, PawPrintIcon } from "@phosphor-icons/react";
 import { HOUSE_THEMES } from "@/components/finch/finch-shared";
 import { getCharacter, type Character } from "@/lib/data";
-import type { CategoryRow, ContentRow } from "@/lib/posts";
+import { T, useT } from "@/lib/i18n/client";
+import { categoryEn, type CategoryRow, type ContentRow } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
@@ -14,8 +15,10 @@ export function readMinutes(post: ContentRow): number {
   return Math.max(1, Math.round(length / 400));
 }
 
-const categoryLabel = (categories: CategoryRow[], slug: string) =>
-  categories.find((c) => c.slug === slug)?.label ?? slug;
+function categoryLabel(categories: CategoryRow[], slug: string) {
+  const label = categories.find((c) => c.slug === slug)?.label ?? slug;
+  return <T th={label} en={categoryEn(slug, label)} />;
+}
 
 /**
  * A friend's round profile picture: head and shoulders cut from the full picture by
@@ -78,6 +81,7 @@ export function CharacterRow({
   onChange: (type: string) => void;
   all: string;
 }) {
+  const { tr } = useT();
   const item = (key: string, label: string, face: React.ReactNode, soft?: string) => (
     <button
       key={key}
@@ -104,8 +108,8 @@ export function CharacterRow({
     </button>
   );
   return (
-    <div role="group" aria-label="กรองตามตัวละคร" className="contents">
-      {item(all, "ทุกตัว", <PawPrintIcon size={24} weight="fill" aria-hidden />)}
+    <div role="group" aria-label={tr("กรองตามตัวละคร", "Filter by character")} className="contents">
+      {item(all, tr("ทุกตัว", "All"), <PawPrintIcon size={24} weight="fill" aria-hidden />)}
       {types.map((type) => {
         const c = getCharacter(type);
         if (!c) return null;
@@ -142,7 +146,7 @@ export function FeaturedPost({
         />
         {isNew ? (
           <span className="absolute top-3 left-3 rounded-full bg-(--finch-bar) px-3 py-1 text-caption font-bold text-white">
-            เรื่องใหม่
+            <T th="เรื่องใหม่" en="New" />
           </span>
         ) : null}
       </span>
@@ -154,7 +158,8 @@ export function FeaturedPost({
           {post.title}
         </span>
         <span className="text-body-sm text-ink-muted">
-          {categoryLabel(categories, post.category)} · อ่าน {readMinutes(post)} นาที
+          {categoryLabel(categories, post.category)} ·{" "}
+          <T th={`อ่าน ${readMinutes(post)} นาที`} en={`${readMinutes(post)} min read`} />
         </span>
       </span>
     </Link>

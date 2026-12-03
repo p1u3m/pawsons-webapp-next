@@ -5,6 +5,8 @@ import { useAuth } from "@/lib/auth/use-auth";
 import { bangkokDay, pickForDay } from "@/lib/daily";
 import { getCharacter } from "@/lib/data";
 import { greetingFor } from "@/lib/greetings";
+import { useLang } from "@/lib/i18n/client";
+import { LOCALE } from "@/lib/i18n/lang";
 import type { ContentRow } from "@/lib/posts";
 import { readQuizResult, saveQuizResult } from "@/lib/quiz-result";
 import { createClient } from "@/lib/supabase/client";
@@ -100,29 +102,32 @@ function Room({
   quotes: ContentRow[];
   stories: ContentRow[];
 }) {
+  const lang = useLang();
   const today = useMemo(() => {
     const now = new Date();
     const day = bangkokDay(now);
-    // Thai stories first; English ones fill in for a character with few Thai stories.
+    // Stories in the site's language first; the other language fills in for a character with
+    // fewer than two.
     const own = stories
       .filter((p) => p.character_type === c.type)
-      .sort((a, b) => Number(b.language === "th") - Number(a.language === "th") || a.id - b.id);
-    const thai = own.filter((p) => p.language === "th");
+      .sort((a, b) => Number(b.language === lang) - Number(a.language === lang) || a.id - b.id);
+    const mine = own.filter((p) => p.language === lang);
+    const sameLang = quotes.filter((p) => p.language === lang);
     return {
-      greeting: greetingFor(c.type, now.getHours()),
+      greeting: greetingFor(c.type, now.getHours(), lang),
       quote: pickForDay(
-        [...quotes].sort((a, b) => a.id - b.id),
+        [...(sameLang.length ? sameLang : quotes)].sort((a, b) => a.id - b.id),
         day,
       )[0],
-      stories: pickForDay(thai.length >= 2 ? thai : own, day, 2),
-      date: now.toLocaleDateString("th-TH", {
+      stories: pickForDay(mine.length >= 2 ? mine : own, day, 2),
+      date: now.toLocaleDateString(LOCALE[lang], {
         weekday: "long",
         day: "numeric",
         month: "long",
         timeZone: "Asia/Bangkok",
       }),
     };
-  }, [c.type, quotes, stories]);
+  }, [c.type, quotes, stories, lang]);
 
   return (
     <CoinsProvider>

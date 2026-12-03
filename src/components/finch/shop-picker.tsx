@@ -2,15 +2,29 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { useT } from "@/lib/i18n/client";
+import type { Translate } from "@/lib/i18n/lang";
 import { cn } from "@/lib/utils";
 import { FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /** The two shops, each on its own page: merch in baht, room decorations for coins. */
-const SHOPS: { href: string; emoji: FluentEmojiName; title: string; hint: string }[] = [
-  { href: "/shop", emoji: "shopping_cart", title: "ของจากเพื่อน ๆ", hint: "สติ๊กเกอร์ โปสการ์ด" },
-  { href: "/shop/coins", emoji: "teddy_bear", title: "ของแต่งห้อง", hint: "แลกด้วยเหรียญ" },
+const shops = (
+  tr: Translate,
+): { href: string; emoji: FluentEmojiName; title: string; hint: string }[] => [
+  {
+    href: "/shop",
+    emoji: "shopping_cart",
+    title: tr("ของจากเพื่อน ๆ", "From the friends"),
+    hint: tr("สติ๊กเกอร์ โปสการ์ด", "Stickers, postcards"),
+  },
+  {
+    href: "/shop/coins",
+    emoji: "teddy_bear",
+    title: tr("ของแต่งห้อง", "Room decor"),
+    hint: tr("แลกด้วยเหรียญ", "Trade for coins"),
+  },
 ];
 
 /** Escape closes, and the first choice takes the focus when the picker opens. */
@@ -33,6 +47,7 @@ function usePicker(onClose: () => void) {
  */
 export function ShopSheet({ onClose }: { onClose: () => void }) {
   const box = usePicker(onClose);
+  const { tr } = useT();
   return (
     <div
       ref={box}
@@ -44,10 +59,10 @@ export function ShopSheet({ onClose }: { onClose: () => void }) {
         id="shop-sheet-title"
         className="rounded-md bg-yellow-300 px-8 py-1.5 text-title font-bold text-amber-ink shadow-[0_3px_0_rgb(0_0_0/0.15)]"
       >
-        ร้านค้า
+        {tr("ร้านค้า", "Shop")}
       </h2>
       <div className="grid w-full grid-cols-2 gap-3">
-        {SHOPS.map((shop) => (
+        {shops(tr).map((shop) => (
           <Link
             key={shop.href}
             href={shop.href}
@@ -70,6 +85,7 @@ export function ShopSheet({ onClose }: { onClose: () => void }) {
 /** md and up: a small card that drops down under the shop tab of the top bar. */
 export function ShopDropdown({ onClose }: { onClose: () => void }) {
   const box = usePicker(onClose);
+  const { tr } = useT();
   return (
     <div
       ref={box}
@@ -78,9 +94,9 @@ export function ShopDropdown({ onClose }: { onClose: () => void }) {
       className="absolute top-full right-0 mt-3 grid w-72 gap-1 rounded-(--finch-r-card) bg-white p-2 text-ink shadow-[0_12px_32px_rgb(0_0_0/0.18)]"
     >
       <h2 id="shop-dropdown-title" className="px-3 pt-2 pb-1 text-body-sm font-bold text-ink-muted">
-        ร้านค้า
+        {tr("ร้านค้า", "Shop")}
       </h2>
-      {SHOPS.map((shop) => (
+      {shops(tr).map((shop) => (
         <Link
           key={shop.href}
           href={shop.href}

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import type { GalleryImage } from "@/lib/shop/gallery";
 
 /**
@@ -11,6 +12,7 @@ import type { GalleryImage } from "@/lib/shop/gallery";
  */
 export function ProductGallery({ images }: { images: GalleryImage[] }) {
   const [active, setActive] = useState(0);
+  const { tr } = useT();
   const strip = useRef<HTMLUListElement>(null);
 
   // Keep the thumbnail in step with the picture that is mostly in view.
@@ -40,7 +42,7 @@ export function ProductGallery({ images }: { images: GalleryImage[] }) {
     <div className="grid gap-3">
       <ul
         ref={strip}
-        aria-label="รูปสินค้า"
+        aria-label={tr("รูปสินค้า", "Product pictures")}
         className="flex aspect-square snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-card-sm bg-paper-soft [scrollbar-width:none]"
       >
         {images.map((image, i) => (
@@ -61,7 +63,10 @@ export function ProductGallery({ images }: { images: GalleryImage[] }) {
           <li key={image.src}>
             <button
               type="button"
-              aria-label={`ดูรูปที่ ${i + 1} จาก ${images.length}`}
+              aria-label={tr(
+                `ดูรูปที่ ${i + 1} จาก ${images.length}`,
+                `Picture ${i + 1} of ${images.length}`,
+              )}
               aria-pressed={active === i}
               onClick={() => show(i)}
               className="relative block size-14 overflow-hidden rounded-tile bg-paper-soft ring-2 ring-transparent aria-pressed:ring-ink"

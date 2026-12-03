@@ -12,10 +12,11 @@ import { slotTitle } from "@/lib/collect/hints";
 import type { Slot } from "@/lib/collect/types";
 import { useCollection } from "@/lib/collect/use-collection";
 import { characters, type Character } from "@/lib/data";
+import { T, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const BADGES = 5;
-/** An item earned this recently wears a "ใหม่" tag. */
+/** An item earned this recently wears a "new" tag. */
 const NEW_FOR_MS = 3 * 24 * 60 * 60 * 1000;
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
@@ -56,18 +57,23 @@ function pickBadges(slots: Slot[]): Slot[] {
   return [...earned, ...locked, ...soon].slice(0, BADGES);
 }
 
-const stateWord = { earned: "ได้แล้ว", locked: "ยังไม่ได้", soon: "เร็ว ๆ นี้" } as const;
+const stateWord = {
+  earned: { th: "ได้แล้ว", en: "earned" },
+  locked: { th: "ยังไม่ได้", en: "not yet" },
+  soon: { th: "เร็ว ๆ นี้", en: "coming soon" },
+} as const;
 
 /** One round badge: colour when earned, a grey silhouette when locked, a dashed ring when soon. */
 function Badge({ slot, character: c, now }: { slot: Slot; character: Character; now: number }) {
   const t = HOUSE_THEMES[c.house.id];
+  const { lang, tr } = useT();
   const isNew =
     slot.state === "earned" && slot.earnedAt && now - Date.parse(slot.earnedAt) < NEW_FOR_MS;
   return (
     <li className="min-w-0">
       <Link
         href={`/collectibles/${c.type.toLowerCase()}`}
-        aria-label={`${slotTitle(slot)} ${stateWord[slot.state]}`}
+        aria-label={`${slotTitle(slot, lang)} ${stateWord[slot.state][lang]}`}
         style={
           slot.state === "earned"
             ? { backgroundColor: t.soft, boxShadow: `0 4px 0 ${t.page}` }
@@ -95,7 +101,7 @@ function Badge({ slot, character: c, now }: { slot: Slot; character: Character; 
             style={{ backgroundColor: t.bar }}
             className="absolute -top-1.5 -right-1 rounded-full px-1.5 text-caption leading-5 font-bold text-white"
           >
-            ใหม่
+            {tr("ใหม่", "New")}
           </span>
         ) : null}
       </Link>
@@ -126,10 +132,17 @@ export function CollectionGlance({ character: c }: { character: Character }) {
         </span>
         <span className="grid gap-1">
           <span className="text-body font-bold text-ink">
-            สมุดของ <span lang="en">{c.name}</span> มี {SLOTS_PER_BOOK} ช่องรอให้เก็บ
+            <T th="สมุดของ" en="" /> <span lang="en">{c.name}</span>
+            <T
+              th={` มี ${SLOTS_PER_BOOK} ช่องรอให้เก็บ`}
+              en={`'s book has ${SLOTS_PER_BOOK} slots to fill`}
+            />
           </span>
           <span className="text-body-sm text-ink-muted">
-            เข้าสู่ระบบแล้วอ่านเรื่องเล่าหรือทำควิซ ของสะสมจะค่อย ๆ มาเติมทีละชิ้น
+            <T
+              th="เข้าสู่ระบบแล้วอ่านเรื่องเล่าหรือทำควิซ ของสะสมจะค่อย ๆ มาเติมทีละชิ้น"
+              en="Sign in, then read stories or take the quiz, and your collection will fill up piece by piece."
+            />
           </span>
         </span>
       </Link>
@@ -166,19 +179,32 @@ export function CollectionGlanceView({
   const total = [...slots.values()].reduce((sum, list) => sum + countEarned(list), 0);
   const started = [...slots.values()].filter((list) => countEarned(list) > 0).length;
   const left = own.filter((s) => s.state === "locked").length;
+  const { tr } = useT();
 
   return (
     <div className={cn(finchCard, "grid gap-2 px-5 pt-2 pb-5")}>
-      <Label>ภาพรวม</Label>
+      <Label>{tr("ภาพรวม", "Overview")}</Label>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-4">
         <Stat
           emoji="open_book"
           value={`${earnedHere}/${SLOTS_PER_BOOK}`}
-          label={`สมุดของ ${c.name}`}
+          label={tr(`สมุดของ ${c.name}`, `${c.name}'s book`)}
         />
-        <Stat emoji="trophy" value={`${total}`} label="ชิ้นที่เก็บได้ทั้งหมด" />
-        <Stat emoji="books" value={`${started}/${characters.length}`} label="เล่มที่เริ่มเก็บ" />
-        <Stat emoji="sparkles" value={`${left}`} label="ชิ้นที่ยังรอในเล่มนี้" />
+        <Stat
+          emoji="trophy"
+          value={`${total}`}
+          label={tr("ชิ้นที่เก็บได้ทั้งหมด", "Collected in all")}
+        />
+        <Stat
+          emoji="books"
+          value={`${started}/${characters.length}`}
+          label={tr("เล่มที่เริ่มเก็บ", "Books started")}
+        />
+        <Stat
+          emoji="sparkles"
+          value={`${left}`}
+          label={tr("ชิ้นที่ยังรอในเล่มนี้", "Still waiting in this book")}
+        />
       </ul>
 
       <div className="mt-3">
@@ -186,7 +212,7 @@ export function CollectionGlanceView({
           action={
             <Link
               href={bookHref}
-              aria-label={`เปิดสมุดของ ${c.name}`}
+              aria-label={tr(`เปิดสมุดของ ${c.name}`, `Open ${c.name}'s book`)}
               className={cn(
                 "-mr-2 grid size-11 place-items-center rounded-full text-ink-muted hover:text-ink",
                 focus,
@@ -196,7 +222,7 @@ export function CollectionGlanceView({
             </Link>
           }
         >
-          ของสะสมของ <span lang="en">{c.name}</span>
+          {tr("ของสะสมของ", "Collection of")} <span lang="en">{c.name}</span>
         </Label>
         <ul className="grid grid-cols-5 gap-2.5 pt-1 pb-1">
           {pickBadges(own).map((slot) => (

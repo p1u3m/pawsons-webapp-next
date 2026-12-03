@@ -1,14 +1,15 @@
 import { Card } from "@/components/card";
 import { sectionKinds, type SectionKind } from "@/lib/details";
+import { getLang } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
-type Section = { kind: SectionKind; text: string; image: string };
+type Section = { kind: SectionKind; text: string; textEn: string; image: string };
 
 /**
  * Four short cards about one character, each beside its moving picture. The pictures are
  * animated webp that always play, whatever the reduced-motion setting (as the home chibis do). Needs style={houseVars(house)} above it.
  */
-export function CharacterSections({
+export async function CharacterSections({
   name,
   sections,
   labelledBy,
@@ -17,6 +18,7 @@ export function CharacterSections({
   sections: Section[];
   labelledBy: string;
 }) {
+  const en = (await getLang()) === "en";
   return (
     <ul aria-labelledby={labelledBy} className="grid gap-3 md:gap-4">
       {sections.map((s, i) => (
@@ -46,9 +48,11 @@ export function CharacterSections({
                 <span lang="en" className="text-lead font-medium text-(--house-ink)">
                   {sectionKinds[s.kind].en}
                 </span>
-                <span className="text-body-sm text-ink-muted">{sectionKinds[s.kind].th}</span>
+                {en ? null : (
+                  <span className="text-body-sm text-ink-muted">{sectionKinds[s.kind].th}</span>
+                )}
               </h3>
-              <p className="text-body text-ink-soft md:text-lead">{s.text}</p>
+              <p className="text-body text-ink-soft md:text-lead">{en ? s.textEn : s.text}</p>
             </div>
           </Card>
         </li>

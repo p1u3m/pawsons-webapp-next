@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { XIcon } from "@phosphor-icons/react";
@@ -107,7 +108,8 @@ export function CollectProvider({ children }: { children: React.ReactNode }) {
 
 function NewItemToast({ item, onClose }: { item: Collectible; onClose: () => void }) {
   const character = getCharacter(item.character_type);
-  const title = slotTitle({ item, state: "earned", current: 0, target: 0, earnedAt: null });
+  const { lang, tr } = useT();
+  const title = slotTitle({ item, state: "earned", current: 0, target: 0, earnedAt: null }, lang);
   return (
     <div
       style={character ? houseVars(character.house) : undefined}
@@ -115,17 +117,22 @@ function NewItemToast({ item, onClose }: { item: Collectible; onClose: () => voi
     >
       <CollectIcon name={item.icon} earned className="size-10 shrink-0" />
       <div className="min-w-0 flex-1">
-        <p className="text-body-sm text-ink-muted">ได้ของใหม่!</p>
+        <p className="text-body-sm text-ink-muted">{tr("ได้ของใหม่!", "New item!")}</p>
         <p className="truncate text-body text-ink">{title}</p>
         <Link
           href={`/collectibles/${item.character_type.toLowerCase()}`}
           className="text-body-sm text-ink underline"
           onClick={onClose}
         >
-          ดูสมุด
+          {tr("ดูสมุด", "See the book")}
         </Link>
       </div>
-      <button type="button" aria-label="ปิด" onClick={onClose} className="shrink-0 p-1 text-ink">
+      <button
+        type="button"
+        aria-label={tr("ปิด", "Close")}
+        onClick={onClose}
+        className="shrink-0 p-1 text-ink"
+      >
         <XIcon className="size-5" />
       </button>
     </div>

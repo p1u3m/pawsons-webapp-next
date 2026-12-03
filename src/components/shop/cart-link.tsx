@@ -5,6 +5,7 @@ import { ShoppingBagIcon } from "@phosphor-icons/react";
 import { floatingButton, floatingSpot } from "@/components/finch/finch-shared";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/lib/shop/cart-store";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * The cart as a round button floating top right, across from the back button (product pages).
@@ -12,11 +13,12 @@ import { useCart } from "@/lib/shop/cart-store";
  */
 export function FloatingCartLink({ inline = false }: { inline?: boolean }) {
   const { count } = useCart();
+  const { tr } = useT();
   return (
     <Link
       href="/shop/cart"
-      aria-label={`ตะกร้า ${count} ชิ้น`}
-      title="ตะกร้า"
+      aria-label={tr(`ตะกร้า ${count} ชิ้น`, `Cart, ${count} ${count === 1 ? "item" : "items"}`)}
+      title={tr("ตะกร้า", "Cart")}
       className={cn(floatingButton, "relative", !inline && floatingSpot.end)}
     >
       <ShoppingBagIcon size={24} weight="bold" aria-hidden="true" />

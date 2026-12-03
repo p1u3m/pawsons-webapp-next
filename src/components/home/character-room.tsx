@@ -1,10 +1,13 @@
+"use client";
+
 import Link from "next/link";
-import { CaretDownIcon, ShareNetworkIcon } from "@phosphor-icons/react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { characterHref } from "@/components/character-ui";
 import { Chibi } from "@/components/finch/finch-ui";
 import { themeVars } from "@/components/kit/kit";
 import { feetShadow } from "@/lib/chibi-feet";
-import type { Character } from "@/lib/data";
+import { characterText, type Character } from "@/lib/data";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -25,15 +28,11 @@ function Cloud({ className, far }: { className?: string; far?: boolean }) {
   );
 }
 
-/** A round corner button over the sky (share). */
-const cornerButton =
-  "finch-fab grid size-12 place-items-center rounded-full bg-white/90 text-ink shadow-(--finch-ledge-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
-
 /**
  * The room a visitor gets once they have a quiz result: their character idles in the middle of a
  * meadow (sky with clouds above, grass below) that fills the screen and says a line for the time
- * of day. Tapping the character opens its page; sharing and retaking wait in the corner, and a
- * hint below leads down to today's section.
+ * of day. Tapping the character opens its page, and a hint below
+ * leads down to today's section.
  */
 export function CharacterRoom({
   character: c,
@@ -45,6 +44,7 @@ export function CharacterRoom({
   /** Things standing on the meadow around the character (bought items). */
   decor?: React.ReactNode;
 }) {
+  const { lang, tr } = useT();
   return (
     <section
       aria-labelledby="room-title"
@@ -63,17 +63,6 @@ export function CharacterRoom({
 
       {decor}
 
-      <div className="absolute top-4 right-4 z-10 flex gap-2 md:top-6 md:right-6">
-        <Link
-          href={`/share/${c.type.toLowerCase()}`}
-          aria-label="แชร์ผล"
-          title="แชร์ผล"
-          className={cornerButton}
-        >
-          <ShareNetworkIcon size={22} weight="bold" aria-hidden />
-        </Link>
-      </div>
-
       {/* The character's middle is the screen's middle: the bubble floats above its head and its
           nameplate sits on the grass below its feet. */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -82,7 +71,7 @@ export function CharacterRoom({
         </p>
         <Link
           href={characterHref(c)}
-          aria-label={`ไปหน้าของ ${c.name}`}
+          aria-label={tr(`ไปหน้าของ ${c.name}`, `Go to ${c.name}'s page`)}
           className="group relative block aspect-square w-[min(60vw,280px)] rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:w-[300px]"
         >
           {/* The ground shadow sits right under this character's feet (see src/lib/chibi-feet.ts). */}
@@ -108,7 +97,7 @@ export function CharacterRoom({
               {c.type}
             </span>
           </h1>
-          <p className="text-body-sm text-ink-soft">{c.tagline}</p>
+          <p className="text-body-sm text-ink-soft">{characterText(c, lang).tagline}</p>
         </header>
       </div>
 
@@ -116,7 +105,7 @@ export function CharacterRoom({
         href="#today"
         className="relative mt-3 inline-flex self-end min-h-11 items-center gap-1.5 rounded-full bg-white/70 px-4 text-body-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
-        เลื่อนดูวันนี้
+        {tr("เลื่อนดูวันนี้", "Scroll to today")}
         <CaretDownIcon size={16} weight="bold" aria-hidden />
       </a>
     </section>

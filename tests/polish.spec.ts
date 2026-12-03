@@ -57,7 +57,10 @@ test("quiz: the last button can only send you to the result once", async ({ page
 });
 
 test("source: no deprecated Image priority prop and no leftover gradient helpers", () => {
-  for (const file of ["src/components/quiz/quiz-start.tsx", "src/app/results/[type]/page.tsx"]) {
+  for (const file of [
+    "src/components/quiz/quiz-start.tsx",
+    "src/app/[lang]/results/[type]/page.tsx",
+  ]) {
     expect(readFileSync(file, "utf8"), file).not.toMatch(/\bpriority\b/);
   }
   const data = readFileSync("src/lib/data.ts", "utf8");
@@ -65,7 +68,7 @@ test("source: no deprecated Image priority prop and no leftover gradient helpers
 });
 
 test("source: the house tint classes are written once", () => {
-  for (const file of ["src/app/houses/page.tsx"]) {
+  for (const file of ["src/app/[lang]/houses/page.tsx"]) {
     expect(readFileSync(file, "utf8"), file).not.toContain('"bg-lavender", "bg-clover"');
   }
 });

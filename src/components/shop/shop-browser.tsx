@@ -9,7 +9,8 @@ import { ProductCard } from "@/components/shop/product-card";
 import { characters, houses, type House } from "@/lib/data";
 import { kindLabel } from "@/lib/shop/kinds";
 import { matchesQuery } from "@/lib/shop/search";
-import { SORT_OPTIONS, sortProducts, type SortKey } from "@/lib/shop/sort";
+import { sortOptions, sortProducts, type SortKey } from "@/lib/shop/sort";
+import { useT } from "@/lib/i18n/client";
 import type { ProductRow } from "@/lib/shop/types";
 import { usePaged } from "@/lib/use-paged";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
   const [sort, setSort] = useState<SortKey>("shelf");
   const [house, setHouse] = useState<House | null>(null);
   const feature = featured(products);
+  const { lang, tr } = useT();
   const shown = sortProducts(
     products.filter(
       (p) =>
@@ -73,17 +75,17 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
           />
           <input
             type="search"
-            aria-label="ค้นหาสินค้า"
+            aria-label={tr("ค้นหาสินค้า", "Search products")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             autoComplete="off"
-            placeholder="ค้นหา เช่น INFP, โปสการ์ด"
+            placeholder={tr("ค้นหา เช่น INFP, โปสการ์ด", "Search, e.g. INFP, postcard")}
             className={cn(kitField, "pr-12 pl-11")}
           />
           {query ? (
             <button
               type="button"
-              aria-label="ล้างคำค้น"
+              aria-label={tr("ล้างคำค้น", "Clear search")}
               onClick={() => setQuery("")}
               className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-muted hover:text-ink"
             >
@@ -96,8 +98,8 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
         <div className="flex grow flex-wrap items-center gap-2">
           {kinds.length > 1 ? (
             <SortButton
-              title="หมวด"
-              prefix="หมวด:"
+              title={tr("หมวด", "Category")}
+              prefix={tr("หมวด:", "Category:")}
               icon={
                 <SquaresFourIcon
                   size={18}
@@ -108,34 +110,49 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
               }
               value={kind}
               options={[
-                { key: ALL, label: "ทั้งหมด" },
-                ...kinds.map((k) => ({ key: k, label: kindLabel(k) })),
+                { key: ALL, label: tr("ทั้งหมด", "All") },
+                ...kinds.map((k) => ({ key: k, label: kindLabel(k, lang) })),
               ]}
               onChange={setKind}
             />
           ) : null}
-          <SortButton value={sort} options={SORT_OPTIONS} onChange={setSort} />
+          <SortButton value={sort} options={sortOptions(tr)} onChange={setSort} />
           {house ? (
             <button
               type="button"
               onClick={() => setHouse(null)}
-              aria-label={`เลิกกรองบ้าน ${house.name}`}
+              aria-label={tr(
+                `เลิกกรองบ้าน ${house.name}`,
+                `Stop filtering by the ${house.name} house`,
+              )}
               className={kitButton({ tone: "outline", size: "sm" })}
             >
-              บ้าน <span lang="en">{house.name}</span>
+              {lang === "en" ? (
+                <span>{house.name} House</span>
+              ) : (
+                <>
+                  บ้าน <span lang="en">{house.name}</span>
+                </>
+              )}
               <XIcon size={14} weight="bold" aria-hidden="true" />
             </button>
           ) : null}
           {/* Not shown: screen readers still hear how many products the search leaves. */}
           <p role="status" className="sr-only">
-            {shown.length} รายการ
+            {tr(
+              `${shown.length} รายการ`,
+              `${shown.length} ${shown.length === 1 ? "item" : "items"}`,
+            )}
           </p>
         </div>
       </div>
       {feature ? (
         <BannerCard
           eyebrow={feature.house.name}
-          title={`ของจากบ้านของ ${feature.friend.name}`}
+          title={tr(
+            `ของจากบ้านของ ${feature.friend.name}`,
+            `Things from ${feature.friend.name}'s house`,
+          )}
           titleId="shop-house-banner"
           bigArt
           action={
@@ -145,7 +162,9 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
               onClick={() => setHouse(house === feature.house ? null : feature.house)}
               className={kitButton({ tone: "white", size: "sm" })}
             >
-              {house === feature.house ? "ดูของทุกบ้าน" : "ดูของในบ้านนี้"}
+              {house === feature.house
+                ? tr("ดูของทุกบ้าน", "See every house")
+                : tr("ดูของในบ้านนี้", "See this house")}
             </button>
           }
           art={<ChibiStill type={feature.friend.type} size={176} className="h-auto w-full" />}
@@ -153,7 +172,12 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
       ) : null}
       {shown.length === 0 ? (
         <div className="grid justify-items-center gap-4 py-12 text-center">
-          <p className="text-body">ไม่พบสินค้าที่ค้นหา ลองคำอื่นหรือล้างตัวกรองดูนะ</p>
+          <p className="text-body">
+            {tr(
+              "ไม่พบสินค้าที่ค้นหา ลองคำอื่นหรือล้างตัวกรองดูนะ",
+              "Nothing matches. Try another word or clear the filters.",
+            )}
+          </p>
           <button
             type="button"
             onClick={() => {
@@ -163,7 +187,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
             }}
             className={kitButton({ tone: "outline" })}
           >
-            ล้างการค้นหา
+            {tr("ล้างการค้นหา", "Clear search")}
           </button>
         </div>
       ) : null}
@@ -177,7 +201,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
       <LoadMore
         count={paged.count}
         total={paged.total}
-        noun="รายการ"
+        noun={tr("รายการ", "items")}
         hasMore={paged.hasMore}
         onMore={paged.more}
       />

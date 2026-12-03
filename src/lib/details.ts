@@ -35,6 +35,7 @@ export function getCharacterSections(type: string) {
   return list.map((s, i) => ({
     kind: s.kind as SectionKind,
     text: s.text,
+    textEn: s.text_en,
     image: `/characters/reference/extra/${type.toUpperCase()}-${i + 1}`,
   }));
 }

@@ -12,9 +12,11 @@ export type Database = {
         Row: {
           active: boolean;
           description: string | null;
+          description_en: string | null;
           icon: string;
           id: string;
           name: string;
+          name_en: string | null;
           price: number;
           sort: number;
         };
@@ -22,18 +24,22 @@ export type Database = {
         Insert: {
           active?: boolean;
           description?: string | null;
+          description_en?: string | null;
           icon: string;
           id: string;
           name: string;
+          name_en?: string | null;
           price: number;
           sort?: number;
         };
         Update: {
           active?: boolean;
           description?: string | null;
+          description_en?: string | null;
           icon?: string;
           id?: string;
           name?: string;
+          name_en?: string | null;
           price?: number;
           sort?: number;
         };
@@ -659,6 +665,7 @@ export type Database = {
           character_type: string | null;
           created_at: string;
           description: string;
+          description_en: string | null;
           image_path: string | null;
           is_test: boolean;
           kind: string;
@@ -667,6 +674,7 @@ export type Database = {
           sort_order: number;
           stock_qty: number;
           title: string;
+          title_en: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -675,6 +683,7 @@ export type Database = {
           character_type?: string | null;
           created_at?: string;
           description?: string;
+          description_en?: string | null;
           image_path?: string | null;
           is_test?: boolean;
           kind: string;
@@ -683,6 +692,7 @@ export type Database = {
           sort_order?: number;
           stock_qty?: number;
           title: string;
+          title_en?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -690,6 +700,7 @@ export type Database = {
           character_type?: string | null;
           created_at?: string;
           description?: string;
+          description_en?: string | null;
           image_path?: string | null;
           is_test?: boolean;
           kind?: string;
@@ -698,6 +709,7 @@ export type Database = {
           sort_order?: number;
           stock_qty?: number;
           title?: string;
+          title_en?: string | null;
           updated_at?: string;
         };
         Relationships: [];

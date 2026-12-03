@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BannerCard, ChibiStill, kitButton, themeVars } from "@/components/kit/kit";
 import { useAuth } from "@/lib/auth/use-auth";
 import type { Character } from "@/lib/data";
+import { useT } from "@/lib/i18n/client";
 import { readQuizResult } from "@/lib/quiz-result";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +30,7 @@ export function SaveResultPrompt({
 }) {
   const { user, loading } = useAuth();
   const [played, setPlayed] = useState(!onlyAfterQuiz);
+  const { tr } = useT();
 
   useEffect(() => {
     if (onlyAfterQuiz) setPlayed(readQuizResult()?.type === c.type);
@@ -40,16 +42,19 @@ export function SaveResultPrompt({
       <BannerCard
         pattern={c.house}
         titleId="save-result-title"
-        eyebrow="รูมเมท"
-        title={`ชวน ${c.name} มาเป็นรูมเมทของคุณ`}
-        text={`เข้าสู่ระบบแล้ว ${c.name} จะย้ายมาอยู่ห้องเดียวกับคุณ เปิดจากเครื่องไหนก็เจอกัน แล้วเริ่มเก็บของสะสมไปด้วยกัน`}
+        eyebrow={tr("รูมเมท", "Roommate")}
+        title={tr(`ชวน ${c.name} มาเป็นรูมเมทของคุณ`, `Invite ${c.name} to be your roommate`)}
+        text={tr(
+          `เข้าสู่ระบบแล้ว ${c.name} จะย้ายมาอยู่ห้องเดียวกับคุณ เปิดจากเครื่องไหนก็เจอกัน แล้วเริ่มเก็บของสะสมไปด้วยกัน`,
+          `Sign in and ${c.name} moves into your room. Find each other on any device and start collecting together.`,
+        )}
         art={<ChibiStill type={c.type} size={176} className="h-auto w-full" />}
         action={
           <Link
             href={`/auth/google?next=${encodeURIComponent(next)}`}
             className={kitButton({ size: "sm" })}
           >
-            เข้าสู่ระบบด้วย Google
+            {tr("เข้าสู่ระบบด้วย Google", "Sign in with Google")}
           </Link>
         }
       />

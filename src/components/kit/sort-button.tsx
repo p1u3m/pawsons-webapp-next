@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { ArrowsDownUpIcon, CaretDownIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
 import { Menu } from "@base-ui/react/menu";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 export type SortOption<K extends string> = { key: K; label: string };
@@ -40,8 +41,8 @@ export function SortButton<K extends string>({
   value,
   options,
   onChange,
-  title = "เรียงตาม",
-  prefix = "เรียง:",
+  title,
+  prefix,
   icon,
   className,
 }: {
@@ -56,6 +57,9 @@ export function SortButton<K extends string>({
   icon?: ReactNode;
   className?: string;
 }) {
+  const { tr } = useT();
+  title ??= tr("เรียงตาม", "Sort by");
+  prefix ??= tr("เรียง:", "Sort:");
   const sheet = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -151,7 +155,7 @@ export function SortButton<K extends string>({
             </h2>
             <button
               type="button"
-              aria-label="ปิด"
+              aria-label={tr("ปิด", "Close")}
               onClick={() => sheet.current?.close()}
               className={cn("grid size-11 place-items-center rounded-full text-ink", focus)}
             >

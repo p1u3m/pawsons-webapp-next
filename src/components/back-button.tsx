@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 import { floatingButton, floatingSpot } from "@/components/finch/finch-shared";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -42,7 +43,8 @@ export function BackButton({
 }) {
   const router = useRouter();
   const goesBack = useSyncExternalStore(subscribe, canGoBackInApp, () => false);
-  const name = goesBack ? "ย้อนกลับ" : label;
+  const { tr } = useT();
+  const name = goesBack ? tr("ย้อนกลับ", "Back") : label;
 
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

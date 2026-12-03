@@ -6,7 +6,7 @@ import {
   deleteDiscount,
   setDiscountActive,
   updateDiscountLimits,
-} from "@/app/admin/discounts/actions";
+} from "@/app/[lang]/admin/discounts/actions";
 import type { FormState } from "@/lib/admin/form";
 import { cn } from "@/lib/utils";
 import {

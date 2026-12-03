@@ -7,6 +7,8 @@ function p(slug: string, over: Partial<ProductRow> = {}): ProductRow {
     slug,
     title: slug,
     description: "",
+    title_en: null,
+    description_en: null,
     kind: "sticker",
     character_type: null,
     price_satang: 5900,

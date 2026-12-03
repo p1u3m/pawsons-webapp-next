@@ -4,6 +4,7 @@ import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ContentCard } from "@/components/content-card";
 import { roundButton } from "@/components/paper-ui";
+import { useT } from "@/lib/i18n/client";
 import type { ContentRow } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,7 @@ export function ContentCarousel({
   posts: ContentRow[];
   show?: number;
 }) {
+  const { tr } = useT();
   const headingId = useId();
   const strip = useRef<HTMLUListElement>(null);
   const [items, setItems] = useState(() => posts.slice(0, show));
@@ -83,7 +85,7 @@ export function ContentCarousel({
               type="button"
               onClick={() => step(-1)}
               disabled={edge.start}
-              aria-label={`${title}: ก่อนหน้า`}
+              aria-label={`${title}: ${tr("ก่อนหน้า", "previous")}`}
               className={cn(roundButton, "disabled:pointer-events-none disabled:opacity-40")}
             >
               <CaretLeftIcon size={20} weight="bold" aria-hidden="true" />
@@ -92,7 +94,7 @@ export function ContentCarousel({
               type="button"
               onClick={() => step(1)}
               disabled={edge.end}
-              aria-label={`${title}: ถัดไป`}
+              aria-label={`${title}: ${tr("ถัดไป", "next")}`}
               className={cn(roundButton, "disabled:pointer-events-none disabled:opacity-40")}
             >
               <CaretRightIcon size={20} weight="bold" aria-hidden="true" />

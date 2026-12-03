@@ -4,6 +4,7 @@ import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { houseVars } from "@/components/tiles";
 import { getCharacter } from "@/lib/data";
 import { productImageUrl } from "@/lib/shop/images";
+import { T } from "@/lib/i18n/client";
 import { kindLabel } from "@/lib/shop/kinds";
 import { formatBaht } from "@/lib/shop/money";
 import type { ProductRow } from "@/lib/shop/types";
@@ -51,7 +52,7 @@ export function ProductCard({
         )}
         {soldOut ? (
           <span className="absolute top-2 left-2 rounded-full bg-ink px-2.5 py-0.5 text-caption font-semibold text-cream">
-            หมด
+            <T th="หมด" en="Sold out" />
           </span>
         ) : null}
       </span>
@@ -62,8 +63,14 @@ export function ProductCard({
         </span>
         {/* One line of tags: a long kind is cut short so every price sits at the same height. */}
         <span className="flex min-w-0 items-center gap-1 text-caption">
-          <span className={pill}>{kindLabel(product.kind)}</span>
-          {product.is_test ? <span className={pill}>ทดสอบ</span> : null}
+          <span className={pill}>
+            <T th={kindLabel(product.kind)} en={kindLabel(product.kind, "en")} />
+          </span>
+          {product.is_test ? (
+            <span className={pill}>
+              <T th="ทดสอบ" en="Test" />
+            </span>
+          ) : null}
           {c ? (
             <span className="shrink-0 rounded-full bg-(--band) px-2 py-0.5 font-bold text-(--house-ink)">
               {c.type}

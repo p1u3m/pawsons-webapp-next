@@ -3,10 +3,14 @@ import { loadSupabaseEnv } from "./env";
 /** Posts on the first page of /contents before "ดูเพิ่ม": one large, four rows and eight boxes. */
 export const PAGE = 13;
 
-/** How many posts there are, read from the public table, so the specs follow the data. */
+/**
+ * How many posts there are, read from the public table, so the specs follow the data. /contents
+ * shows only the site's language, so the count is of Thai posts unless `language` says otherwise.
+ */
 export async function countPosts(
   filter: { category?: string; language?: string; character?: string } = {},
 ) {
+  filter = { language: "th", ...filter };
   const { url, key } = loadSupabaseEnv();
   const params = new URLSearchParams({ select: "id" });
   if (filter.category) params.set("category", `eq.${filter.category}`);
@@ -22,10 +26,14 @@ export async function countPosts(
 
 export const shown = (n: number) => Math.min(n, PAGE);
 
-/** The ids of one character's posts, to check which cards a filter shows (cards carry no name). */
-export async function postIds(character: string) {
+/** The ids of one character's posts in a language, to check which cards a filter shows. */
+export async function postIds(character: string, language = "th") {
   const { url, key } = loadSupabaseEnv();
-  const params = new URLSearchParams({ select: "id", character_type: `eq.${character}` });
+  const params = new URLSearchParams({
+    select: "id",
+    character_type: `eq.${character}`,
+    language: `eq.${language}`,
+  });
   const res = await fetch(`${url}/rest/v1/contents?${params}`, { headers: { apikey: key! } });
   if (!res.ok) throw new Error(`Cannot read the posts: ${res.status}`);
   const rows = (await res.json()) as { id: number }[];

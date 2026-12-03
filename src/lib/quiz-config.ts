@@ -11,11 +11,12 @@
 
 export type Letter = "E" | "I" | "S" | "N" | "T" | "F" | "J" | "P";
 
-export type QuizOption = { label: string; letter: Letter };
+export type QuizOption = { label: string; labelEn: string; letter: Letter };
 
 export type QuizQuestion = {
   id: string;
   text: string;
+  textEn: string;
   /** Always two: the first votes for the first letter of the pair, the second for the other. */
   options: readonly [QuizOption, QuizOption];
 };
@@ -32,57 +33,116 @@ export const QUIZ_QUESTIONS: readonly QuizQuestion[] = [
   {
     id: "free-day",
     text: "วันว่างที่ไม่มีแผน คุณอยากใช้เวลายังไง?",
+    textEn: "A free day with no plans. How would you like to spend it?",
     options: [
-      { label: "ออกไปเจอเพื่อน เติมพลังด้วยบทสนทนา", letter: "E" },
-      { label: "อยู่ในมุมโปรด เติมพลังให้ตัวเอง", letter: "I" },
+      {
+        label: "ออกไปเจอเพื่อน เติมพลังด้วยบทสนทนา",
+        labelEn: "Go out and see friends, recharging through good talk",
+        letter: "E",
+      },
+      {
+        label: "อยู่ในมุมโปรด เติมพลังให้ตัวเอง",
+        labelEn: "Stay in a favourite corner and recharge on my own",
+        letter: "I",
+      },
     ],
   },
   {
     id: "walk",
     text: "เวลาเดินเล่น คุณมักสะดุดตากับอะไร?",
+    textEn: "On a walk, what usually catches your eye?",
     options: [
-      { label: "รายละเอียดเล็ก ๆ ที่อยู่ตรงหน้า", letter: "S" },
-      { label: "จินตนาการว่าเส้นทางนี้จะพาไปไหน", letter: "N" },
+      {
+        label: "รายละเอียดเล็ก ๆ ที่อยู่ตรงหน้า",
+        labelEn: "The small details right in front of me",
+        letter: "S",
+      },
+      {
+        label: "จินตนาการว่าเส้นทางนี้จะพาไปไหน",
+        labelEn: "Imagining where this path might lead",
+        letter: "N",
+      },
     ],
   },
   {
     id: "friend-worry",
     text: "เมื่อเพื่อนมีเรื่องหนักใจ คุณจะ…",
+    textEn: "When a friend has something weighing on them, you…",
     options: [
-      { label: "ช่วยคิดหาวิธีแก้ปัญหาไปด้วยกัน", letter: "T" },
-      { label: "ฟังและอยู่ข้าง ๆ ความรู้สึกของเขา", letter: "F" },
+      {
+        label: "ช่วยคิดหาวิธีแก้ปัญหาไปด้วยกัน",
+        labelEn: "Help them work out a way to fix it together",
+        letter: "T",
+      },
+      {
+        label: "ฟังและอยู่ข้าง ๆ ความรู้สึกของเขา",
+        labelEn: "Listen and stay close to how they feel",
+        letter: "F",
+      },
     ],
   },
   {
     id: "dream-trip",
     text: "ทริปในฝันของคุณน่าจะเป็นแบบไหน?",
+    textEn: "What would your dream trip look like?",
     options: [
-      { label: "มีแผนสบาย ๆ รู้ว่าจะไปไหน", letter: "J" },
-      { label: "ไปตามใจ แล้วพบอะไรใหม่ระหว่างทาง", letter: "P" },
+      {
+        label: "มีแผนสบาย ๆ รู้ว่าจะไปไหน",
+        labelEn: "An easy plan, knowing where I'm going",
+        letter: "J",
+      },
+      {
+        label: "ไปตามใจ แล้วพบอะไรใหม่ระหว่างทาง",
+        labelEn: "Go where I feel like and find new things on the way",
+        letter: "P",
+      },
     ],
   },
   {
     id: "after-long-day",
     text: "หลังจากวันยาว ๆ อะไรช่วยให้คุณรู้สึกดีขึ้น?",
+    textEn: "After a long day, what helps you feel better?",
     options: [
-      { label: "เล่าเรื่องของวันนี้ให้ใครสักคนฟัง", letter: "E" },
-      { label: "ใช้เวลาเงียบ ๆ อยู่กับตัวเอง", letter: "I" },
+      {
+        label: "เล่าเรื่องของวันนี้ให้ใครสักคนฟัง",
+        labelEn: "Telling someone all about my day",
+        letter: "E",
+      },
+      { label: "ใช้เวลาเงียบ ๆ อยู่กับตัวเอง", labelEn: "Some quiet time on my own", letter: "I" },
     ],
   },
   {
     id: "try-new",
     text: "ถ้าจะลองทำอะไรใหม่ คุณชอบเริ่มจาก…",
+    textEn: "When you try something new, you like to start from…",
     options: [
-      { label: "ตัวอย่างที่เห็นภาพและลองทำตามได้", letter: "S" },
-      { label: "ไอเดียและความเป็นไปได้หลาย ๆ แบบ", letter: "N" },
+      {
+        label: "ตัวอย่างที่เห็นภาพและลองทำตามได้",
+        labelEn: "An example I can see and follow",
+        letter: "S",
+      },
+      {
+        label: "ไอเดียและความเป็นไปได้หลาย ๆ แบบ",
+        labelEn: "Ideas and lots of possibilities",
+        letter: "N",
+      },
     ],
   },
   {
     id: "big-choice",
     text: "เวลาต้องเลือกเรื่องสำคัญ คุณให้น้ำหนักกับ…",
+    textEn: "When you make a big choice, you give more weight to…",
     options: [
-      { label: "เหตุผลและสิ่งที่น่าจะได้ผล", letter: "T" },
-      { label: "ความรู้สึกและผลต่อคนรอบตัว", letter: "F" },
+      {
+        label: "เหตุผลและสิ่งที่น่าจะได้ผล",
+        labelEn: "Reasons and what is likely to work",
+        letter: "T",
+      },
+      {
+        label: "ความรู้สึกและผลต่อคนรอบตัว",
+        labelEn: "Feelings and how it affects the people around me",
+        letter: "F",
+      },
     ],
   },
 ];

@@ -18,6 +18,14 @@ export function layoutOf(slug: string, categories: readonly CategoryRow[]): Post
   return categories.find((c) => c.slug === slug)?.layout === "quote" ? "quote" : "situation";
 }
 
+/** The categories' English names, by slug: the database names them in Thai. */
+const CATEGORY_EN: Record<string, string> = { situation: "Stories", quote: "Quotes" };
+
+/** A category's name in English, or its Thai name for a category this list does not know. */
+export function categoryEn(slug: string, label: string): string {
+  return CATEGORY_EN[slug] ?? label;
+}
+
 /** The languages a post can be written in, each named in itself. */
 export const LANGUAGES = [
   { code: "th", label: "ไทย" },

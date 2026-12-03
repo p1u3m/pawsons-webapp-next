@@ -79,7 +79,8 @@ test("home after the quiz: the character greets you and leads on", async ({ page
     "href",
     "/characters/intj",
   );
-  await expect(main.getByRole("link", { name: "แชร์ผล" })).toHaveAttribute("href", "/share/intj");
+  // The corner belongs to the language switch: no share button over the sky.
+  await expect(main.getByRole("link", { name: "แชร์ผล" })).toHaveCount(0);
   await expect(main.getByRole("link", { name: "ทำควิซใหม่" })).toHaveCount(0);
   await expect(main.getByRole("link", { name: "เลื่อนดูวันนี้" })).toHaveAttribute(
     "href",

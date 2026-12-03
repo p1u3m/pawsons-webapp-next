@@ -1,12 +1,15 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { usePathname } from "next/navigation";
 import { FinchNav, type FinchAccount, type FinchTabId } from "@/components/finch/finch-nav";
 import type { MenuItem } from "@/components/finch/finch-menu";
 import { resolveFinchTheme } from "@/components/finch/finch-theme";
 import { avatarUrl, displayName } from "@/lib/auth/display";
 import { useAuth } from "@/lib/auth/use-auth";
+import { usePagePath, useT } from "@/lib/i18n/client";
+import type { Translate } from "@/lib/i18n/lang";
+import { LangSwitch } from "@/components/lang-switch";
+import { floatingSpot } from "@/components/finch/finch-shared";
 import { isAdminPath } from "./hide-on-admin";
 
 const HREFS: Record<FinchTabId, string> = {
@@ -19,14 +22,39 @@ const HREFS: Record<FinchTabId, string> = {
 };
 
 /** The member's own places, as an even 2 x 2 (the quiz has its own banner in the menu). */
-const TILES: MenuItem[] = [
-  { label: "สมุดสะสม", hint: "ของจากเพื่อนทุกตัว", href: "/collectibles", emoji: "books" },
-  { label: "ออเดอร์ของฉัน", hint: "ของที่สั่งไว้", href: "/shop/orders", emoji: "package" },
-  { label: "ตะกร้า", hint: "ของที่รอจ่าย", href: "/shop/cart", emoji: "shopping_cart" },
-  { label: "ของแต่งห้อง", hint: "แลกด้วยเหรียญ", href: "/shop/coins", emoji: "sparkles" },
+const tiles = (tr: Translate): MenuItem[] => [
+  {
+    label: tr("สมุดสะสม", "Collection book"),
+    hint: tr("ของจากเพื่อนทุกตัว", "Gifts from every friend"),
+    href: "/collectibles",
+    emoji: "books",
+  },
+  {
+    label: tr("ออเดอร์ของฉัน", "My orders"),
+    hint: tr("ของที่สั่งไว้", "What you ordered"),
+    href: "/shop/orders",
+    emoji: "package",
+  },
+  {
+    label: tr("ตะกร้า", "Cart"),
+    hint: tr("ของที่รอจ่าย", "Waiting to be paid"),
+    href: "/shop/cart",
+    emoji: "shopping_cart",
+  },
+  {
+    label: tr("ของแต่งห้อง", "Room decor"),
+    hint: tr("แลกด้วยเหรียญ", "Trade for coins"),
+    href: "/shop/coins",
+    emoji: "sparkles",
+  },
 ];
 
-const MORE: MenuItem[] = [{ label: "ดูผลตัวอย่าง", href: "/results/infp", emoji: "envelope" }];
+const more = (tr: Translate, isAdmin: boolean): MenuItem[] => [
+  { label: tr("ดูผลตัวอย่าง", "See a sample result"), href: "/results/infp", emoji: "envelope" },
+  ...(isAdmin
+    ? [{ label: tr("จัดการเว็บ", "Manage site"), href: "/admin", emoji: "gear" as const }]
+    : []),
+];
 
 /**
  * The frame of every public page: the Finch-style navigation and a page colour that follows the
@@ -36,8 +64,9 @@ const MORE: MenuItem[] = [{ label: "ดูผลตัวอย่าง", href:
  * /admin keeps its own frame.
  */
 export function SiteShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const auth = useAuth();
+  const { lang, tr } = useT();
   if (isAdminPath(pathname)) return <>{children}</>;
 
   const t = resolveFinchTheme(pathname);
@@ -55,7 +84,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const account: FinchAccount = auth.loading
     ? { state: "loading" }
     : auth.user
-      ? { state: "in", name: displayName(auth.user), picture: avatarUrl(auth.user) }
+      ? { state: "in", name: displayName(auth.user, lang), picture: avatarUrl(auth.user) }
       : { state: "out" };
 
   return (
@@ -64,17 +93,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
       className="finch-site min-h-dvh bg-(--finch-page) pt-16 transition-colors duration-300 motion-reduce:transition-none md:pt-24"
     >
       {children}
+      {/* The language switch floats in the top right corner of every public page. */}
+      <LangSwitch className={floatingSpot.lang} />
       <FinchNav
         active={t.tab}
         account={account}
         theme={{ bar: t.bar, page: t.page }}
         hrefs={HREFS}
-        menu={{
-          tiles: TILES,
-          more: auth.isAdmin
-            ? [...MORE, { label: "จัดการเว็บ", href: "/admin", emoji: "gear" }]
-            : MORE,
-        }}
+        menu={{ tiles: tiles(tr), more: more(tr, auth.isAdmin) }}
       />
     </div>
   );
