@@ -57,7 +57,7 @@ export function SortButton<K extends string>({
   icon?: ReactNode;
   className?: string;
 }) {
-  const { tr } = useT();
+  const { lang, tr } = useT();
   title ??= tr("เรียงตาม", "Sort by");
   prefix ??= tr("เรียง:", "Sort:");
   const sheet = useRef<HTMLDialogElement>(null);
@@ -100,7 +100,13 @@ export function SortButton<K extends string>({
               className="shrink-0 text-(--finch-bar)"
             />
           )}
-          {prefix ? <span className="shrink-0 text-ink-muted">{prefix}</span> : null}
+          {/* English words run longer than Thai: on a phone the icon stands for the word, so
+              the pills stay on one row (the accessible name still says it in full). */}
+          {prefix ? (
+            <span className={cn("shrink-0 text-ink-muted", lang === "en" && "max-sm:hidden")}>
+              {prefix}
+            </span>
+          ) : null}
           <span className="truncate font-bold">{current.label}</span>
           <CaretDownIcon
             size={14}
