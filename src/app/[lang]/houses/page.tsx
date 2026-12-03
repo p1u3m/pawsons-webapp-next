@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowDownIcon, ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { characterHref, FriendFace } from "@/components/character-ui";
 import { pageTitle } from "@/components/layout/page-layout";
 import { HOUSE_THEMES } from "@/components/finch/finch-shared";
-import { BannerCard, kitButton, themeVars } from "@/components/kit/kit";
+import { kitButton } from "@/components/kit/kit";
 import { HouseTile, houseVars } from "@/components/tiles";
 import { characters, houses, houseEmblemSrc, houseSigilSrc, houseText } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
@@ -26,40 +26,42 @@ export default async function Page() {
             {tr("สี่บ้าน สี่แบบของความสบายใจ", "Four houses, four kinds of comfort.")}
           </p>
         </header>
-        {/* One banner per house on its own pattern, its sigil in the corner. */}
-        <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
-          {houses.map((house) => (
-            <li key={house.id} style={themeVars(house.id)}>
-              <BannerCard
-                pattern={house}
-                eyebrow={house.name}
-                title={houseText(house, lang).title}
-                titleId={`banner-${house.id}`}
-                action={
-                  // Just an arrow: down to this house's section on the page.
+        {/* Four buttons, two by two on a phone: each jumps down to its house's section. */}
+        <nav aria-label={tr("ไปที่บ้าน", "Go to a house")}>
+          <ul className="mx-auto grid max-w-[880px] grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+            {houses.map((house) => {
+              const theme = HOUSE_THEMES[house.id];
+              return (
+                <li key={house.id} className="min-w-0">
+                  {/* The same card as a friend on /characters: white, the sigil on the soft house tint. */}
                   <a
                     href={`#${house.id}`}
                     aria-label={tr(`เลื่อนไปที่บ้าน ${house.name}`, `Scroll to ${house.name}`)}
-                    className={cn(kitButton({ size: "sm" }), "size-11 px-0")}
+                    className="finch-press grid h-full grid-cols-[minmax(0,1fr)] content-start overflow-hidden rounded-(--finch-r-tile) bg-white text-ink shadow-(--finch-ledge-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   >
-                    <ArrowDownIcon size={20} weight="bold" aria-hidden />
+                    <span
+                      style={{ backgroundColor: theme.soft }}
+                      className="grid aspect-[5/4] grid-cols-[minmax(0,1fr)] place-items-center"
+                    >
+                      <Image
+                        src={houseSigilSrc(house)}
+                        alt=""
+                        width={176}
+                        height={176}
+                        className="size-[80%] object-contain"
+                      />
+                    </span>
+                    <span className="grid p-3 text-center">
+                      <span lang="en" className="text-body leading-tight font-bold md:text-lead">
+                        {house.name}
+                      </span>
+                    </span>
                   </a>
-                }
-                art={
-                  <Image
-                    src={houseSigilSrc(house)}
-                    alt=""
-                    width={176}
-                    height={176}
-                    // Larger than its corner: the banner's right and bottom edges cut it a little.
-                    className="h-auto w-full -translate-x-[12%] -translate-y-[18%] scale-150"
-                  />
-                }
-                className="h-full"
-              />
-            </li>
-          ))}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       </section>
 
       {houses.map((house) => {
