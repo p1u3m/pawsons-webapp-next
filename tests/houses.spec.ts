@@ -8,26 +8,28 @@ test("/houses shows four houses with their four members", async ({ page }) => {
   for (const section of await sections.all()) {
     await expect(section.locator('a[href^="/characters/"]')).toHaveCount(4);
   }
-  // The patterns are on the four banners at the top only.
-  await expect(page.locator(".pattern-tile")).toHaveCount(4);
+  // No patterned banners at the top any more: four plain buttons.
+  await expect(page.locator(".pattern-tile")).toHaveCount(0);
 });
 
-test("/houses opens on one banner per house, each with its sigil and an arrow to its section", async ({
+test("/houses opens on four buttons, two by two on a phone, each a sigil and a jump to its section", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/houses");
-  for (const id of ["lavender", "clover", "forget-me-not", "dandelion"]) {
-    const banner = page.locator(`section[aria-labelledby="banner-${id}"]`);
-    await expect(banner).toBeVisible();
-    await expect(banner.locator(`img[src*="sigils"]`)).toHaveCount(1);
-    await expect(banner.getByRole("link")).toHaveAttribute("href", `#${id}`);
-    // No line under the title any more ("เพื่อน 4 ตัวในบ้านนี้").
-    await expect(banner.getByText(/ตัวในบ้านนี้/)).toHaveCount(0);
+  const nav = page.getByRole("navigation", { name: "ไปที่บ้าน" });
+  const ids = ["lavender", "clover", "forget-me-not", "dandelion"];
+  const boxes = [];
+  for (const id of ids) {
+    const link = nav.locator(`a[href="#${id}"]`);
+    await expect(link).toBeVisible();
+    await expect(link.locator(`img[src*="sigils"]`)).toHaveCount(1);
+    boxes.push((await link.boundingBox())!);
   }
-  await page
-    .locator('section[aria-labelledby="banner-dandelion"]')
-    .getByRole("link", { name: "เลื่อนไปที่บ้าน Dandelion" })
-    .click();
+  // Two by two: the first two share a row, the third starts the next.
+  expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(2);
+  expect(boxes[2].y).toBeGreaterThan(boxes[0].y + boxes[0].height - 1);
+  await nav.getByRole("link", { name: "เลื่อนไปที่บ้าน Dandelion" }).click();
   await expect(page).toHaveURL(/#dandelion$/);
   await expect(page.locator("main section#dandelion")).toBeInViewport();
 });
