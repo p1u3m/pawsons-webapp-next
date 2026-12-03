@@ -98,23 +98,33 @@ test("displayName and avatarUrl cope with Google accounts that share little", ()
   expect(avatarUrl({})).toBeNull();
 });
 
-test("signed out: the account tab leads to a page with the sign-in link, on phones and desktop", async ({
+test("signed out: the account tab goes to the sign-in page on a computer and opens a sign-in sheet on a phone", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/contents");
   const desk = page.getByRole("navigation", { name: "Main Navigation" });
+  // A computer goes to the sign-in page.
   await desk.getByRole("link", { name: "ล็อกอิน" }).click();
   await expect(page).toHaveURL(/\/account$/);
-  const signIn = page.getByRole("link", { name: "เข้าสู่ระบบ" });
-  await expect(signIn).toHaveAttribute("href", "/auth/google?next=%2Faccount");
+  await expect(page.getByRole("link", { name: "เข้าสู่ระบบด้วย Google" })).toHaveAttribute(
+    "href",
+    "/auth/google?next=%2Faccount",
+  );
+
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/houses");
   const bottomNav = page.getByRole("navigation", { name: "Mobile Bottom Navigation" });
-  await expect(bottomNav.getByRole("link", { name: "ล็อกอิน" })).toHaveAttribute(
-    "href",
-    "/account",
-  );
+  const tab = bottomNav.getByRole("link", { name: "ล็อกอิน" });
+  await expect(tab).toHaveAttribute("href", "/account");
+  await tab.click();
+  await expect(page).toHaveURL(/\/houses$/);
+  await expect(
+    bottomNav
+      .getByRole("dialog", { name: "ยินดีต้อนรับ" })
+      .getByRole("link", { name: "เข้าสู่ระบบด้วย Google" }),
+  ).toHaveAttribute("href", "/auth/google?next=%2Fhouses");
+  await page.keyboard.press("Escape");
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );

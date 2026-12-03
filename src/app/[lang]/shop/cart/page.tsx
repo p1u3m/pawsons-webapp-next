@@ -13,8 +13,6 @@ export default async function CartPage() {
     <Page className="md:gap-8">
       <PageHeader
         before={<BackButton href="/shop" label={tr("กลับไปร้านค้า", "Back to the shop")} />}
-        eyebrow={tr("ร้านค้า", "Shop")}
-        emoji="shopping_cart"
         title={tr("ตะกร้าของคุณ", "Your cart")}
       />
       <CartView />

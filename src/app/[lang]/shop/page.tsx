@@ -20,8 +20,6 @@ export default async function ShopPage() {
     <Page className="md:gap-8">
       <FloatingShopLinks />
       <PageHeader
-        eyebrow={tr("ร้านค้า", "Shop")}
-        emoji="wrapped_gift"
         title={tr("ของจากเพื่อน ๆ", "Things from the friends")}
         lead={tr(
           "สติ๊กเกอร์และโปสการ์ดตัวเล็ก ๆ ไว้แต่งสมุดหรือส่งความคิดถึง ส่งฟรีทุกออเดอร์",

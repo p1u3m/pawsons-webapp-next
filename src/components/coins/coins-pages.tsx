@@ -42,8 +42,6 @@ function PageBar({ title, lead, left }: { title: string; lead?: string; left: Re
   const { tr } = useT();
   return (
     <PageHeader
-      eyebrow={tr("เหรียญ", "Coins")}
-      emoji="sparkles"
       title={title}
       lead={lead}
       actions={

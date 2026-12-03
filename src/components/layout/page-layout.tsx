@@ -1,5 +1,4 @@
 import type { ComponentProps, ReactNode } from "react";
-import { FluentEmoji, type FluentEmojiName } from "@/components/finch/fluent-emoji";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,35 +22,21 @@ export function Page({
   );
 }
 
-/** The small label above a page title: which part of the site this is. */
-export function Eyebrow({ emoji, children }: { emoji?: FluentEmojiName; children: ReactNode }) {
-  return (
-    <p className="mb-1 inline-flex min-h-9 items-center gap-2 rounded-full bg-white/70 py-1.5 pr-4 pl-3 text-body-sm font-bold text-(--finch-bar)">
-      {emoji ? <FluentEmoji name={emoji} size={20} outline={false} /> : null}
-      {children}
-    </p>
-  );
-}
-
 /** The h1 size every page title uses. */
 export const pageTitle =
   "text-[clamp(30px,4vw,44px)] leading-[1.15] font-bold tracking-tight text-balance text-ink";
 
 /**
- * The top of a page: a small label with an emoji, the title, one line under it, and the page's
- * own controls (filters, buttons) on the right on a computer, under the text on a phone.
+ * The top of a page: the title, one line under it, and the page's own controls (filters, buttons)
+ * on the right on a computer, under the text on a phone.
  */
 export function PageHeader({
-  eyebrow,
-  emoji,
   title,
   lead,
   actions,
   before,
   className,
 }: {
-  eyebrow?: ReactNode;
-  emoji?: FluentEmojiName;
   title: ReactNode;
   lead?: ReactNode;
   actions?: ReactNode;
@@ -68,7 +53,6 @@ export function PageHeader({
     >
       {before ? <div className="md:col-span-2">{before}</div> : null}
       <div className="grid min-w-0 justify-items-start gap-2">
-        {eyebrow ? <Eyebrow emoji={emoji}>{eyebrow}</Eyebrow> : null}
         <h1 className={pageTitle}>{title}</h1>
         {lead ? <p className="max-w-[52ch] text-body text-ink-muted">{lead}</p> : null}
       </div>

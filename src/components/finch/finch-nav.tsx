@@ -9,6 +9,7 @@ import { FinchStrokeDefs, FluentEmoji, type FluentEmojiName } from "./fluent-emo
 import { FinchMenu, FinchMenuButton, type MenuItem } from "./finch-menu";
 import { FINCH_THEMES, FinchFab, floatingSpot, type FinchTabId } from "./finch-shared";
 import { ShopDropdown, ShopSheet } from "./shop-picker";
+import { SignInSheet } from "./sign-in-picker";
 
 export { FINCH_THEMES, FinchFab, type FinchTabId };
 
@@ -100,10 +101,13 @@ function TabItem({
   href,
 }: {
   href: string;
-  /** The shop tab opens a window with the two shops instead of going straight to /shop. */
+  /**
+   * The shop tab opens a window with the two shops instead of going straight to /shop; signed
+   * out, the account tab of the phone bar opens the sign-in sheet instead of going to /account.
+   */
   onOpenShop?: () => void;
   shopOpen?: boolean;
-  /** Any other tab: closes the shop picker, also when it leads to the page already open. */
+  /** Any other tab: closes an open picker, also when it leads to the page already open. */
   onNavigate?: () => void;
   tab: FinchTab;
   active: boolean;
@@ -185,10 +189,23 @@ export function FinchNav({
   const [menuOpen, setMenuOpen] = useState(false);
   // The picker belongs to the page it was opened on, so going to any other page closes it.
   const pathname = usePagePath();
-  const [shopOpenOn, setShopOpenOn] = useState<string | null>(null);
-  const shopOpen = shopOpenOn === pathname;
-  const toggleShop = () => setShopOpenOn((on) => (on === pathname ? null : pathname));
-  const closeShop = useCallback(() => setShopOpenOn(null), []);
+  const [picker, setPicker] = useState<{ kind: "shop" | "signIn"; on: string } | null>(null);
+  const openKind = picker?.on === pathname ? picker.kind : null;
+  const shopOpen = openKind === "shop";
+  const signInOpen = openKind === "signIn";
+  const toggle = (kind: "shop" | "signIn") =>
+    setPicker((p) => (p?.on === pathname && p.kind === kind ? null : { kind, on: pathname }));
+  const closeShop = useCallback(() => setPicker(null), []);
+  // Signed out, the account tab of the phone bar opens the sign-in sheet (like the shop tab);
+  // the top bar on a computer still goes to the /account page.
+  const opensPicker = (id: FinchTabId) =>
+    id === "shop"
+      ? () => toggle("shop")
+      : id === "account" && account.state === "out"
+        ? () => toggle("signIn")
+        : undefined;
+  const isOpen = (id: FinchTabId) =>
+    (id === "shop" && shopOpen) || (id === "account" && signInOpen);
   const theme = themeProp ?? FINCH_THEMES[active];
   const style = { "--finch-bar": theme.bar } as CSSProperties;
   const items = FINCH_TABS.map((tab) => (
@@ -200,8 +217,8 @@ export function FinchNav({
         layout="stack"
         href={hrefs?.[tab.id] ?? tab.href}
         onSelect={onSelect}
-        onOpenShop={tab.id === "shop" ? toggleShop : undefined}
-        shopOpen={tab.id === "shop" && shopOpen}
+        onOpenShop={opensPicker(tab.id)}
+        shopOpen={isOpen(tab.id)}
         onNavigate={closeShop}
       />
     </li>
@@ -215,7 +232,7 @@ export function FinchNav({
         layout="row"
         href={hrefs?.[tab.id] ?? tab.href}
         onSelect={onSelect}
-        onOpenShop={tab.id === "shop" ? toggleShop : undefined}
+        onOpenShop={tab.id === "shop" ? opensPicker("shop") : undefined}
         shopOpen={tab.id === "shop" && shopOpen}
         onNavigate={closeShop}
       />
@@ -226,8 +243,8 @@ export function FinchNav({
   return (
     <>
       <FinchStrokeDefs />
-      {shopOpen ? (
-        // Dims the page on phones (clear on desktop); a tap outside closes the shop picker.
+      {openKind ? (
+        // Dims the page on phones (clear on desktop); a tap outside closes the picker.
         <button
           type="button"
           tabIndex={-1}
@@ -242,10 +259,11 @@ export function FinchNav({
         className={cn(
           "finch-bar fixed inset-x-0 bottom-0 z-50 bg-(--finch-bar) px-2 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden",
           // Open, the shop sheet grows out of the bar: one shape with the sheet's rounded top.
-          shopOpen ? "" : "rounded-t-[28px] shadow-[0_-4px_16px_rgb(0_0_0/0.16)]",
+          openKind ? "" : "rounded-t-[28px] shadow-[0_-4px_16px_rgb(0_0_0/0.16)]",
         )}
       >
         {shopOpen ? <ShopSheet onClose={closeShop} /> : null}
+        {signInOpen ? <SignInSheet onClose={closeShop} /> : null}
         <ul className="flex items-stretch">{items}</ul>
       </nav>
       <FinchMenuButton
