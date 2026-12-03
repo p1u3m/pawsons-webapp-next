@@ -26,13 +26,16 @@ export function saveQuizResult(type: string, at = Date.now()): void {
   if (!TYPE.test(type)) return;
   try {
     window.localStorage.setItem(QUIZ_RESULT_KEY, JSON.stringify({ type, at }));
+    // The boot script only runs on a full page load; keep the mark in step for the next visit to
+    // the home page within this one.
+    document.documentElement.dataset.room = type;
   } catch {
     // The room is a bonus; the quiz result page still works without it.
   }
 }
 
 /**
- * Runs before the home page paints (an inline script), so a returning player never sees the quiz
+ * Runs before the first paint of any page (an inline script in the root layout's <head>), so a returning player never sees the quiz
  * hero flash before their room: it marks <html data-room> and the CSS in globals.css hides the hero.
  */
 export const ROOM_BOOT_SCRIPT = `try{var v=JSON.parse(localStorage.getItem(${JSON.stringify(

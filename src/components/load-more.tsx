@@ -10,14 +10,17 @@ export function LoadMore({
   noun,
   hasMore,
   onMore,
+  firstPage = PAGE_SIZE,
 }: {
   count: number;
   total: number;
   noun: string;
   hasMore: boolean;
   onMore: () => void;
+  /** How many the first page shows; a list that fits in it needs no count and no button. */
+  firstPage?: number;
 }) {
-  if (total <= PAGE_SIZE) return null;
+  if (total <= firstPage) return null;
   return (
     <div className="grid justify-items-center gap-3">
       <p aria-live="polite" data-testid="load-more-count" className="text-body-sm text-ink-muted">

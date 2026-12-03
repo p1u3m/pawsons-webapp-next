@@ -1,16 +1,19 @@
+import { Page, PageHeader } from "@/components/layout/page-layout";
 import { BackButton } from "@/components/paper-ui";
 import { CartView } from "@/components/shop/cart-view";
 
 export const metadata = { title: "ตะกร้า" };
 
-export default function Page() {
+export default function CartPage() {
   return (
-    <div className="wrap grid gap-6 pt-6 pb-16 md:gap-8 md:pt-10">
-      <div className="grid gap-4">
-        <BackButton href="/shop" label="กลับไปร้านค้า" />
-        <h1 className="text-[clamp(32px,4.2vw,44px)]">ตะกร้าของคุณ</h1>
-      </div>
+    <Page className="md:gap-8">
+      <PageHeader
+        before={<BackButton href="/shop" label="กลับไปร้านค้า" />}
+        eyebrow="ร้านค้า"
+        emoji="shopping_cart"
+        title="ตะกร้าของคุณ"
+      />
       <CartView />
-    </div>
+    </Page>
   );
 }

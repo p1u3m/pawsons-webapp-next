@@ -119,6 +119,7 @@ export function BannerCard({
   art,
   pattern,
   titleId,
+  bigArt = false,
   className,
 }: {
   eyebrow?: string;
@@ -130,6 +131,8 @@ export function BannerCard({
   art?: ReactNode;
   /** Show this house's pattern instead of the solid colour. */
   pattern?: House;
+  /** A banner with no line of text: the character stays large on a narrow banner too, beside the title. */
+  bigArt?: boolean;
   className?: string;
 }) {
   return (
@@ -144,9 +147,10 @@ export function BannerCard({
         className,
       )}
     >
-      {/* Wide: the character stands at the right of the whole banner. Narrow: it sits small at the
-          top right beside the title, and the text below keeps the full width. */}
-      <div className={cn("p-5", art && "@sm:pr-32 @2xl:pr-44")}>
+      {/* The character stands in the bottom right corner, cut by the edge. Wide: large, with the
+          text kept clear of it. Narrow (a phone, the menu): smaller, beside the button and under
+          the text, so the text keeps the full width. */}
+      <div className={cn("p-5", art && (bigArt ? "pr-32" : "@sm:pr-32"), art && "@2xl:pr-44")}>
         {eyebrow ? (
           <p
             className={cn(
@@ -162,7 +166,6 @@ export function BannerCard({
           className={cn(
             "text-lead leading-tight font-bold text-balance @sm:text-title",
             pattern ? "text-ink" : "text-white",
-            art && "pr-14 @sm:pr-0",
           )}
         >
           {title}
@@ -177,7 +180,10 @@ export function BannerCard({
       {art ? (
         <div
           aria-hidden
-          className="absolute top-2 right-1 -z-10 w-16 @sm:top-auto @sm:-right-3 @sm:-bottom-4 @sm:w-32 @2xl:w-44"
+          className={cn(
+            "absolute -right-2 -bottom-3 -z-10 w-22 @sm:-right-3 @sm:-bottom-4 @sm:w-32 @2xl:w-44",
+            bigArt && "-right-3 -bottom-4 w-32",
+          )}
         >
           {art}
         </div>

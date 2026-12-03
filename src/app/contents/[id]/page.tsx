@@ -7,6 +7,7 @@ import { LanguageTag } from "@/components/content-card";
 import { ContentRelated } from "@/components/content-related";
 import { BackButton } from "@/components/paper-ui";
 import { PicturePlaceholder } from "@/components/picture-placeholder";
+import { PostActions } from "@/components/post-actions";
 import {
   getCategories,
   getContent,
@@ -120,6 +121,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <span className="text-ink-muted">{c.type}</span>
             </Link>
           ) : null}
+          <PostActions contentId={post.id} title={post.title} initialLikes={post.like_count} />
         </div>
       </article>
       <ContentRelated

@@ -1,47 +1,65 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+import type { CSSProperties } from "react";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { characterHref, FriendFace } from "@/components/character-ui";
-import { ChipLink } from "@/components/paper-ui";
+import { pageTitle } from "@/components/layout/page-layout";
+import { HOUSE_THEMES } from "@/components/finch/finch-shared";
+import { kitButton } from "@/components/kit/kit";
 import { HouseTile, houseVars } from "@/components/tiles";
 import { characters, houses, houseEmblemSrc, houseSigilSrc } from "@/lib/data";
+import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Four houses" };
 
 export default function Page() {
   return (
-    <div className="grid gap-3 pt-6 pb-16 md:gap-4 md:pt-10">
-      <section className="wrap grid gap-5 py-4 text-center md:py-8" aria-labelledby="houses-title">
-        <h1 id="houses-title" className="text-heading md:text-[clamp(40px,4vw,56px)]">
-          บ้านไหนที่เป็นคุณ
-        </h1>
-        <nav
-          aria-label="เลือกบ้าน"
-          className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-4 md:gap-4"
-        >
-          {houses.map((house) => (
-            <Link
-              key={house.id}
-              href={`#${house.id}`}
-              className="group mx-auto flex min-h-11 flex-col items-center gap-3 text-ink"
-            >
-              <span
-                data-sigil-circle
-                className="grid size-24 place-items-center rounded-full bg-cream press-card [--depth:3px]"
+    <div className="page-top grid gap-3 pb-16 md:gap-4 md:pb-20">
+      <section className="wrap grid gap-8 pb-6 md:pb-10" aria-labelledby="houses-title">
+        <header className="grid justify-items-center gap-2 text-center">
+          <h1 id="houses-title" className={pageTitle}>
+            บ้านไหนที่เป็นคุณ
+          </h1>
+          <p className="max-w-[48ch] text-body text-ink-muted">
+            สี่บ้าน สี่แบบของความสบายใจ แตะที่บ้านเพื่อเลื่อนไปรู้จักกัน
+          </p>
+        </header>
+        <nav aria-label="เลือกบ้าน" className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {houses.map((house) => {
+            const t = HOUSE_THEMES[house.id];
+            return (
+              <Link
+                key={house.id}
+                href={`#${house.id}`}
+                data-house-card
+                className="finch-press grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] overflow-hidden rounded-(--finch-r-tile) bg-white text-ink shadow-(--finch-ledge-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
-                <Image
-                  src={houseSigilSrc(house)}
-                  alt=""
-                  width={64}
-                  height={64}
-                  className="h-auto w-14"
-                />
-              </span>
-              <span lang="en" className="text-body font-bold">
-                {house.name}
-              </span>
-            </Link>
-          ))}
+                {/* Like the friend cards: the sigil on the house's soft colour, the words on white. */}
+                <span
+                  style={{ backgroundColor: t.soft }}
+                  className="grid aspect-[5/4] place-items-center"
+                >
+                  <Image
+                    src={houseSigilSrc(house)}
+                    alt=""
+                    width={96}
+                    height={96}
+                    className="size-[65%]"
+                  />
+                </span>
+                <span className="grid content-start gap-1 p-3">
+                  <span
+                    lang="en"
+                    style={{ color: t.bar }}
+                    className="truncate text-body leading-tight font-bold xs:text-lead"
+                  >
+                    {house.name}
+                  </span>
+                  <span className="text-caption text-ink-muted">{house.thai}</span>
+                </span>
+              </Link>
+            );
+          })}
         </nav>
       </section>
 
@@ -51,9 +69,16 @@ export default function Page() {
           <HouseTile
             key={house.id}
             id={house.id}
-            style={houseVars(house)}
+            // The site's house theme, as on /characters: the panel colour with dark ink on it.
+            style={
+              {
+                ...houseVars(house),
+                "--band": HOUSE_THEMES[house.id].page,
+                "--house-ink": "var(--color-ink)",
+              } as CSSProperties
+            }
             aria-labelledby={`house-${house.id}`}
-            className="focus-ink scroll-mt-24 [--focus-ring:var(--house-ink)]"
+            className="focus-ink scroll-mt-24 rounded-(--finch-r-card) shadow-(--finch-ledge-sm) [--focus-ring:var(--house-ink)]"
           >
             <div className="grid items-center gap-6 md:grid-cols-[0.8fr_1.2fr] md:gap-12">
               <Image
@@ -85,10 +110,15 @@ export default function Page() {
                   “{house.motto}”
                 </p>
                 <p className="max-w-[42ch] text-body">{house.description}</p>
-                <ChipLink href={`/houses/${house.id}`}>
-                  รู้จักบ้าน {house.name}
-                  <ArrowUpRightIcon size={16} aria-hidden="true" />
-                </ChipLink>
+                {/* A solid button in the house's own colour: the one thing to do in this block. */}
+                <Link
+                  href={`/houses/${house.id}`}
+                  style={{ "--finch-bar": HOUSE_THEMES[house.id].bar } as CSSProperties}
+                  className={cn(kitButton(), "mt-1")}
+                >
+                  รู้จักบ้าน <span lang="en">{house.name}</span>
+                  <ArrowRightIcon size={18} weight="bold" aria-hidden="true" />
+                </Link>
                 <ul
                   aria-label={`สมาชิกบ้าน ${house.name}`}
                   className="mt-2 grid w-full max-w-[360px] grid-cols-4 gap-2"

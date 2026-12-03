@@ -95,6 +95,7 @@ export type Database = {
           kind: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           character_type: string;
           content_id?: number | null;
@@ -142,6 +143,7 @@ export type Database = {
           rule_value: number | null;
           slot: number;
         };
+        ComputedFields: never;
         Insert: {
           character_type: string;
           description?: string | null;
@@ -166,6 +168,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      content_bookmarks: {
+        Row: {
+          content_id: number;
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_id: number;
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          content_id?: number;
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "content_bookmarks_content_id_fkey";
+            columns: ["content_id"];
+            isOneToOne: false;
+            referencedRelation: "contents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "content_bookmarks_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       content_categories: {
         Row: {
           label: string;
@@ -173,6 +209,7 @@ export type Database = {
           slug: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           label: string;
           layout?: string;
@@ -187,6 +224,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      content_likes: {
+        Row: {
+          content_id: number;
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_id: number;
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          content_id?: number;
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "content_likes_content_id_fkey";
+            columns: ["content_id"];
+            isOneToOne: false;
+            referencedRelation: "contents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "content_likes_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       contents: {
         Row: {
           body_1: string | null;
@@ -197,10 +268,12 @@ export type Database = {
           created_at: string;
           id: number;
           language: string;
+          like_count: number;
           quote_author: string | null;
           situation_no: number | null;
           title: string;
         };
+        ComputedFields: never;
         Insert: {
           body_1?: string | null;
           body_2?: string | null;
@@ -210,6 +283,7 @@ export type Database = {
           created_at?: string;
           id?: number;
           language?: string;
+          like_count?: number;
           quote_author?: string | null;
           situation_no?: number | null;
           title: string;
@@ -223,6 +297,7 @@ export type Database = {
           created_at?: string;
           id?: number;
           language?: string;
+          like_count?: number;
           quote_author?: string | null;
           situation_no?: number | null;
           title?: string;
@@ -249,6 +324,7 @@ export type Database = {
           used_count: number;
           value: number;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           code: string;
@@ -279,6 +355,7 @@ export type Database = {
           earned_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           collectible_id: string;
           earned_at?: string;
@@ -307,10 +384,25 @@ export type Database = {
         ];
       };
       member_items: {
-        Row: { bought_at: string; item_id: string; placed: boolean; user_id: string };
+        Row: {
+          bought_at: string;
+          item_id: string;
+          placed: boolean;
+          user_id: string;
+        };
         ComputedFields: never;
-        Insert: { bought_at?: string; item_id: string; placed?: boolean; user_id: string };
-        Update: { bought_at?: string; item_id?: string; placed?: boolean; user_id?: string };
+        Insert: {
+          bought_at?: string;
+          item_id: string;
+          placed?: boolean;
+          user_id: string;
+        };
+        Update: {
+          bought_at?: string;
+          item_id?: string;
+          placed?: boolean;
+          user_id?: string;
+        };
         Relationships: [
           {
             foreignKeyName: "member_items_item_id_fkey";
@@ -337,6 +429,7 @@ export type Database = {
           role: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           avatar_url?: string | null;
           created_at?: string;
@@ -363,6 +456,7 @@ export type Database = {
           kind: string;
           order_id: string;
         };
+        ComputedFields: never;
         Insert: {
           actor?: string;
           created_at?: string;
@@ -396,6 +490,7 @@ export type Database = {
           title: string;
           unit_price_satang: number;
         };
+        ComputedFields: never;
         Insert: {
           id?: never;
           order_id: string;
@@ -451,6 +546,7 @@ export type Database = {
           updated_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           carrier?: string | null;
           created_at?: string;
@@ -532,6 +628,7 @@ export type Database = {
           product_slug: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: never;
@@ -572,6 +669,7 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           character_type?: string | null;
@@ -623,7 +721,7 @@ export type Database = {
           total_count: number;
         }[];
       };
-      admin_overview: { Args: never; Returns: Json };
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_refund_order: {
         Args: {
           p_amount: number;
@@ -642,14 +740,29 @@ export type Database = {
         Args: { p_carrier: string; p_order_id: string; p_tracking: string };
         Returns: undefined;
       };
-      coin_buy: { Args: { item: string }; Returns: { balance: number }[] };
+      coin_buy: {
+        Args: { item: string };
+        Returns: {
+          balance: number;
+        }[];
+      };
       coin_checkin: {
         Args: Record<PropertyKey, never>;
-        Returns: { added: number; balance: number; bonus: number; streak: number }[];
+        Returns: {
+          added: number;
+          balance: number;
+          bonus: number;
+          streak: number;
+        }[];
       };
       coin_status: {
         Args: Record<PropertyKey, never>;
-        Returns: { balance: number; checked_today: boolean; streak: number; week: string[] }[];
+        Returns: {
+          balance: number;
+          checked_today: boolean;
+          streak: number;
+          week: string[];
+        }[];
       };
       collect_record: {
         Args: { character_type?: string; content_id?: number; kind: string };
@@ -672,7 +785,7 @@ export type Database = {
         };
       };
       collect_sync: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           collectible_id: string;
           current: number;
@@ -689,7 +802,7 @@ export type Database = {
         Args: { p_order_id: string; p_session_id: string };
         Returns: boolean;
       };
-      shop_is_live: { Args: never; Returns: boolean };
+      shop_is_live: { Args: Record<PropertyKey, never>; Returns: boolean };
       shop_mark_paid: {
         Args: {
           p_address?: Json;

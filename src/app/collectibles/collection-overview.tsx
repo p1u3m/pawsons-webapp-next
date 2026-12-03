@@ -3,6 +3,7 @@
 import { BookError, SignInCard, SLOTS_PER_BOOK, countEarned } from "@/components/collect/book";
 import { counterPill } from "@/components/collect/book-styles";
 import { Chibi, FinchCard, FinchLinkCard } from "@/components/finch/finch-ui";
+import { ProgressBar } from "@/components/kit/kit";
 import { houseVars } from "@/components/tiles";
 import { LoadingStatus } from "@/components/states";
 import { useCollection } from "@/lib/collect/use-collection";
@@ -52,22 +53,25 @@ export function CollectionOverview() {
 
   if (guest) {
     return (
-      <>
+      <div className="grid grid-cols-1 gap-5">
         <SignInCard next="/collectibles" />
         {grid}
-      </>
+      </div>
     );
   }
 
   return (
-    <>
-      <FinchCard className="flex items-center justify-between gap-4">
-        <span className="text-lead font-bold">เก็บได้แล้ว</span>
-        <span className="text-title font-bold">
-          {total}/{TOTAL}
+    <div className="grid grid-cols-1 gap-5">
+      <FinchCard className="grid gap-3 md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-8 md:px-7">
+        <span className="flex items-baseline justify-between gap-4 md:grid md:gap-0">
+          <span className="text-body font-bold text-ink-muted">เก็บได้แล้ว</span>
+          <span className="text-title font-bold">
+            {total}/{TOTAL}
+          </span>
         </span>
+        <ProgressBar value={total} max={TOTAL} label="ของสะสมทั้งหมด" className="bg-paper-soft" />
       </FinchCard>
       {ready ? grid : <LoadingStatus>{grid}</LoadingStatus>}
-    </>
+    </div>
   );
 }

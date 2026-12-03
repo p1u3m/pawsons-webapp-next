@@ -3,6 +3,7 @@ import { CollectProvider } from "@/components/collect/collect-provider";
 import { HideOnAdmin, HideOnHome } from "@/components/navigation/hide-on-admin";
 import { SiteShell } from "@/components/navigation/site-shell";
 import { SiteFooter } from "@/components/site-footer";
+import { ROOM_BOOT_SCRIPT } from "@/lib/quiz-result";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -22,9 +23,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // The home page's boot script may set data-room before React hydrates (src/lib/quiz-result.ts).
+    // The room boot script below may set data-room before React hydrates (src/lib/quiz-result.ts).
     <html lang="th" suppressHydrationWarning>
       <head>
+        {/* Marks <html data-room> before paint when this browser has a quiz result, so the home
+            page opens on the room without the quiz invitation flashing first. It lives here, not
+            on the home page: the root layout renders once on the server and never again in the
+            browser, and React will not run (and warns about) a <script> it renders on the client. */}
+        <script dangerouslySetInnerHTML={{ __html: ROOM_BOOT_SCRIPT }} />
         <link
           rel="preload"
           href="/fonts/fc-mittraphap-rounded.woff2"

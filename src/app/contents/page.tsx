@@ -1,4 +1,6 @@
 import { ContentsBrowser } from "@/components/contents-browser";
+import { FluentEmoji } from "@/components/finch/fluent-emoji";
+import { Page, PageHeader } from "@/components/layout/page-layout";
 import { EmptyState } from "@/components/states";
 import { getCategories, getContents } from "@/lib/contents";
 
@@ -7,16 +9,19 @@ export const metadata = { title: "Contents" };
 // Posts change rarely: serve a static page and refresh it at most every 5 minutes.
 export const revalidate = 300;
 
-export default async function Page() {
+export default async function ContentsPage() {
   const [posts, categories] = await Promise.all([getContents(), getCategories()]);
   return (
-    <div className="wrap grid gap-6 pt-6 pb-16 md:gap-8 md:pt-10">
-      <header className="grid gap-2">
-        <h1 className="text-[clamp(32px,4.2vw,44px)]">เรื่องเล็ก ๆ จากเพื่อน ๆ</h1>
-        <p className="max-w-[48ch] text-body text-ink-soft">
-          สถานการณ์และคำคมที่เพื่อนแต่ละตัวอยากเล่าให้ฟัง
-        </p>
-      </header>
+    <Page className="md:gap-8">
+      <PageHeader
+        title={
+          <span className="inline-flex items-center gap-2">
+            <FluentEmoji name="open_book" size={36} outline={false} />
+            เรื่องเล่าจากผองเพื่อน
+          </span>
+        }
+        lead="สถานการณ์และคำคมที่เพื่อนแต่ละตัวอยากเล่าให้ฟัง"
+      />
       {posts.length === 0 ? (
         <EmptyState title="ยังไม่มีเรื่องเล็ก ๆ" headingLevel={2}>
           ไว้แวะมาใหม่อีกครั้งนะ เพื่อน ๆ กำลังเตรียมเรื่องมาเล่า
@@ -24,6 +29,6 @@ export default async function Page() {
       ) : (
         <ContentsBrowser posts={posts} categories={categories} />
       )}
-    </div>
+    </Page>
   );
 }

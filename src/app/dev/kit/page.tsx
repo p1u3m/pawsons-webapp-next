@@ -33,7 +33,14 @@ import { getContents } from "@/lib/contents";
 import { getProducts } from "@/lib/shop/products";
 import { SectionTitle } from "@/components/paper-ui";
 import { houseVars } from "@/components/tiles";
-import { DialogDemo, FormsDemo, NavigationDemo, QuizDemo, SortDemo } from "./interactive-demo";
+import {
+  CollectionGlanceDemo,
+  DialogDemo,
+  FormsDemo,
+  NavigationDemo,
+  QuizDemo,
+  SortDemo,
+} from "./interactive-demo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -408,6 +415,13 @@ export default async function KitPage() {
         hint="ปุ่มเล็กบอกลำดับที่เลือกอยู่ กดแล้วมีแผ่นขึ้นจากด้านล่าง แตะแถวไหนก็เลือกแล้วปิดเลย บนจอใหญ่เป็นหน้าต่างกลางจอ"
       >
         <SortDemo />
+      </Section>
+
+      <Section
+        title="สมุดสะสมหน้าแรก"
+        hint="ภาพรวมเป็นตัวเลข แล้วแถวเหรียญของสมุดตัวละคร ได้แล้วเป็นสี ยังไม่ได้เป็นเงา เร็ว ๆ นี้เป็นวงเส้นประ ได้ใหม่มีป้าย ใหม่"
+      >
+        <CollectionGlanceDemo />
       </Section>
 
       <Section

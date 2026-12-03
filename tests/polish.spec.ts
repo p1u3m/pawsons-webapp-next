@@ -79,10 +79,20 @@ test("character pictures are served as they are, not redirected", async ({ reque
     const response = await request.get(file, { maxRedirects: 0 });
     expect(response.status(), file).toBe(200);
   }
-  // And every picture on the list page really loads.
+  // And every picture on the list page really loads. The houses below the first load as they
+  // come near, so scroll through the page first.
   await page.goto("/characters");
   const images = page.locator("main img");
   await expect(images.first()).toBeVisible();
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 400) {
+      scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 80));
+    }
+  });
+  await expect
+    .poll(() => images.evaluateAll((els) => els.every((el) => (el as HTMLImageElement).complete)))
+    .toBe(true);
   const broken = await images.evaluateAll(
     (els) =>
       els.filter(

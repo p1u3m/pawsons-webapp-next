@@ -19,9 +19,11 @@ import { SortButton } from "@/components/kit/sort-button";
 import { ChipLink } from "@/components/paper-ui";
 import { QuizProgress } from "@/components/quiz/quiz-progress";
 import { choice, idle, picked } from "@/components/quiz/quiz-ui";
+import { CollectionGlanceView } from "@/components/home/collection-glance";
 import { SelectField } from "@/components/select-field";
 import { QuantityStepper } from "@/components/shop/quantity-stepper";
 import { characters } from "@/lib/data";
+import type { Slot } from "@/lib/collect/types";
 import { cn } from "@/lib/utils";
 
 const SORTS = [
@@ -244,6 +246,46 @@ export function SortDemo() {
         <span className="px-1 text-body-sm text-ink-muted">28 รายการ</span>
         <SortButton value={sort} options={SHOP_SORTS} onChange={setSort} />
       </div>
+    </div>
+  );
+}
+
+/** Sample books for the home page's collection card: a few earned (one today), some on the way. */
+const DEMO_NOW = Date.parse("2026-12-03T12:00:00Z");
+const DEMO_ICONS = ["sparkle", "book-open", "books", "trophy", "quotes", "calendar-check"];
+function demoBook(type: string, earned: number): Slot[] {
+  return Array.from({ length: 12 }, (_, i) => {
+    const soon = i >= 10;
+    return {
+      item: {
+        id: `${type.toLowerCase()}-${i + 1}`,
+        character_type: type,
+        slot: i + 1,
+        name: null,
+        description: null,
+        icon: DEMO_ICONS[i % DEMO_ICONS.length],
+        image_url: null,
+        rule: soon ? "coming_soon" : "read_count",
+        rule_value: 3,
+      },
+      state: i < earned ? "earned" : soon ? "soon" : "locked",
+      current: i < earned ? 3 : i === earned ? 2 : 0,
+      target: 3,
+      earnedAt: i < earned ? new Date(DEMO_NOW - i * 4 * 86_400_000).toISOString() : null,
+    };
+  });
+}
+
+export function CollectionGlanceDemo() {
+  const c = characters.find((x) => x.type === "INFP") ?? characters[0];
+  const slots = new Map<string, Slot[]>([
+    [c.type, demoBook(c.type, 3)],
+    ["ENFP", demoBook("ENFP", 1)],
+  ]);
+  return (
+    <div className="grid max-w-md gap-4">
+      <CollectionGlanceView character={c} slots={slots} now={DEMO_NOW} />
+      <CollectionGlanceView character={c} slots={new Map([[c.type, demoBook(c.type, 0)]])} />
     </div>
   );
 }

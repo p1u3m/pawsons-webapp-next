@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Page, PageHeader } from "@/components/layout/page-layout";
 import { pillButton } from "@/components/pill-button";
 import { OrderStatusPill } from "@/components/shop/order-status";
 import { SignInPrompt } from "@/components/shop/sign-in-prompt";
@@ -8,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "ออเดอร์ของฉัน" };
 
-export default async function Page({
+export default async function OrdersPage({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string | string[] }>;
@@ -38,8 +39,13 @@ export default async function Page({
   const hrefFor = (n: number) => (n <= 1 ? "/shop/orders" : `/shop/orders?page=${n}`);
 
   return (
-    <div className="wrap grid gap-6 pt-6 pb-16 md:gap-8 md:pt-10">
-      <h1 className="text-[clamp(32px,4.2vw,44px)]">ออเดอร์ของฉัน</h1>
+    <Page width="narrow" className="md:gap-8">
+      <PageHeader
+        eyebrow="ร้านค้า"
+        emoji="package"
+        title="ออเดอร์ของฉัน"
+        lead="ของที่สั่งทั้งหมด แตะที่ออเดอร์เพื่อดูสถานะและที่อยู่จัดส่ง"
+      />
       {!user ? (
         <SignInPrompt next="/shop/orders" />
       ) : !shown || shown.length === 0 ? (
@@ -96,6 +102,6 @@ export default async function Page({
           ) : null}
         </nav>
       ) : null}
-    </div>
+    </Page>
   );
 }

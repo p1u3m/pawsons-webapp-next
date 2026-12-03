@@ -24,7 +24,8 @@ function markRoom(type: string | null) {
  * quiz result in their account wins when it is newer (another phone, a cleared browser).
  *
  * Until the browser is read, both are rendered and CSS shows the right one (the boot script marks
- * <html data-room> before paint), so the server page stays static and nothing flashes.
+ * <html data-room> before paint from the root layout), so the server page stays static and nothing
+ * flashes.
  */
 export function HomeView({
   hero,

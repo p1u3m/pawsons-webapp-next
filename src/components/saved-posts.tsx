@@ -1,0 +1,91 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { PostRows } from "@/components/contents-feed";
+import { kitButton } from "@/components/kit/kit";
+import { Page, PageHeader } from "@/components/layout/page-layout";
+import { BackButton } from "@/components/paper-ui";
+import { useAuth } from "@/lib/auth/use-auth";
+import type { CategoryRow, ContentRow } from "@/lib/posts";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+
+/** The posts this member bookmarked, newest saved first. Row security shows only their own. */
+function SavedList({ userId }: { userId: string }) {
+  const supabase = useMemo(() => createClient(), []);
+  const [posts, setPosts] = useState<ContentRow[] | null>(null);
+  const [categories, setCategories] = useState<CategoryRow[]>([]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let live = true;
+    Promise.all([
+      supabase
+        .from("content_bookmarks")
+        .select("created_at, contents(*)")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false }),
+      supabase.from("content_categories").select("*"),
+    ]).then(([saved, cats]) => {
+      if (!live) return;
+      setPosts((saved.data ?? []).flatMap((row) => (row.contents ? [row.contents] : [])));
+      setCategories(cats.data ?? []);
+    });
+    return () => {
+      live = false;
+    };
+  }, [supabase, userId]);
+
+  if (posts === null) {
+    return (
+      <div aria-busy="true" className="h-40 animate-pulse rounded-(--finch-r-card) bg-white/60" />
+    );
+  }
+  if (posts.length === 0) {
+    return (
+      <div className="grid justify-items-center gap-4 rounded-(--finch-r-card) bg-white px-6 py-10 text-center">
+        <p className="text-body text-ink-muted">
+          ยังไม่มีเรื่องที่บันทึกไว้ กด “บันทึก” ที่หน้าเรื่องไหนก็ได้ แล้วจะมาอยู่ตรงนี้
+        </p>
+        <Link href="/contents" className={kitButton({ size: "sm" })}>
+          ไปอ่านเรื่องเล่า
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <>
+      <p role="status" className="sr-only">
+        {posts.length} เรื่อง
+      </p>
+      <PostRows posts={posts} categories={categories} />
+    </>
+  );
+}
+
+/** /account/saved: every saved story as one long list. Signed out: a way to sign in first. */
+export function SavedPostsPage() {
+  const { user, loading } = useAuth();
+  return (
+    <Page width="narrow" className="gap-5 md:gap-6">
+      <BackButton href="/account" label="กลับไปหน้าบัญชี" />
+      <PageHeader title="เรื่องที่บันทึกไว้" lead="แตะเรื่องที่อยากอ่านต่อได้เลย" />
+      {loading ? (
+        <div aria-busy="true" className="h-40 animate-pulse rounded-(--finch-r-card) bg-white/60" />
+      ) : user ? (
+        <SavedList userId={user.id} />
+      ) : (
+        <div className="grid justify-items-center gap-4 rounded-(--finch-r-card) bg-white px-6 py-10 text-center">
+          <p className="text-body text-ink-muted">เข้าสู่ระบบเพื่อดูเรื่องที่คุณบันทึกไว้</p>
+          <a
+            href={`/auth/google?next=${encodeURIComponent("/account/saved")}`}
+            className={cn(kitButton(), "w-full max-w-xs")}
+          >
+            เข้าสู่ระบบด้วย Google
+          </a>
+        </div>
+      )}
+    </Page>
+  );
+}

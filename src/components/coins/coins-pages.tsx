@@ -7,6 +7,7 @@ import { chipButton } from "@/components/paper-ui";
 import { pillButton } from "@/components/pill-button";
 import { FluentEmoji } from "@/components/finch/fluent-emoji";
 import { Notice } from "@/components/kit/kit";
+import { Page, PageHeader } from "@/components/layout/page-layout";
 import { cn } from "@/lib/utils";
 import { CoinsProvider, emojiName, MyItems, useCoins, type Item } from "./coins";
 
@@ -34,16 +35,21 @@ function BalancePill() {
   );
 }
 
-/** The page's bar: a button on the left, the title in the middle (not big), the coins on the right. */
-function PageBar({ title, left }: { title: string; left: React.ReactNode }) {
+/** The page's header, as on every page: the title, then the other coin page and the balance. */
+function PageBar({ title, lead, left }: { title: string; lead?: string; left: React.ReactNode }) {
   return (
-    <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-      <div className="justify-self-start">{left}</div>
-      <h1 className="text-title font-bold">{title}</h1>
-      <div className="justify-self-end">
-        <BalancePill />
-      </div>
-    </header>
+    <PageHeader
+      eyebrow="เหรียญ"
+      emoji="sparkles"
+      title={title}
+      lead={lead}
+      actions={
+        <>
+          {left}
+          <BalancePill />
+        </>
+      }
+    />
   );
 }
 
@@ -228,19 +234,20 @@ function Shelf() {
 export function CoinShop() {
   return (
     <CoinsProvider>
-      <div className="wrap grid gap-6 pt-6 pb-16 md:gap-8 md:pt-10">
+      <Page className="md:gap-8">
         <PageBar
           title="ของแต่งห้อง"
+          lead="แลกเหรียญเป็นของชิ้นเล็ก ๆ ไว้วางในห้องของเพื่อนคุณ"
           left={
-            <Link href="/shop/coins/room" aria-label="ของในห้อง" className={sideButton}>
+            <Link href="/shop/coins/room" className={sideButton}>
               <HouseSimpleIcon size={20} weight="bold" aria-hidden />
-              <span className="hidden md:inline">ของในห้อง</span>
+              ของในห้อง
             </Link>
           }
         />
         <EarnCard />
         <Shelf />
-      </div>
+      </Page>
     </CoinsProvider>
   );
 }
@@ -276,22 +283,20 @@ function RoomList() {
 export function RoomItemsView() {
   return (
     <CoinsProvider>
-      <div className="wrap grid gap-6 pt-6 pb-16 md:gap-8 md:pt-10">
+      <Page className="md:gap-8">
         <PageBar
           title="ของในห้อง"
+          lead="เลือกว่าจะวางชิ้นไหนไว้ในห้อง"
           left={
-            <Link href="/shop/coins" aria-label="กลับไปที่ร้าน" className={sideButton}>
+            <Link href="/shop/coins" className={sideButton}>
               <CaretLeftIcon size={20} weight="bold" aria-hidden />
-              <span className="hidden md:inline">กลับไปที่ร้าน</span>
+              กลับไปที่ร้าน
             </Link>
           }
         />
-        <p className="-mt-2 text-center text-body-sm text-ink-soft">
-          เลือกว่าจะวางชิ้นไหนไว้ในห้อง
-        </p>
         <SignInNote next="/shop/coins/room" />
         <RoomList />
-      </div>
+      </Page>
     </CoinsProvider>
   );
 }

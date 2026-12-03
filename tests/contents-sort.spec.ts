@@ -19,6 +19,7 @@ function post(id: number, character_type: string): ContentRow {
     situation_no: null,
     cover_image_url: null,
     created_at: "2026-01-01T00:00:00Z",
+    like_count: 0,
   };
 }
 
@@ -43,9 +44,11 @@ test.describe("contents character filter", () => {
     await page.goto("/contents");
     const cards = page.locator("main ul a[href^='/contents/']");
     const count = page.getByRole("status").filter({ hasText: "เรื่อง" });
-    const character = pill(page, "ตัวละคร");
-    await expect(character).toHaveAccessibleName("ตัวละคร: ทุกตัวละคร");
-    await pick(page, "ตัวละคร", "INTJ · Caine");
+    const faces = page.getByRole("group", { name: "กรองตามตัวละคร" });
+    const everyone = faces.getByRole("button", { name: "ทุกตัว" });
+    const caine = faces.getByRole("button", { name: "Caine" });
+    await expect(everyone).toHaveAttribute("aria-pressed", "true");
+    await caine.click();
     const intj = await countPosts({ character: "INTJ" });
     await expect(count).toHaveText(`${intj} เรื่อง`);
     await expect(cards).toHaveCount(shown(intj));
@@ -60,20 +63,22 @@ test.describe("contents character filter", () => {
     await pick(page, "เรียงตาม", "เก่าสุด");
     const quotes = await countPosts({ character: "INTJ", category: "quote" });
     await expect(count).toHaveText(`${quotes} เรื่อง`);
-    await expect(character).toHaveAccessibleName("ตัวละคร: INTJ · Caine");
+    await expect(caine).toHaveAttribute("aria-pressed", "true");
     // Back to everyone.
-    await pick(page, "ตัวละคร", "ทุกตัวละคร");
+    await everyone.click();
     await page.getByRole("button", { name: "ทั้งหมด", exact: true }).click();
     await expect(count).toHaveText(`${await countPosts()} เรื่อง`);
   });
 
-  test("the two pills fit a 360px screen", async ({ page }) => {
+  test("the faces row and the sort pill fit a 360px screen", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/contents");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       360,
     );
-    await expect(pill(page, "ตัวละคร")).toBeVisible();
+    await expect(
+      page.getByRole("group", { name: "กรองตามตัวละคร" }).getByRole("button", { name: "ทุกตัว" }),
+    ).toBeVisible();
   });
 });
 
@@ -90,11 +95,11 @@ test.describe("contents sort", () => {
         Number(h!.split("/").pop()),
       );
     await expect(sort).toHaveAccessibleName("เรียงตาม: ล่าสุด");
-    await expect(cards).toHaveCount(12);
+    await expect(cards).toHaveCount(shown(await countPosts()));
     const newest = await idsOnPage();
     expect(newest).toEqual([...newest].sort((a, b) => b - a));
     await pick(page, "เรียงตาม", "เก่าสุด");
-    await expect(cards).toHaveCount(12);
+    await expect(cards).toHaveCount(shown(await countPosts()));
     const oldest = await idsOnPage();
     expect(oldest).toEqual([...oldest].sort((a, b) => a - b));
     expect(oldest[0]).toBeLessThan(newest[0]);

@@ -64,7 +64,7 @@ export function FinchFab({
  * on white and on the soft tint), the page, and a soft card tint.
  */
 export const HOUSE_THEMES = {
-  lavender: { bar: "#694a97", page: "#b196f5", soft: "#f8e1fe" },
+  lavender: { bar: "#694a97", page: "#c4b3ee", soft: "#f3edff" },
   clover: { bar: "#226543", page: "#98e8a8", soft: "#e2ffed" },
   "forget-me-not": { bar: "#295a9a", page: "#a7d4ee", soft: "#d3f5ff" },
   dandelion: { bar: "#834c12", page: "#ffe066", soft: "#fff2ac" },

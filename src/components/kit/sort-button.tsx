@@ -50,7 +50,7 @@ export function SortButton<K extends string>({
   onChange: (key: K) => void;
   /** The heading of the sheet, and the name of the list for screen readers. */
   title?: string;
-  /** The quiet word before the current choice on the pill. */
+  /** The quiet word before the current choice on the pill; "" leaves it to the icon. */
   prefix?: string;
   /** Replaces the up-down arrows at the start of the pill. */
   icon?: ReactNode;
@@ -96,7 +96,7 @@ export function SortButton<K extends string>({
               className="shrink-0 text-(--finch-bar)"
             />
           )}
-          <span className="shrink-0 text-ink-muted">{prefix}</span>
+          {prefix ? <span className="shrink-0 text-ink-muted">{prefix}</span> : null}
           <span className="truncate font-bold">{current.label}</span>
           <CaretDownIcon
             size={14}

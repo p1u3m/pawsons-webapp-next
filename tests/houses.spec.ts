@@ -47,28 +47,34 @@ test("an unknown house lands on the not-found page", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "ดูเหมือนเราจะหลงทางนิดหน่อย" })).toBeVisible();
 });
 
-test("house picker: each sigil sits inside a circle", async ({ page }) => {
+test("house picker: one card per house in its own colour, sigil above the name", async ({
+  page,
+}) => {
   await page.goto("/houses");
-  const circles = page
-    .getByRole("navigation", { name: "เลือกบ้าน" })
-    .locator("[data-sigil-circle]");
-  await expect(circles).toHaveCount(4);
-  for (const circle of await circles.all()) {
-    await expect(circle.locator("img")).toHaveCount(1);
-    const { w, h, r, sw } = await circle.evaluate((el) => {
-      const box = el.getBoundingClientRect();
-      const img = el.querySelector("img")!.getBoundingClientRect();
-      return {
-        w: box.width,
-        h: box.height,
-        r: parseFloat(getComputedStyle(el).borderTopLeftRadius),
-        sw: img.width,
-      };
-    });
-    expect(Math.abs(w - h)).toBeLessThan(1);
-    expect(r).toBeGreaterThanOrEqual(w / 2);
-    expect(sw).toBeLessThan(w);
+  const cards = page.getByRole("navigation", { name: "เลือกบ้าน" }).locator("[data-house-card]");
+  await expect(cards).toHaveCount(4);
+  const colours = new Set<string>();
+  for (const card of await cards.all()) {
+    await expect(card.locator("img")).toHaveCount(1);
+    // The house colour sits behind the sigil; the words below are on white.
+    colours.add(
+      await card
+        .locator("span")
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+    );
+    // No round sigil disc any more: the card is a rounded rectangle, not a circle.
+    const { w, r } = await card.evaluate((el) => ({
+      w: el.getBoundingClientRect().width,
+      r: parseFloat(getComputedStyle(el).borderTopLeftRadius),
+    }));
+    expect(r).toBeLessThan(w / 2);
+    const sigil = (await card.locator("img").boundingBox())!;
+    const name = (await card.locator("span[lang=en]").boundingBox())!;
+    expect(name.y).toBeGreaterThanOrEqual(sigil.y + sigil.height - 1);
+    expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
+  expect(colours.size).toBe(4);
 });
 
 test("each house's group title is a pill to the right of its name", async ({ page }) => {
@@ -95,37 +101,5 @@ test("each house's group title is a pill to the right of its name", async ({ pag
     ).toBeGreaterThanOrEqual(p.height / 2);
     // The title is not repeated as a loose line under the name.
     expect(await name.textContent(), id).not.toContain(title);
-  }
-});
-
-test("house picker: just circles, no square card around them", async ({ page }) => {
-  await page.goto("/houses");
-  const links = page.getByRole("navigation", { name: "เลือกบ้าน" }).getByRole("link");
-  await expect(links).toHaveCount(4);
-  for (const link of await links.all()) {
-    await expect(link).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(link).toHaveCSS("box-shadow", "none");
-    const circle = link.locator("[data-sigil-circle]");
-    expect(await circle.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(
-      "rgba(0, 0, 0, 0)",
-    );
-    // The name sits under the circle.
-    const c = (await circle.boundingBox())!;
-    const name = (await link.locator("span[lang=en]").boundingBox())!;
-    expect(name.y).toBeGreaterThanOrEqual(c.y + c.height - 1);
-    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  }
-});
-
-test("house picker: every circle has the same white background, whatever the house", async ({
-  page,
-}) => {
-  await page.goto("/houses");
-  const circles = page
-    .getByRole("navigation", { name: "เลือกบ้าน" })
-    .locator("[data-sigil-circle]");
-  await expect(circles).toHaveCount(4);
-  for (const circle of await circles.all()) {
-    await expect(circle).toHaveCSS("background-color", "rgb(255, 254, 251)");
   }
 });

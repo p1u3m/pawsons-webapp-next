@@ -242,6 +242,7 @@ export function FinchNav({
       {menuOpen ? (
         <FinchMenu
           theme={theme}
+          account={account}
           onClose={() => setMenuOpen(false)}
           onSelect={onSelect}
           tiles={menu?.tiles}

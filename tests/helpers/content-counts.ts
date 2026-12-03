@@ -1,7 +1,7 @@
 import { loadSupabaseEnv } from "./env";
 
-/** Cards on the first page of /contents before "ดูเพิ่ม". */
-export const PAGE = 12;
+/** Posts on the first page of /contents before "ดูเพิ่ม": one large, four rows and eight boxes. */
+export const PAGE = 13;
 
 /** How many posts there are, read from the public table, so the specs follow the data. */
 export async function countPosts(

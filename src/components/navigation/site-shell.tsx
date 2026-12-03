@@ -18,13 +18,15 @@ const HREFS: Record<FinchTabId, string> = {
   account: "/account",
 };
 
+/** The member's own places, as an even 2 x 2 (the quiz has its own banner in the menu). */
 const TILES: MenuItem[] = [
-  { label: "ทำควิซ", href: "/quiz", emoji: "crystal_ball" },
-  { label: "สมุดสะสม", href: "/collectibles", emoji: "open_book" },
-  { label: "ออเดอร์ของฉัน", href: "/shop/orders", emoji: "package" },
-  { label: "ตะกร้า", href: "/shop/cart", emoji: "shopping_cart" },
-  { label: "ดูผลตัวอย่าง", href: "/results/infp", emoji: "envelope" },
+  { label: "สมุดสะสม", hint: "ของจากเพื่อนทุกตัว", href: "/collectibles", emoji: "books" },
+  { label: "ออเดอร์ของฉัน", hint: "ของที่สั่งไว้", href: "/shop/orders", emoji: "package" },
+  { label: "ตะกร้า", hint: "ของที่รอจ่าย", href: "/shop/cart", emoji: "shopping_cart" },
+  { label: "ของแต่งห้อง", hint: "แลกด้วยเหรียญ", href: "/shop/coins", emoji: "sparkles" },
 ];
+
+const MORE: MenuItem[] = [{ label: "ดูผลตัวอย่าง", href: "/results/infp", emoji: "envelope" }];
 
 /**
  * The frame of every public page: the Finch-style navigation and a page colour that follows the
@@ -69,7 +71,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
         hrefs={HREFS}
         menu={{
           tiles: TILES,
-          more: auth.isAdmin ? [{ label: "จัดการเว็บ", href: "/admin", emoji: "gear" }] : [],
+          more: auth.isAdmin
+            ? [...MORE, { label: "จัดการเว็บ", href: "/admin", emoji: "gear" }]
+            : MORE,
         }}
       />
     </div>

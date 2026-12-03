@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { MagnifyingGlassIcon, SquaresFourIcon, XIcon } from "@phosphor-icons/react";
 import { LoadMore } from "@/components/load-more";
-import { kitButton, kitField } from "@/components/kit/kit";
+import { BannerCard, ChibiStill, kitButton, kitField } from "@/components/kit/kit";
 import { SortButton } from "@/components/kit/sort-button";
 import { ProductCard } from "@/components/shop/product-card";
+import { characters, houses, type House } from "@/lib/data";
 import { kindLabel } from "@/lib/shop/kinds";
 import { matchesQuery } from "@/lib/shop/search";
 import { SORT_OPTIONS, sortProducts, type SortKey } from "@/lib/shop/sort";
@@ -15,22 +16,55 @@ import { cn } from "@/lib/utils";
 
 const ALL = "all";
 
+const houseOf = (type: string | null) =>
+  type ? characters.find((c) => c.type === type.toUpperCase())?.house : undefined;
+
+/**
+ * The house with the most products, and its friend with the most, for the banner.
+ * Ties go to the first in the usual order, so the page shows the same banner on every visit.
+ */
+function featured(products: ProductRow[]) {
+  const count = (type: string) =>
+    products.filter((p) => p.character_type?.toUpperCase() === type).length;
+  const ranked = houses
+    .map((house) => ({
+      house,
+      total: products.filter((p) => houseOf(p.character_type) === house).length,
+    }))
+    .filter((h) => h.total > 0)
+    .sort((a, b) => b.total - a.total);
+  const top = ranked[0];
+  if (!top) return null;
+  const friend = characters
+    .filter((c) => c.house === top.house)
+    .sort((a, b) => count(b.type) - count(a.type))[0];
+  return { house: top.house, friend };
+}
+
 /** The product list with a search box and chips for each kind. All products arrive from the server; they only hide some. */
 export function ShopBrowser({ products }: { products: ProductRow[] }) {
   const [kind, setKind] = useState(ALL);
   const [query, setQuery] = useState("");
   const kinds = [...new Set(products.map((p) => p.kind))];
   const [sort, setSort] = useState<SortKey>("shelf");
+  const [house, setHouse] = useState<House | null>(null);
+  const feature = featured(products);
   const shown = sortProducts(
-    products.filter((p) => (kind === ALL || p.kind === kind) && matchesQuery(p, query)),
+    products.filter(
+      (p) =>
+        (kind === ALL || p.kind === kind) &&
+        (!house || houseOf(p.character_type) === house) &&
+        matchesQuery(p, query),
+    ),
     sort,
   );
-  const paged = usePaged(shown, `${kind}|${query.trim().toLowerCase()}|${sort}`);
+  const paged = usePaged(shown, `${kind}|${house?.id ?? ""}|${query.trim().toLowerCase()}|${sort}`);
 
   return (
-    <>
-      <div className="grid gap-3">
-        <div className="relative max-w-md">
+    <div className="grid grid-cols-1 gap-5">
+      {/* One toolbar on a computer: search, the pills and the count. A phone stacks the search. */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full md:w-80">
           <MagnifyingGlassIcon
             size={20}
             weight="bold"
@@ -59,7 +93,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
         </div>
         {/* Two pills, the same on every screen: a sheet from the bottom on a phone, a menu under
             the pill on a computer. One kind needs no category pill. */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex grow flex-wrap items-center gap-2">
           {kinds.length > 1 ? (
             <SortButton
               title="หมวด"
@@ -81,11 +115,42 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
             />
           ) : null}
           <SortButton value={sort} options={SORT_OPTIONS} onChange={setSort} />
-          <p role="status" className="ml-auto px-1 text-body-sm text-ink-muted">
+          {house ? (
+            <button
+              type="button"
+              onClick={() => setHouse(null)}
+              aria-label={`เลิกกรองบ้าน ${house.name}`}
+              className={kitButton({ tone: "outline", size: "sm" })}
+            >
+              บ้าน <span lang="en">{house.name}</span>
+              <XIcon size={14} weight="bold" aria-hidden="true" />
+            </button>
+          ) : null}
+          {/* Not shown: screen readers still hear how many products the search leaves. */}
+          <p role="status" className="sr-only">
             {shown.length} รายการ
           </p>
         </div>
       </div>
+      {feature ? (
+        <BannerCard
+          eyebrow={feature.house.name}
+          title={`ของจากบ้านของ ${feature.friend.name}`}
+          titleId="shop-house-banner"
+          bigArt
+          action={
+            <button
+              type="button"
+              aria-pressed={house === feature.house}
+              onClick={() => setHouse(house === feature.house ? null : feature.house)}
+              className={kitButton({ tone: "white", size: "sm" })}
+            >
+              {house === feature.house ? "ดูของทุกบ้าน" : "ดูของในบ้านนี้"}
+            </button>
+          }
+          art={<ChibiStill type={feature.friend.type} size={176} className="h-auto w-full" />}
+        />
+      ) : null}
       {shown.length === 0 ? (
         <div className="grid justify-items-center gap-4 py-12 text-center">
           <p className="text-body">ไม่พบสินค้าที่ค้นหา ลองคำอื่นหรือล้างตัวกรองดูนะ</p>
@@ -94,6 +159,7 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
             onClick={() => {
               setQuery("");
               setKind(ALL);
+              setHouse(null);
             }}
             className={kitButton({ tone: "outline" })}
           >
@@ -115,6 +181,6 @@ export function ShopBrowser({ products }: { products: ProductRow[] }) {
         hasMore={paged.hasMore}
         onMore={paged.more}
       />
-    </>
+    </div>
   );
 }
