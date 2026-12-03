@@ -26,13 +26,13 @@ export const floatingButton =
 
 /**
  * Where they sit: the menu top left, back beside it, the language switch (106px wide) in the top
- * right corner, and the cart or orders just left of it.
+ * right corner, and the cart or orders just left of it (in the corner where the switch is hidden).
  */
 export const floatingSpot = {
   menu: "fixed top-4 left-4 z-50",
   back: "fixed top-4 left-[76px] z-50",
   lang: "fixed top-4 right-4 z-50",
-  end: "fixed top-4 right-[130px] z-50",
+  end: "fixed top-4 right-[130px] z-50 group-data-no-lang/site:right-4",
 } as const;
 
 /** Round floating button on the page (close, settings), like Finch's corner buttons. */
