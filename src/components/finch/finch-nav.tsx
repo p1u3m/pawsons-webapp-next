@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { usePagePath, useT } from "@/lib/i18n/client";
+import type { Translate } from "@/lib/i18n/lang";
 import { cn } from "@/lib/utils";
 import { FinchStrokeDefs, FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
 import { FinchMenu, FinchMenuButton, type MenuItem } from "./finch-menu";
 import { FINCH_THEMES, FinchFab, floatingSpot, type FinchTabId } from "./finch-shared";
+import { ShopDropdown, ShopSheet } from "./shop-picker";
 
 export { FINCH_THEMES, FinchFab, type FinchTabId };
 
@@ -13,16 +16,30 @@ export interface FinchTab {
   id: FinchTabId;
   href: string;
   label: string;
+  /** The label in English. */
+  en: string;
   emoji: FluentEmojiName;
 }
 
 export const FINCH_TABS: FinchTab[] = [
-  { id: "home", href: "/", label: "หน้าแรก", emoji: "house" },
-  { id: "characters", href: "/characters", label: "ตัวละคร", emoji: "paw_prints" },
-  { id: "houses", href: "/houses", label: "บ้าน", emoji: "school" },
-  { id: "contents", href: "/contents", label: "คอนเทนต์", emoji: "open_book" },
-  { id: "shop", href: "/shop", label: "ร้านค้า", emoji: "wrapped_gift" },
-  { id: "account", href: "/shop/orders", label: "บัญชี", emoji: "bust_in_silhouette" },
+  { id: "home", href: "/", label: "หน้าแรก", en: "Home", emoji: "house" },
+  {
+    id: "characters",
+    href: "/characters",
+    label: "ตัวละคร",
+    en: "Characters",
+    emoji: "paw_prints",
+  },
+  { id: "houses", href: "/houses", label: "บ้าน", en: "Houses", emoji: "school" },
+  { id: "contents", href: "/contents", label: "คอนเทนต์", en: "Stories", emoji: "open_book" },
+  { id: "shop", href: "/shop", label: "ร้านค้า", en: "Shop", emoji: "wrapped_gift" },
+  {
+    id: "account",
+    href: "/shop/orders",
+    label: "บัญชี",
+    en: "Account",
+    emoji: "bust_in_silhouette",
+  },
 ];
 
 export type FinchAccount =
@@ -66,9 +83,9 @@ function AccountPicture({ account, size }: { account: FinchAccount; size: number
   );
 }
 
-function tabLabel(tab: FinchTab, account: FinchAccount) {
-  if (tab.id !== "account") return tab.label;
-  return account.state === "out" ? "ล็อกอิน" : "บัญชี";
+function tabLabel(tab: FinchTab, account: FinchAccount, tr: Translate) {
+  if (tab.id !== "account") return tr(tab.label, tab.en);
+  return account.state === "out" ? tr("ล็อกอิน", "Sign in") : tr("บัญชี", "Account");
 }
 
 function TabItem({
@@ -77,21 +94,30 @@ function TabItem({
   account,
   layout,
   onSelect,
+  onOpenShop,
+  shopOpen,
+  onNavigate,
   href,
 }: {
   href: string;
+  /** The shop tab opens a window with the two shops instead of going straight to /shop. */
+  onOpenShop?: () => void;
+  shopOpen?: boolean;
+  /** Any other tab: closes the shop picker, also when it leads to the page already open. */
+  onNavigate?: () => void;
   tab: FinchTab;
   active: boolean;
   account: FinchAccount;
   layout: "stack" | "row";
   onSelect?: (id: FinchTabId) => void;
 }) {
+  const { tr } = useT();
   const className = cn(
     "finch-tab group flex items-center justify-center rounded-(--finch-r-tile) font-semibold",
     layout === "stack"
       ? "min-h-16 w-full flex-col gap-0.5 px-0 pt-1.5 pb-1 text-caption whitespace-nowrap"
       : "min-h-12 flex-row gap-2 px-4 text-body-sm",
-    active ? "bg-white/18 text-white" : "text-white hover:bg-white/10",
+    active || shopOpen ? "bg-white/18 text-white" : "text-white hover:bg-white/10",
     focus,
   );
   const inner = (
@@ -105,7 +131,7 @@ function TabItem({
       </span>
       {/* Under lg the top pill shows icons only, so it clears the corner buttons. */}
       <span className={cn("leading-[1.2]", layout === "row" && "max-lg:sr-only")}>
-        {tabLabel(tab, account)}
+        {tabLabel(tab, account, tr)}
       </span>
     </>
   );
@@ -123,7 +149,21 @@ function TabItem({
     );
   }
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={className}>
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      aria-haspopup={onOpenShop ? "dialog" : undefined}
+      aria-expanded={onOpenShop ? Boolean(shopOpen) : undefined}
+      onClick={(e) => {
+        if (!onOpenShop) {
+          onNavigate?.();
+          return;
+        }
+        e.preventDefault();
+        onOpenShop();
+      }}
+      className={className}
+    >
       {inner}
     </Link>
   );
@@ -143,6 +183,12 @@ export function FinchNav({
   menu,
 }: FinchNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // The picker belongs to the page it was opened on, so going to any other page closes it.
+  const pathname = usePagePath();
+  const [shopOpenOn, setShopOpenOn] = useState<string | null>(null);
+  const shopOpen = shopOpenOn === pathname;
+  const toggleShop = () => setShopOpenOn((on) => (on === pathname ? null : pathname));
+  const closeShop = useCallback(() => setShopOpenOn(null), []);
   const theme = themeProp ?? FINCH_THEMES[active];
   const style = { "--finch-bar": theme.bar } as CSSProperties;
   const items = FINCH_TABS.map((tab) => (
@@ -154,11 +200,14 @@ export function FinchNav({
         layout="stack"
         href={hrefs?.[tab.id] ?? tab.href}
         onSelect={onSelect}
+        onOpenShop={tab.id === "shop" ? toggleShop : undefined}
+        shopOpen={tab.id === "shop" && shopOpen}
+        onNavigate={closeShop}
       />
     </li>
   ));
   const rowItems = FINCH_TABS.map((tab) => (
-    <li key={tab.id}>
+    <li key={tab.id} className="relative">
       <TabItem
         tab={tab}
         active={tab.id === active}
@@ -166,24 +215,50 @@ export function FinchNav({
         layout="row"
         href={hrefs?.[tab.id] ?? tab.href}
         onSelect={onSelect}
+        onOpenShop={tab.id === "shop" ? toggleShop : undefined}
+        shopOpen={tab.id === "shop" && shopOpen}
+        onNavigate={closeShop}
       />
+      {tab.id === "shop" && shopOpen ? <ShopDropdown onClose={closeShop} /> : null}
     </li>
   ));
 
   return (
     <>
       <FinchStrokeDefs />
+      {shopOpen ? (
+        // Dims the page on phones (clear on desktop); a tap outside closes the shop picker.
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          onClick={closeShop}
+          className="fixed inset-0 z-40 cursor-default bg-black/45 md:bg-transparent"
+        />
+      ) : null}
       <nav
         aria-label="Mobile Bottom Navigation"
         style={style}
-        className="finch-bar fixed inset-x-0 bottom-0 z-50 rounded-t-[28px] bg-(--finch-bar) px-2 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(0_0_0/0.16)] md:hidden"
+        className={cn(
+          "finch-bar fixed inset-x-0 bottom-0 z-50 bg-(--finch-bar) px-2 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden",
+          // Open, the shop sheet grows out of the bar: one shape with the sheet's rounded top.
+          shopOpen ? "" : "rounded-t-[28px] shadow-[0_-4px_16px_rgb(0_0_0/0.16)]",
+        )}
       >
+        {shopOpen ? <ShopSheet onClose={closeShop} /> : null}
         <ul className="flex items-stretch">{items}</ul>
       </nav>
-      <FinchMenuButton onClick={() => setMenuOpen(true)} className={floatingSpot.menu} />
+      <FinchMenuButton
+        onClick={() => {
+          closeShop();
+          setMenuOpen(true);
+        }}
+        className={floatingSpot.menu}
+      />
       {menuOpen ? (
         <FinchMenu
           theme={theme}
+          account={account}
           onClose={() => setMenuOpen(false)}
           onSelect={onSelect}
           tiles={menu?.tiles}

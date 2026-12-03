@@ -51,7 +51,8 @@ test("links to pages that do not exist yet land on a working not-found page", as
 
 test("touch targets are at least 44px tall", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  // The home page is one screen with no footer; any other page has it.
+  await page.goto("/characters");
   const logo = await page.getByRole("contentinfo").getByRole("link").boundingBox();
   expect(logo?.height, "footer logo").toBeGreaterThanOrEqual(44);
 });

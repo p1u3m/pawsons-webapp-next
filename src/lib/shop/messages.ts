@@ -1,9 +1,26 @@
+import type { Lang } from "@/lib/i18n/lang";
 import type { CheckoutResult } from "./types";
 
 type Reason = Extract<CheckoutResult, { ok: false }>["reason"];
 
 /** What to tell the shopper when checkout could not start. Nothing has been charged in any of these. */
-export function checkoutMessage(reason: Reason): string {
+export function checkoutMessage(reason: Reason, lang: Lang = "th"): string {
+  return lang === "en" ? EN[reason] : thai(reason);
+}
+
+const EN: Record<Reason, string> = {
+  not_ready: "Payments are not open yet. Please come back later.",
+  empty: "Your cart is empty. Pick something first.",
+  not_signed_in: "Please sign in before you pay.",
+  invalid_code: "This discount code no longer works. It may have expired or been used up.",
+  unavailable: "Some items sold out or ran short. Your cart was updated, so please check it again.",
+  too_many_pending:
+    "You already have several orders waiting for payment. Cancel or pay one of them in My orders first.",
+  stripe_error: "The payment page did not open. Nothing was charged. Please try again.",
+  error: "Something went wrong. Please try again.",
+};
+
+function thai(reason: Reason): string {
   switch (reason) {
     case "not_ready":
       return "ตอนนี้ยังไม่เปิดรับชำระเงิน ลองแวะมาใหม่ภายหลังนะ";

@@ -1,18 +1,18 @@
 import { test, expect } from "@playwright/test";
 
-test("/characters: sixteen friends, and the house chips narrow the list to four", async ({
+test("/characters: all four houses one under another, four friends and a house link each", async ({
   page,
 }) => {
   await page.goto("/characters");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.locator('main a[href^="/characters/"]')).toHaveCount(16);
-  const filters = page.getByRole("group", { name: "กรองตามบ้าน" });
-  for (const name of ["Lavender", "Clover", "Forget-me-not", "Dandelion"]) {
-    await filters.getByRole("button", { name }).click();
-    await expect(page.locator('main a[href^="/characters/"]'), name).toHaveCount(4);
+  const jump = page.getByRole("navigation", { name: "ไปที่บ้าน" });
+  for (const id of ["lavender", "clover", "forget-me-not", "dandelion"]) {
+    const house = page.locator(`#house-${id}`);
+    await expect(house.locator('a[href^="/characters/"]'), id).toHaveCount(4);
+    await expect(house.locator(`a[href="/houses/${id}"]`)).toHaveCount(1);
+    await expect(jump.locator(`a[href="#house-${id}"]`)).toHaveCount(1);
   }
-  await filters.getByRole("button", { name: "ทั้งหมด" }).click();
-  await expect(page.locator('main a[href^="/characters/"]')).toHaveCount(16);
 });
 
 test("character tiles go to the profile and the profile shows its sections", async ({ page }) => {

@@ -1,11 +1,13 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { XIcon } from "@phosphor-icons/react";
 import { houseVars } from "@/components/tiles";
 import { getCharacter } from "@/lib/data";
 import { slotTitle } from "@/lib/collect/hints";
+import { readQuizResult } from "@/lib/quiz-result";
 import type { Collectible } from "@/lib/collect/types";
 import { createClient } from "@/lib/supabase/client";
 import { CollectIcon } from "./collect-icon";
@@ -51,6 +53,39 @@ export function CollectProvider({ children }: { children: React.ReactNode }) {
     await Promise.race([work, new Promise<void>((done) => setTimeout(done, GIVE_UP_MS))]);
   }, []);
 
+  // A visitor who took the quiz before signing in: once signed in, save that result to the account
+  // (once per sign-in), unless the account already has a newer one. It also earns slot 01.
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    let savedFor: string | null = null;
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const userId = session?.user.id;
+      if (!userId || savedFor === userId) return;
+      savedFor = userId;
+      const local = readQuizResult();
+      if (!local) return;
+      // Leave the auth callback first: Supabase asks not to await inside it.
+      setTimeout(async () => {
+        try {
+          const { data: last } = await supabase
+            .from("collect_events")
+            .select("created_at")
+            .eq("user_id", userId)
+            .eq("kind", "quiz_result")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (last && Date.parse(last.created_at) >= local.at) return;
+          await record("quiz_result", { characterType: local.type });
+        } catch {
+          // Saving is a bonus; the result still lives in this browser.
+        }
+      }, 0);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [record]);
+
   const api = useMemo(() => ({ version, record }), [version, record]);
   const current = queue[0];
   const closeCurrent = useCallback(() => setQueue((q) => q.slice(1)), []);
@@ -73,7 +108,8 @@ export function CollectProvider({ children }: { children: React.ReactNode }) {
 
 function NewItemToast({ item, onClose }: { item: Collectible; onClose: () => void }) {
   const character = getCharacter(item.character_type);
-  const title = slotTitle({ item, state: "earned", current: 0, target: 0, earnedAt: null });
+  const { lang, tr } = useT();
+  const title = slotTitle({ item, state: "earned", current: 0, target: 0, earnedAt: null }, lang);
   return (
     <div
       style={character ? houseVars(character.house) : undefined}
@@ -81,17 +117,22 @@ function NewItemToast({ item, onClose }: { item: Collectible; onClose: () => voi
     >
       <CollectIcon name={item.icon} earned className="size-10 shrink-0" />
       <div className="min-w-0 flex-1">
-        <p className="text-body-sm text-ink-muted">ได้ของใหม่!</p>
+        <p className="text-body-sm text-ink-muted">{tr("ได้ของใหม่!", "New item!")}</p>
         <p className="truncate text-body text-ink">{title}</p>
         <Link
           href={`/collectibles/${item.character_type.toLowerCase()}`}
           className="text-body-sm text-ink underline"
           onClick={onClose}
         >
-          ดูสมุด
+          {tr("ดูสมุด", "See the book")}
         </Link>
       </div>
-      <button type="button" aria-label="ปิด" onClick={onClose} className="shrink-0 p-1 text-ink">
+      <button
+        type="button"
+        aria-label={tr("ปิด", "Close")}
+        onClick={onClose}
+        className="shrink-0 p-1 text-ink"
+      >
         <XIcon className="size-5" />
       </button>
     </div>

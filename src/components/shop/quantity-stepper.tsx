@@ -1,6 +1,7 @@
 "use client";
 
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 const button =
@@ -12,7 +13,7 @@ export function QuantityStepper({
   min = 1,
   max,
   onChange,
-  label = "จำนวน",
+  label,
   className,
 }: {
   value: number;
@@ -22,15 +23,16 @@ export function QuantityStepper({
   label?: string;
   className?: string;
 }) {
+  const { tr } = useT();
   return (
     <div
       role="group"
-      aria-label={label}
+      aria-label={label ?? tr("จำนวน", "Quantity")}
       className={cn("inline-flex items-center gap-1", className)}
     >
       <button
         type="button"
-        aria-label="ลดจำนวน"
+        aria-label={tr("ลดจำนวน", "Decrease quantity")}
         aria-disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - 1))}
         className={button}
@@ -42,7 +44,7 @@ export function QuantityStepper({
       </output>
       <button
         type="button"
-        aria-label="เพิ่มจำนวน"
+        aria-label={tr("เพิ่มจำนวน", "Increase quantity")}
         aria-disabled={value >= max}
         onClick={() => onChange(Math.min(max, value + 1))}
         className={button}

@@ -1,5 +1,7 @@
 import { forwardRef } from "react";
-import { IconDisc, pillButton } from "@/components/pill-button";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { kitButton, kitCheck } from "@/components/kit/kit";
+import { useT } from "@/lib/i18n/client";
 import type { QuizQuestion } from "@/lib/quiz-config";
 import { cn } from "@/lib/utils";
 import { choice, idle, picked, questionHeading } from "./quiz-ui";
@@ -20,37 +22,44 @@ export const QuizQuestionView = forwardRef<
   { question, index, selected, last, busy, onSelect, onNext },
   headingRef,
 ) {
+  const { lang, tr } = useT();
+  const en = lang === "en";
   return (
     <div>
       <h1 ref={headingRef} tabIndex={-1} className={questionHeading}>
-        {question.text}
+        {en ? question.textEn : question.text}
       </h1>
       <fieldset className="grid gap-3">
-        <legend className="sr-only">เลือกคำตอบที่ตรงกับคุณ</legend>
+        <legend className="sr-only">
+          {tr("เลือกคำตอบที่ตรงกับคุณ", "Choose the answer that fits you")}
+        </legend>
         {question.options.map((option, i) => (
           <label key={option.label} className={cn(choice, selected === i ? picked : idle)}>
             <input
               type="radio"
               name={`question-${index}`}
-              className="size-5 shrink-0 accent-green"
+              className={kitCheck}
               checked={selected === i}
               onChange={() => onSelect(i)}
             />
-            <span>{option.label}</span>
+            <span>{en ? option.labelEn : option.label}</span>
           </label>
         ))}
       </fieldset>
       <button
         type="button"
-        className={cn(pillButton(), "mt-7 ml-auto flex")}
+        className={cn(kitButton({ size: "lg" }), "mt-7 md:ml-auto md:flex md:w-auto")}
         disabled={selected === undefined || busy}
         onClick={onNext}
       >
-        {last ? "ดูเพื่อนของคุณ" : "ข้อต่อไป"}
-        <IconDisc>↗</IconDisc>
+        {last ? tr("ดูเพื่อนของคุณ", "Meet your friend") : tr("ข้อต่อไป", "Next")}
+        <ArrowRightIcon size={20} weight="bold" aria-hidden />
       </button>
       <p className="mt-6 text-center text-caption text-ink-muted">
-        ไม่ต้องคิดมาก เลือกแบบที่รู้สึกเป็นคุณก็พอ
+        {tr(
+          "ไม่ต้องคิดมาก เลือกแบบที่รู้สึกเป็นคุณก็พอ",
+          "No need to overthink it: pick what feels like you.",
+        )}
       </p>
     </div>
   );

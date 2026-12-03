@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TrashIcon } from "@phosphor-icons/react";
-import { startCheckout } from "@/app/shop/actions";
+import { startCheckout } from "@/app/[lang]/shop/actions";
 import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { pillButton, textLink } from "@/components/pill-button";
 import { QuantityStepper } from "@/components/shop/quantity-stepper";
@@ -17,6 +17,7 @@ import { checkoutMessage } from "@/lib/shop/messages";
 import { formatBaht } from "@/lib/shop/money";
 import { parseQuote, type Quote, type QuoteLine } from "@/lib/shop/types";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/lib/i18n/client";
 
 const field =
   "min-h-12 w-full rounded-full border border-ink/10 bg-paper px-4 text-body text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green";
@@ -54,6 +55,7 @@ export function CartView() {
   const [paying, setPaying] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const sequence = useRef(0);
+  const { lang, tr } = useT();
 
   // Ask the database what this cart costs now. A stale answer is dropped by the sequence number.
   useEffect(() => {
@@ -71,11 +73,27 @@ export function CartView() {
       });
       if (mine !== sequence.current) return;
       const parsed = error ? null : parseQuote(data);
+      // The quote names products in Thai; in English, use their English names where they have one.
+      if (parsed && lang === "en" && parsed.lines.length > 0) {
+        const { data: names } = await supabase
+          .from("shop_products")
+          .select("slug, title_en")
+          .in(
+            "slug",
+            parsed.lines.map((line) => line.slug),
+          );
+        if (mine !== sequence.current) return;
+        const english = new Map((names ?? []).map((n) => [n.slug, n.title_en?.trim()]));
+        parsed.lines = parsed.lines.map((line) => ({
+          ...line,
+          title: english.get(line.slug) || line.title,
+        }));
+      }
       setQuote(parsed);
       setFailed(parsed === null);
     }, 200);
     return () => clearTimeout(timer);
-  }, [items, appliedCode, hydrated, supabase, refresh]);
+  }, [items, appliedCode, hydrated, supabase, refresh, lang]);
 
   // Fix the cart to match the shelf: sold out and withdrawn products leave, short ones shrink.
   useEffect(() => {
@@ -91,7 +109,10 @@ export function CartView() {
       changed = true;
       remove(slug);
     }
-    if (changed) setNotice("ปรับตะกร้าตามของที่เหลืออยู่แล้ว");
+    if (changed)
+      setNotice(
+        tr("ปรับตะกร้าตามของที่เหลืออยู่แล้ว", "Your cart was updated to match what is left."),
+      );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quote]);
 
@@ -108,7 +129,12 @@ export function CartView() {
     const parsed = parseCode(codeInput);
     if (parsed.kind === "bad") {
       setAppliedCode(null);
-      setCodeNote("โค้ดนี้ใช้ไม่ได้ ลองตรวจตัวสะกดอีกครั้งนะ");
+      setCodeNote(
+        tr(
+          "โค้ดนี้ใช้ไม่ได้ ลองตรวจตัวสะกดอีกครั้งนะ",
+          "This code does not work. Check the spelling.",
+        ),
+      );
       return;
     }
     setCodeNote(null);
@@ -132,12 +158,12 @@ export function CartView() {
         window.location.assign("/auth/google?next=%2Fshop%2Fcart");
         return;
       }
-      setProblem(checkoutMessage(result.reason));
+      setProblem(checkoutMessage(result.reason, lang));
       if (result.reason === "unavailable" || result.reason === "invalid_code") {
         setRefresh((n) => n + 1);
       }
     } catch {
-      setProblem(checkoutMessage("error"));
+      setProblem(checkoutMessage("error", lang));
     }
     setPaying(false);
   }
@@ -154,12 +180,15 @@ export function CartView() {
   if (items.length === 0) {
     return (
       <div className="grid justify-items-center gap-3 rounded-card-sm bg-paper-soft px-6 py-12 text-center">
-        <p className="text-lead font-semibold">ตะกร้ายังว่างอยู่</p>
+        <p className="text-lead font-semibold">{tr("ตะกร้ายังว่างอยู่", "Your cart is empty")}</p>
         <p className="text-body-sm text-ink-muted">
-          ลองเลือกสติ๊กเกอร์หรือโปสการ์ดจากเพื่อน ๆ ดูนะ
+          {tr(
+            "ลองเลือกสติ๊กเกอร์หรือโปสการ์ดจากเพื่อน ๆ ดูนะ",
+            "Pick some stickers or postcards from the friends.",
+          )}
         </p>
         <Link href="/shop" className={pillButton({ variant: "secondary", size: "sm" })}>
-          ไปเลือกของ
+          {tr("ไปเลือกของ", "Go shopping")}
         </Link>
       </div>
     );
@@ -168,15 +197,22 @@ export function CartView() {
   if (!supabase || failed) {
     return (
       <div className="grid justify-items-center gap-3 rounded-card-sm bg-paper-soft px-6 py-12 text-center">
-        <p className="text-lead font-semibold">ดูราคาตะกร้าไม่ได้ตอนนี้</p>
-        <p className="text-body-sm text-ink-muted">ของในตะกร้ายังอยู่ ลองอีกครั้งในอีกสักครู่นะ</p>
+        <p className="text-lead font-semibold">
+          {tr("ดูราคาตะกร้าไม่ได้ตอนนี้", "Cannot price your cart right now")}
+        </p>
+        <p className="text-body-sm text-ink-muted">
+          {tr(
+            "ของในตะกร้ายังอยู่ ลองอีกครั้งในอีกสักครู่นะ",
+            "Your items are still here. Try again in a moment.",
+          )}
+        </p>
         {supabase ? (
           <button
             type="button"
             onClick={() => setRefresh((n) => n + 1)}
             className={pillButton({ variant: "secondary", size: "sm" })}
           >
-            ลองอีกครั้ง
+            {tr("ลองอีกครั้ง", "Try again")}
           </button>
         ) : null}
       </div>
@@ -217,14 +253,17 @@ export function CartView() {
                     {line.title}
                   </Link>
                   <p className="text-body-sm text-ink-muted">
-                    {formatBaht(line.unit_price_satang)} ต่อชิ้น
+                    {tr(
+                      `${formatBaht(line.unit_price_satang)} ต่อชิ้น`,
+                      `${formatBaht(line.unit_price_satang)} each`,
+                    )}
                   </p>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <QuantityStepper
                       value={line.quantity}
                       max={Math.max(1, Math.min(MAX_QTY, line.available))}
                       onChange={(value) => setQty(line.slug, value)}
-                      label={`จำนวน ${line.title}`}
+                      label={tr(`จำนวน ${line.title}`, `Quantity of ${line.title}`)}
                     />
                     <span className="text-body font-bold">
                       {formatBaht(line.line_total_satang)}
@@ -233,7 +272,10 @@ export function CartView() {
                 </div>
                 <button
                   type="button"
-                  aria-label={`เอา ${line.title} ออกจากตะกร้า`}
+                  aria-label={tr(
+                    `เอา ${line.title} ออกจากตะกร้า`,
+                    `Remove ${line.title} from cart`,
+                  )}
                   onClick={() => remove(line.slug)}
                   className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-paper-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green"
                 >
@@ -249,7 +291,7 @@ export function CartView() {
         data-testid="cart-summary"
         className="grid gap-4 rounded-card-sm bg-cream p-4 md:sticky md:top-24 md:p-5"
       >
-        <h2 className="text-title">สรุปยอด</h2>
+        <h2 className="text-title">{tr("สรุปยอด", "Summary")}</h2>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -258,7 +300,7 @@ export function CartView() {
           className="grid gap-2"
         >
           <label htmlFor="cart-code" className="text-body-sm font-semibold">
-            โค้ดส่วนลด
+            {tr("โค้ดส่วนลด", "Discount code")}
           </label>
           <div className="flex gap-2">
             <input
@@ -267,31 +309,37 @@ export function CartView() {
               onChange={(event) => setCodeInput(event.target.value)}
               autoComplete="off"
               autoCapitalize="characters"
-              placeholder="เช่น WELCOME10"
+              placeholder={tr("เช่น WELCOME10", "e.g. WELCOME10")}
               className={field}
             />
             <button type="submit" className={pillButton({ variant: "secondary", size: "sm" })}>
-              ใช้โค้ด
+              {tr("ใช้โค้ด", "Apply")}
             </button>
           </div>
           {codeNote || quote?.code_error ? (
             <p role="alert" className="text-body-sm text-danger-ink">
               {codeNote ??
                 (quote?.code_error === "login_required"
-                  ? "เข้าสู่ระบบก่อน แล้วค่อยใช้โค้ดส่วนลดได้นะ"
-                  : "โค้ดนี้ใช้ไม่ได้ อาจหมดอายุหรือใช้ครบแล้ว")}
+                  ? tr(
+                      "เข้าสู่ระบบก่อน แล้วค่อยใช้โค้ดส่วนลดได้นะ",
+                      "Sign in first, then you can use a discount code.",
+                    )
+                  : tr(
+                      "โค้ดนี้ใช้ไม่ได้ อาจหมดอายุหรือใช้ครบแล้ว",
+                      "This code does not work. It may have expired or been used up.",
+                    ))}
             </p>
           ) : null}
         </form>
         <dl className="grid gap-2 text-body">
           <div className="flex justify-between gap-3">
-            <dt>ยอดสินค้า</dt>
+            <dt>{tr("ยอดสินค้า", "Subtotal")}</dt>
             <dd>{quote ? formatBaht(quote.subtotal_satang) : "…"}</dd>
           </div>
           {quote && quote.discount_satang > 0 ? (
             <div data-testid="cart-discount" className="flex justify-between gap-3 text-green-ink">
               <dt>
-                ส่วนลด ({quote.code}){" "}
+                {tr("ส่วนลด", "Discount")} ({quote.code}){" "}
                 <button
                   type="button"
                   onClick={() => {
@@ -300,18 +348,18 @@ export function CartView() {
                   }}
                   className={textLink}
                 >
-                  เอาออก
+                  {tr("เอาออก", "Remove")}
                 </button>
               </dt>
               <dd>-{formatBaht(quote.discount_satang)}</dd>
             </div>
           ) : null}
           <div className="flex justify-between gap-3">
-            <dt>ค่าส่ง</dt>
-            <dd>ส่งฟรี</dd>
+            <dt>{tr("ค่าส่ง", "Shipping")}</dt>
+            <dd>{tr("ส่งฟรี", "Free")}</dd>
           </div>
           <div className="flex justify-between gap-3 border-t border-line pt-3 text-lead font-bold">
-            <dt>ยอดสุทธิ</dt>
+            <dt>{tr("ยอดสุทธิ", "Total")}</dt>
             <dd data-testid="cart-total">{quote ? formatBaht(quote.total_satang) : "…"}</dd>
           </div>
         </dl>
@@ -321,7 +369,7 @@ export function CartView() {
           aria-busy={paying}
           className={pillButton({ size: "md" })}
         >
-          {paying ? "กำลังเปิดหน้าชำระเงิน…" : "ชำระเงิน"}
+          {paying ? tr("กำลังเปิดหน้าชำระเงิน…", "Opening checkout…") : tr("ชำระเงิน", "Pay")}
         </button>
         {problem ? (
           <p role="alert" className="text-body-sm text-danger-ink">
@@ -329,7 +377,10 @@ export function CartView() {
           </p>
         ) : null}
         <p className="text-caption text-ink-muted">
-          ชำระด้วยบัตรหรือ PromptPay ที่ Stripe ยังไม่มีการตัดเงินจนกว่าจะยืนยันที่หน้านั้น
+          {tr(
+            "ชำระด้วยบัตรหรือ PromptPay ที่ Stripe ยังไม่มีการตัดเงินจนกว่าจะยืนยันที่หน้านั้น",
+            "Pay by card or PromptPay on Stripe. Nothing is charged until you confirm there.",
+          )}
         </p>
       </aside>
     </div>

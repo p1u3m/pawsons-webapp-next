@@ -6,6 +6,9 @@ export type ProductInput = {
   slug?: string;
   title: string;
   description: string;
+  /** English for the site in English; null shows the Thai. */
+  title_en: string | null;
+  description_en: string | null;
   kind: string;
   character_type: string | null;
   price_satang: number;
@@ -46,6 +49,11 @@ export function parseProductInput(
   if (!title || title.length > 80) return fail("ใส่ชื่อสินค้า (ไม่เกิน 80 ตัวอักษร)");
   const description = textField(form, "description") ?? "";
   if (description.length > 2000) return fail("คำอธิบายยาวเกิน 2,000 ตัวอักษร");
+  const titleEn = textField(form, "title_en") || null;
+  if (titleEn && titleEn.length > 80) return fail("ชื่อภาษาอังกฤษยาวเกิน 80 ตัวอักษร");
+  const descriptionEn = textField(form, "description_en") || null;
+  if (descriptionEn && descriptionEn.length > 2000)
+    return fail("คำอธิบายภาษาอังกฤษยาวเกิน 2,000 ตัวอักษร");
   const kind = textField(form, "kind") ?? "";
   if (!KINDS.some((k) => k.value === kind)) return fail("เลือกหมวดสินค้า");
   const rawType = textField(form, "character_type")?.toUpperCase() ?? null;
@@ -75,6 +83,8 @@ export function parseProductInput(
       ...(isNew ? { slug } : {}),
       title,
       description,
+      title_en: titleEn,
+      description_en: descriptionEn,
       kind,
       character_type: rawType,
       price_satang: price,

@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { cancelOrderAsAdmin, refundOrderAsAdmin, shipOrder } from "@/app/admin/orders/actions";
+import {
+  cancelOrderAsAdmin,
+  refundOrderAsAdmin,
+  shipOrder,
+} from "@/app/[lang]/admin/orders/actions";
 import { Notice, adminButton, adminInput, adminLabel } from "./admin-ui";
 import { ConfirmAction } from "./confirm-action";
 import { useAdminForm } from "./use-admin-form";

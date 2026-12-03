@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { loadSupabaseEnv } from "./helpers/env";
+import { pick, pill } from "./helpers/pick";
 import { skipWhenSamplesPresent } from "./helpers/samples";
 
 const { url, key } = loadSupabaseEnv();
@@ -19,26 +20,32 @@ test("shop: one h1, twelve products on the first page, each with a price and a l
   await expect(cards.first()).toContainText("฿");
 });
 
-test("shop: the kind chips filter the list and the count follows", async ({ page }) => {
+test("shop: the category pill filters the list and the count follows", async ({ page }) => {
   await skipWhenSamplesPresent();
   await page.goto("/shop");
   const cards = page.locator("main ul a[href^='/shop/']");
-  const all = page.getByRole("button", { name: "ทั้งหมด", exact: true });
   const count = page.getByRole("status").filter({ hasText: "รายการ" });
-  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await expect(pill(page, "หมวด")).toHaveAccessibleName("หมวด: ทั้งหมด");
   await expect(count).toHaveText("28 รายการ");
-  await page.getByRole("button", { name: "ตุ๊กตา", exact: true }).click();
+  await pick(page, "หมวด", "ตุ๊กตา");
   await expect(cards).toHaveCount(2);
   await expect(count).toHaveText("2 รายการ");
-  await expect(page.getByRole("button", { name: "ตุ๊กตา", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await expect(all).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: "แก้วมัค", exact: true }).click();
+  await pick(page, "หมวด", "แก้วมัค");
   await expect(cards).toHaveCount(1);
-  await all.click();
+  await pick(page, "หมวด", "ทั้งหมด");
   await expect(cards).toHaveCount(12);
+});
+
+test("shop: on a phone the category pill opens a sheet from the bottom", async ({ page }) => {
+  await skipWhenSamplesPresent();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/shop");
+  await pill(page, "หมวด").click();
+  const sheet = page.getByRole("dialog", { name: "หมวด" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("radio", { name: "ตุ๊กตา", exact: true }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole("status").filter({ hasText: "รายการ" })).toHaveText("2 รายการ");
 });
 
 test("shop: pictures load and the page never scrolls sideways at 360px", async ({ page }) => {

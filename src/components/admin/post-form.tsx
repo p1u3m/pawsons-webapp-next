@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { savePost } from "@/app/admin/contents/actions";
+import { savePost } from "@/app/[lang]/admin/contents/actions";
 import type { SituationOption } from "@/lib/admin/situations";
 import { characters } from "@/lib/data";
 import { LANGUAGES, type CategoryRow, type ContentRow } from "@/lib/posts";

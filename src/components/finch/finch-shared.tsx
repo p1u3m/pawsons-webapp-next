@@ -24,11 +24,15 @@ export const FINCH_THEMES: Record<FinchTabId, { bar: string; page: string }> = {
 export const floatingButton =
   "finch-fab grid size-12 place-items-center rounded-full bg-(--finch-card) text-ink shadow-(--finch-ledge-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
-/** Where they sit: the menu top left, back beside it, the cart top right. */
+/**
+ * Where they sit: the menu top left, back beside it, the language switch (106px wide) in the top
+ * right corner, and the cart or orders just left of it.
+ */
 export const floatingSpot = {
   menu: "fixed top-4 left-4 z-50",
   back: "fixed top-4 left-[76px] z-50",
-  end: "fixed top-4 right-4 z-50",
+  lang: "fixed top-4 right-4 z-50",
+  end: "fixed top-4 right-[130px] z-50",
 } as const;
 
 /** Round floating button on the page (close, settings), like Finch's corner buttons. */
@@ -64,7 +68,7 @@ export function FinchFab({
  * on white and on the soft tint), the page, and a soft card tint.
  */
 export const HOUSE_THEMES = {
-  lavender: { bar: "#694a97", page: "#b196f5", soft: "#f8e1fe" },
+  lavender: { bar: "#694a97", page: "#c4b3ee", soft: "#f3edff" },
   clover: { bar: "#226543", page: "#98e8a8", soft: "#e2ffed" },
   "forget-me-not": { bar: "#295a9a", page: "#a7d4ee", soft: "#d3f5ff" },
   dandelion: { bar: "#834c12", page: "#ffe066", soft: "#fff2ac" },

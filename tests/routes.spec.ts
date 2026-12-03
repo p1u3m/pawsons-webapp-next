@@ -13,6 +13,8 @@ const routes = [
   "/share/infp",
   "/collectibles",
   "/collectibles/infp",
+  "/shop/coins",
+  "/shop/coins/room",
 ];
 
 test("every public route renders at four widths with one h1 and no sideways scroll", async ({

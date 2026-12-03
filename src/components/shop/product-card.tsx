@@ -4,12 +4,13 @@ import { PicturePlaceholder } from "@/components/picture-placeholder";
 import { houseVars } from "@/components/tiles";
 import { getCharacter } from "@/lib/data";
 import { productImageUrl } from "@/lib/shop/images";
+import { T } from "@/lib/i18n/client";
 import { kindLabel } from "@/lib/shop/kinds";
 import { formatBaht } from "@/lib/shop/money";
 import type { ProductRow } from "@/lib/shop/types";
 import { cn } from "@/lib/utils";
 
-const pill = "rounded-full bg-paper-soft px-2 py-0.5 font-semibold text-ink-soft";
+const pill = "min-w-0 truncate rounded-full bg-paper-soft px-2 py-0.5 font-semibold text-ink-soft";
 
 /**
  * One product: a square picture (or a quiet icon while it has none), the name,
@@ -51,25 +52,34 @@ export function ProductCard({
         )}
         {soldOut ? (
           <span className="absolute top-2 left-2 rounded-full bg-ink px-2.5 py-0.5 text-caption font-semibold text-cream">
-            หมด
+            <T th="หมด" en="Sold out" />
           </span>
         ) : null}
       </span>
-      {/* grid-cols-1 caps the track at the card width: a long name wraps instead of widening it. */}
-      <span className="grid grid-cols-1 gap-1.5 px-1.5 pt-2.5 pb-1.5 md:px-2 md:pt-3.5 md:pb-2">
+      {/* min-w-0 keeps the column at the card width (a long name wraps); the price sinks to the bottom. */}
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5 px-1.5 pt-2.5 pb-1.5 md:px-2 md:pt-3.5 md:pb-2">
         <span className="line-clamp-2 text-body font-bold text-pretty wrap-break-word">
           {product.title}
         </span>
-        <span className="flex flex-wrap items-center gap-1 text-caption">
-          <span className={pill}>{kindLabel(product.kind)}</span>
-          {product.is_test ? <span className={pill}>ทดสอบ</span> : null}
+        {/* One line of tags: a long kind is cut short so every price sits at the same height. */}
+        <span className="flex min-w-0 items-center gap-1 text-caption">
+          <span className={pill}>
+            <T th={kindLabel(product.kind)} en={kindLabel(product.kind, "en")} />
+          </span>
+          {product.is_test ? (
+            <span className={pill}>
+              <T th="ทดสอบ" en="Test" />
+            </span>
+          ) : null}
           {c ? (
             <span className="shrink-0 rounded-full bg-(--band) px-2 py-0.5 font-bold text-(--house-ink)">
               {c.type}
             </span>
           ) : null}
         </span>
-        <span className="text-body-sm font-bold">{formatBaht(product.price_satang)}</span>
+        <span className="mt-auto pt-0.5 text-body-sm font-bold">
+          {formatBaht(product.price_satang)}
+        </span>
       </span>
     </Link>
   );

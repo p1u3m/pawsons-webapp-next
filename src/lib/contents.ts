@@ -1,24 +1,26 @@
 import { createPublicClient } from "@/lib/supabase/public";
-import type { CategoryRow, ContentRow } from "@/lib/posts";
+import type { Lang } from "@/lib/i18n/lang";
+import { categoryEn, type CategoryRow, type ContentRow } from "@/lib/posts";
 
 // Reads never throw: a missing configuration or a database error shows the
 // calm empty state on the page instead of an error page.
 
-export async function getCategories(): Promise<CategoryRow[]> {
+export async function getCategories(lang: Lang = "th"): Promise<CategoryRow[]> {
   const supabase = createPublicClient();
   if (!supabase) return [];
   const { data, error } = await supabase.from("content_categories").select("*").order("sort_order");
-  return error || !data ? [] : data;
+  if (error || !data) return [];
+  // The database names the categories in Thai.
+  return lang === "en" ? data.map((c) => ({ ...c, label: categoryEn(c.slug, c.label) })) : data;
 }
 
-/** Every post, newest first. */
-export async function getContents(): Promise<ContentRow[]> {
+/** Every post, newest first. `language` keeps only posts written in that language. */
+export async function getContents({ language }: { language?: string } = {}): Promise<ContentRow[]> {
   const supabase = createPublicClient();
   if (!supabase) return [];
-  const { data, error } = await supabase
-    .from("contents")
-    .select("*")
-    .order("id", { ascending: false });
+  let query = supabase.from("contents").select("*");
+  if (language) query = query.eq("language", language);
+  const { data, error } = await query.order("id", { ascending: false });
   return error || !data ? [] : data;
 }
 

@@ -2,10 +2,15 @@ type UserLike = { email?: string | null; user_metadata?: Record<string, unknown>
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
 
-/** The name to greet someone by: their Google name, else the start of their email, else "เพื่อน". */
-export function displayName(user: UserLike) {
+/** The name to greet someone by: their Google name, else the start of their email, else "เพื่อน" ("friend"). */
+export function displayName(user: UserLike, lang: "th" | "en" = "th") {
   const meta = user.user_metadata ?? {};
-  return text(meta.full_name) ?? text(meta.name) ?? text(user.email?.split("@")[0]) ?? "เพื่อน";
+  return (
+    text(meta.full_name) ??
+    text(meta.name) ??
+    text(user.email?.split("@")[0]) ??
+    (lang === "en" ? "friend" : "เพื่อน")
+  );
 }
 
 /** The picture Google shared, only when it is a normal web address. */

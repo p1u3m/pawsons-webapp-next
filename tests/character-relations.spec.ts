@@ -14,6 +14,8 @@ test("every friend has a pair, an opposite and a blind-spot friend from other ho
       expect(other!.house.id, `${c.type} ${kind} is in the same house`).not.toBe(c.house.id);
       expect(r.why, `${c.type} ${kind} names ${other!.name}`).toContain(other!.name);
       expect(r.why).not.toContain("—");
+      expect(r.whyEn, `${c.type} ${kind} in English`).toContain(other!.name);
+      expect(r.whyEn).not.toMatch(/[—฀-๿]/);
     }
   }
 });

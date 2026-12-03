@@ -3,6 +3,7 @@ import { countPosts, postIds, shown } from "./helpers/content-counts";
 import { sortPosts } from "../src/lib/contents-sort";
 import type { ContentRow } from "../src/lib/posts";
 import { loadSupabaseEnv } from "./helpers/env";
+import { pick, pill } from "./helpers/pick";
 import { skipWhenSamplesPresent } from "./helpers/samples";
 
 function post(id: number, character_type: string): ContentRow {
@@ -18,6 +19,7 @@ function post(id: number, character_type: string): ContentRow {
     situation_no: null,
     cover_image_url: null,
     created_at: "2026-01-01T00:00:00Z",
+    like_count: 0,
   };
 }
 
@@ -42,9 +44,11 @@ test.describe("contents character filter", () => {
     await page.goto("/contents");
     const cards = page.locator("main ul a[href^='/contents/']");
     const count = page.getByRole("status").filter({ hasText: "เรื่อง" });
-    const character = page.getByLabel(/^ตัวละคร/);
-    await expect(character).toHaveValue("all");
-    await character.selectOption("INTJ");
+    const faces = page.getByRole("group", { name: "กรองตามตัวละคร" });
+    const everyone = faces.getByRole("button", { name: "ทุกตัว" });
+    const caine = faces.getByRole("button", { name: "Caine" });
+    await expect(everyone).toHaveAttribute("aria-pressed", "true");
+    await caine.click();
     const intj = await countPosts({ character: "INTJ" });
     await expect(count).toHaveText(`${intj} เรื่อง`);
     await expect(cards).toHaveCount(shown(intj));
@@ -55,24 +59,26 @@ test.describe("contents character filter", () => {
     );
     expect(cardIds.filter((id) => !intjIds.has(id))).toEqual([]);
     // Together with the category and the sort.
-    await page.getByRole("button", { name: "คำคม" }).click();
-    await page.getByLabel("เรียงตาม").selectOption("oldest");
-    const quotes = await countPosts({ character: "INTJ", category: "quote" });
-    await expect(count).toHaveText(`${quotes} เรื่อง`);
-    await expect(character).toHaveValue("INTJ");
+    await page.getByRole("button", { name: "สถานการณ์" }).click();
+    await pick(page, "เรียงตาม", "เก่าสุด");
+    const situations = await countPosts({ character: "INTJ", category: "situation" });
+    await expect(count).toHaveText(`${situations} เรื่อง`);
+    await expect(caine).toHaveAttribute("aria-pressed", "true");
     // Back to everyone.
-    await character.selectOption("all");
+    await everyone.click();
     await page.getByRole("button", { name: "ทั้งหมด", exact: true }).click();
     await expect(count).toHaveText(`${await countPosts()} เรื่อง`);
   });
 
-  test("the two menus fit a 360px screen", async ({ page }) => {
+  test("the faces row and the sort pill fit a 360px screen", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/contents");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       360,
     );
-    await expect(page.getByLabel(/^ตัวละคร/)).toBeVisible();
+    await expect(
+      page.getByRole("group", { name: "กรองตามตัวละคร" }).getByRole("button", { name: "ทุกตัว" }),
+    ).toBeVisible();
   });
 });
 
@@ -83,24 +89,24 @@ test.describe("contents sort", () => {
     await skipWhenSamplesPresent();
     await page.goto("/contents");
     const cards = page.locator("main ul a[href^='/contents/']");
-    const sort = page.getByLabel("เรียงตาม");
+    const sort = pill(page, "เรียงตาม");
     const idsOnPage = async () =>
       (await cards.evaluateAll((els) => els.map((e) => e.getAttribute("href")))).map((h) =>
         Number(h!.split("/").pop()),
       );
-    await expect(sort).toHaveValue("newest");
-    await expect(cards).toHaveCount(12);
+    await expect(sort).toHaveAccessibleName("เรียงตาม: ล่าสุด");
+    await expect(cards).toHaveCount(shown(await countPosts()));
     const newest = await idsOnPage();
     expect(newest).toEqual([...newest].sort((a, b) => b - a));
-    await sort.selectOption("oldest");
-    await expect(cards).toHaveCount(12);
+    await pick(page, "เรียงตาม", "เก่าสุด");
+    await expect(cards).toHaveCount(shown(await countPosts()));
     const oldest = await idsOnPage();
     expect(oldest).toEqual([...oldest].sort((a, b) => a - b));
     expect(oldest[0]).toBeLessThan(newest[0]);
     // The filters still apply on top of the chosen order.
-    await page.getByRole("button", { name: "คำคม" }).click();
+    await page.getByRole("button", { name: "สถานการณ์" }).click();
     await expect(page.getByRole("status").filter({ hasText: "เรื่อง" })).toBeVisible();
-    await expect(sort).toHaveValue("oldest");
+    await expect(sort).toHaveAccessibleName("เรียงตาม: เก่าสุด");
   });
 
   test("the sort menu fits a 360px screen", async ({ page }) => {
@@ -109,6 +115,6 @@ test.describe("contents sort", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       360,
     );
-    await expect(page.getByLabel("เรียงตาม")).toBeVisible();
+    await expect(pill(page, "เรียงตาม")).toBeVisible();
   });
 });

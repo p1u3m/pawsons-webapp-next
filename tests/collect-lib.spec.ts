@@ -63,23 +63,26 @@ test("slotHint counts what is left for read_count", () => {
   const slot = buildSlots(catalog, [
     { collectible_id: "infp-2", current: 1, target: 3, earned_at: null },
   ]).get("INFP")![1];
-  expect(slotHint(slot, "Kumo")).toBe("อ่านเรื่องของ Kumo อีก 2 เรื่อง");
+  expect(slotHint(slot, "Kumo", "th")).toBe("อ่านเรื่องของ Kumo อีก 2 เรื่อง");
 });
 
 test("slotHint covers the other rules and the earned date", () => {
   const slots = buildSlots(catalog, [
     { collectible_id: "infp-1", current: 1, target: 1, earned_at: "2026-11-01T00:00:00Z" },
   ]).get("INFP")!;
-  expect(slotHint(slots[0], "Kumo")).toMatch(/^ได้เมื่อ /);
-  expect(slotHint(slots[4], "Kumo")).toBe("อ่านเรื่องของ Kumo ให้ครบ (อีก 3 เรื่อง)");
-  expect(slotHint(slots[5], "Kumo")).toBe("อ่านคำคมของ Kumo");
-  expect(slotHint(slots[6], "Kumo")).toBe("แวะมาอ่านเรื่องของ Kumo อีก 3 วัน");
-  expect(slotHint(slots[8], "Kumo")).toBe("เปิดสมุดครั้งแรก");
-  expect(slotHint(slots[9], "Kumo")).toBe("เร็ว ๆ นี้");
+  expect(slotHint(slots[0], "Kumo", "th")).toMatch(/^ได้เมื่อ /);
+  expect(slotHint(slots[4], "Kumo", "th")).toBe("อ่านเรื่องของ Kumo ให้ครบ (อีก 3 เรื่อง)");
+  expect(slotHint(slots[5], "Kumo", "th")).toBe("อ่านคำคมของ Kumo");
+  expect(slotHint(slots[6], "Kumo", "th")).toBe("แวะมาอ่านเรื่องของ Kumo อีก 3 วัน");
+  expect(slotHint(slots[8], "Kumo", "th")).toBe("เปิดสมุดครั้งแรก");
+  expect(slotHint(slots[9], "Kumo", "th")).toBe("เร็ว ๆ นี้");
+  expect(slotHint(slots[4], "Kumo", "en")).toBe("Read every story about Kumo (3 to go)");
+  expect(slotHint(slots[9], "Kumo", "en")).toBe("Coming soon");
 });
 
 test("slotTitle falls back to the slot number", () => {
   const slots = buildSlots(catalog, []).get("INFP")!;
-  expect(slotTitle(slots[3])).toBe("ของสะสมชิ้นที่ 4");
-  expect(slotTitle(slots[0])).toBe("Item 1");
+  expect(slotTitle(slots[3], "th")).toBe("ของสะสมชิ้นที่ 4");
+  expect(slotTitle(slots[0], "th")).toBe("Item 1");
+  expect(slotTitle(slots[3], "en")).toBe("Collectible no. 4");
 });

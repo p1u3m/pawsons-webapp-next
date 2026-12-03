@@ -2,6 +2,7 @@
 
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { FinchSectionTitle } from "./finch-ui";
 
@@ -22,6 +23,7 @@ export function SnapStrip({
   action?: ReactNode;
   children: ReactNode;
 }) {
+  const { tr } = useT();
   const headingId = useId();
   const strip = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: true });
@@ -77,7 +79,7 @@ export function SnapStrip({
                   type="button"
                   onClick={() => step(-1)}
                   disabled={edge.start}
-                  aria-label={`${title}: ก่อนหน้า`}
+                  aria-label={`${title}: ${tr("ก่อนหน้า", "previous")}`}
                   className={arrow}
                 >
                   <CaretLeftIcon size={20} weight="bold" aria-hidden="true" />
@@ -86,7 +88,7 @@ export function SnapStrip({
                   type="button"
                   onClick={() => step(1)}
                   disabled={edge.end}
-                  aria-label={`${title}: ถัดไป`}
+                  aria-label={`${title}: ${tr("ถัดไป", "next")}`}
                   className={arrow}
                 >
                   <CaretRightIcon size={20} weight="bold" aria-hidden="true" />
@@ -117,7 +119,7 @@ export function SnapStrip({
               key={i}
               type="button"
               onClick={() => goTo(i)}
-              aria-label={`${title}: หน้า ${i + 1} จาก ${pages.count}`}
+              aria-label={`${title}: ${tr(`หน้า ${i + 1} จาก ${pages.count}`, `page ${i + 1} of ${pages.count}`)}`}
               aria-current={i === pages.current ? "true" : undefined}
               className="group grid min-h-11 min-w-6 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/lib/i18n/client";
 import { useCollection } from "@/lib/collect/use-collection";
 import { BookError, CollectionBook, SignInCard } from "./book";
 
@@ -10,7 +10,7 @@ import { BookError, CollectionBook, SignInCard } from "./book";
  */
 export function CharacterCollection({ type }: { type: string }) {
   const { status, slots, refresh } = useCollection();
-  const pathname = usePathname();
+  const pathname = usePagePath();
 
   if (status === "guest") return <SignInCard next={pathname} type={type} />;
   if (status === "error") return <BookError onRetry={refresh} />;

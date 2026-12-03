@@ -27,3 +27,9 @@ test("12 or fewer items need no button, 13 do", () => {
   expect(visibleCount(12, 1) === 12).toBe(true); // everything shows: nothing left to add
   expect(visibleCount(13, 1) < 13).toBe(true); // one is hidden: the button is needed
 });
+
+test("visibleCount adds the lead items on top of the pages", () => {
+  expect(visibleCount(30, 1, 1)).toBe(13);
+  expect(visibleCount(30, 2, 1)).toBe(25);
+  expect(visibleCount(10, 1, 1)).toBe(10);
+});

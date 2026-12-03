@@ -12,7 +12,8 @@
       "quote_en": "If you want to change the world, you have to be ready to change your mind.",
       "quote_th": "ใครอยากเปลี่ยนโลก ต้องพร้อมจะเปลี่ยนความคิดตัวเองก่อน",
       "author_en": "Christopher Hitchens",
-      "author_th": "คริสโตเฟอร์ ฮิตเชนส์"
+      "author_th": "คริสโตเฟอร์ ฮิตเชนส์",
+      "desc_en": "Caine is not quiet because there is nothing to say, but because he waits for everything to settle. Inside an INTJ's head there is a plan, a backup plan, and a backup for the backup. He has the answer before anyone else knows there is a problem. An INTJ does not need to prove they are the smartest in the room, and will never waste time on nonsense."
     },
     "INTP": {
       "name_en": "The Theorist",
@@ -26,7 +27,8 @@
       "quote_en": "The more I read, the more I acquire, the more certain I am that I know nothing.",
       "quote_th": "ยิ่งฉันอ่านมาก ยิ่งรู้ว่าฉันไม่รู้อะไรเลย",
       "author_en": "Voltaire",
-      "author_th": "วอลแตร์"
+      "author_th": "วอลแตร์",
+      "desc_en": "Mavis loves the questions other people call pointless, but for an INTP they are the most interesting things in the world. The hardest thing for an INTP is not finding answers, it is stopping the next question."
     },
     "ENTJ": {
       "name_en": "The Conqueror",
@@ -40,7 +42,8 @@
       "quote_en": "The price of greatness is responsibility.",
       "quote_th": "ราคาของความยิ่งใหญ่ คือความรับผิดชอบ",
       "author_en": "Winston Churchill",
-      "author_th": "วินสตัน เชอร์ชิลล์"
+      "author_th": "วินสตัน เชอร์ชิลล์",
+      "desc_en": "Conrad has a goal and a fully concrete plan to reach it. He sees opportunities where others only see obstacles, and when an ENTJ pushes someone hard, it is because he wants to take that person somewhere better."
     },
     "ENTP": {
       "name_en": "The Challenger",
@@ -54,7 +57,8 @@
       "quote_en": "The role of the artist is to ask questions, not answer them.",
       "quote_th": "หน้าที่ของศิลปิน คือตั้งคำถาม ไม่ใช่หาคำตอบ",
       "author_en": "Anton Chekhov",
-      "author_th": "อันตอน เชคอฟ"
+      "author_th": "อันตอน เชคอฟ",
+      "desc_en": "Felix does not argue to win. He argues because no one has asked the most important question yet. An ENTP is uneasy with answers everyone accepts without checking. He does not care whether others agree; an ENTP just wants to know whether a new angle gives a new answer."
     },
     "INFJ": {
       "name_en": "The Oracle",
@@ -68,7 +72,8 @@
       "quote_en": "The quieter you become, the more you are able to hear.",
       "quote_th": "ยิ่งเงียบ ยิ่งได้ยิน",
       "author_en": "Rumi",
-      "author_th": "รูมี"
+      "author_th": "รูมี",
+      "desc_en": "Luna senses things before they happen, and later it usually turns out she was not imagining it. An INFJ often understands people more deeply than they understand themselves, and sometimes that is exhausting. What an INFJ wants is a space where, just once, she does not have to carry anyone's feelings."
     },
     "INFP": {
       "name_en": "The Idealist",
@@ -82,7 +87,8 @@
       "quote_en": "Not all those who wander are lost.",
       "quote_th": "ไม่ใช่ทุกคนที่ร่อนเร่ จะกำลังหลงทาง",
       "author_en": "J.R.R. Tolkien",
-      "author_th": "เจ.อาร์.อาร์. โทลคีน"
+      "author_th": "เจ.อาร์.อาร์. โทลคีน",
+      "desc_en": "Kumo has a private world no one else has seen, not because it is hidden, but because Kumo does not know how to share it. An INFP feels everything too deeply for words, and on days when the world is cruel for no reason, an INFP is the last one still choosing to believe there is always something beautiful hidden in it."
     },
     "ENFJ": {
       "name_en": "The Solace",
@@ -96,7 +102,8 @@
       "quote_en": "A candle loses nothing by lighting another candle.",
       "quote_th": "แสงเทียนไม่เคยหม่นลง เพียงเพราะส่งต่อเปลวไฟให้คนอื่น",
       "author_en": "James Keller",
-      "author_th": "เจมส์ เคลเลอร์"
+      "author_th": "เจมส์ เคลเลอร์",
+      "desc_en": "Alfred sees your potential before you see it yourself, and he will keep helping you become your best version. An ENFJ is a natural caretaker, but sometimes he also wishes someone would ask: and how are you doing?"
     },
     "ENFP": {
       "name_en": "The Trailblazer",
@@ -110,7 +117,8 @@
       "quote_en": "Life is either a daring adventure or nothing at all.",
       "quote_th": "ชีวิตมีสองทางเลือก ไม่ยอมเสี่ยงเพื่อผจญภัย ก็ยอมจำนนต่อความว่างเปล่า",
       "author_en": "Helen Keller",
-      "author_th": "เฮเลน เคลเลอร์"
+      "author_th": "เฮเลน เคลเลอร์",
+      "desc_en": "Penny gets excited about everything, sincerely, and feels anything is possible. That can make an ENFP seem easily distracted, jumping from one thing to the next, while others may not know that under the sparkle there is real heaviness when things do not turn out as hoped."
     },
     "ISTJ": {
       "name_en": "The Steward",
@@ -124,7 +132,8 @@
       "quote_en": "Well done is better than well said.",
       "quote_th": "พูดดีได้ ไม่สู้ทำได้ดี",
       "author_en": "Benjamin Franklin",
-      "author_th": "เบนจามิน แฟรงคลิน"
+      "author_th": "เบนจามิน แฟรงคลิน",
+      "desc_en": "Henry does what should be done whether or not anyone is watching. He does not need applause, he needs things to be right. An ISTJ may not talk much, but once he gives his word he is the most dependable person there is. On a day he is not around, everyone feels at once that something is different."
     },
     "ISFJ": {
       "name_en": "The Wellspring",
@@ -138,7 +147,8 @@
       "quote_en": "Kindness is the language which the deaf can hear and the blind can see.",
       "quote_th": "ความกรุณา คือภาษาที่คนหูหนวกได้ยิน และคนตาบอดมองเห็น",
       "author_en": "Mark Twain",
-      "author_th": "มาร์ก ทเวน"
+      "author_th": "มาร์ก ทเวน",
+      "desc_en": "Charlotte remembers everyone's birthday, who is allergic to what, and what each person once said they liked, and does it all for them without expecting anything back. What an ISFJ rarely says is that she sometimes gets tired of always thinking of everyone first, while not being sure anyone has thought of her yet."
     },
     "ESTJ": {
       "name_en": "The Marshal",
@@ -152,7 +162,8 @@
       "quote_en": "An army of sheep led by a lion would defeat an army of lions led by a sheep.",
       "quote_th": "ฝูงแกะที่นำโดยราชสีห์ เอาชนะฝูงสิงโตที่นำโดยแกะได้เสมอ",
       "author_en": "Alexander the Great",
-      "author_th": "อเล็กซานเดอร์มหาราช"
+      "author_th": "อเล็กซานเดอร์มหาราช",
+      "desc_en": "Aalto is not strict because he likes being the boss. He does it because he knows that if no one stands up for what is right, the system slowly falls apart. He may seem stiff to people who do not know him yet, but on the day you need someone ready to get the job done, an ESTJ is the best one for it."
     },
     "ESFJ": {
       "name_en": "The Peacekeeper",
@@ -166,7 +177,8 @@
       "quote_en": "The quality of your life is the quality of your relationships.",
       "quote_th": "หากอยากรู้ว่าชีวิตของคุณงดงามแค่ไหน ให้หันไปดูผู้คนที่อยู่เคียงข้างคุณ",
       "author_en": "Tony Robbins",
-      "author_th": "โทนี ร็อบบินส์"
+      "author_th": "โทนี ร็อบบินส์",
+      "desc_en": "Julian picks up the mood of a room at once and always makes it better. An ESFJ has a special power to make others feel they matter, but people often mistake that for having no needs of his own, when he simply always chooses to care for others' needs first, which not everyone can do."
     },
     "ISTP": {
       "name_en": "The Fixer",
@@ -180,7 +192,8 @@
       "quote_en": "Action is eloquence.",
       "quote_th": "การกระทำงดงามที่สุดเสมอ",
       "author_en": "William Shakespeare",
-      "author_th": "วิลเลียม เชกสเปียร์"
+      "author_th": "วิลเลียม เชกสเปียร์",
+      "desc_en": "Jax says little but notices everything. He knows what is broken and what to do next before anyone has time to ask what happened. An ISTP may look calm and detached, but he never runs away, and he is always ready if you need him."
     },
     "ISFP": {
       "name_en": "The Vignette",
@@ -194,7 +207,8 @@
       "quote_en": "To be yourself in a world that is constantly trying to make you something else is the greatest accomplishment.",
       "quote_th": "การเป็นตัวของตัวเองได้ในโลกที่พยายามบังคับให้คุณเป็นคนอื่นตลอดเวลา คือความสำเร็จที่ยิ่งใหญ่ที่สุดในชีวิต",
       "author_en": "Ralph Waldo Emerson",
-      "author_th": "ราล์ฟ วัลโด เอเมอร์สัน"
+      "author_th": "ราล์ฟ วัลโด เอเมอร์สัน",
+      "desc_en": "Wendy feels the beauty in things others do not notice: evening light, the sound of rain, a stranger's smile. An ISFP is not quiet because there is nothing to say, but because some things are already beautiful on their own, with no need to explain them."
     },
     "ESTP": {
       "name_en": "The Maverick",
@@ -208,7 +222,8 @@
       "quote_en": "You miss 100% of the shots you don't take.",
       "quote_th": "ยิงพลาด ยังดีกว่าไม่ได้ยิง",
       "author_en": "Wayne Gretzky",
-      "author_th": "เวย์น เกรตซ์กี"
+      "author_th": "เวย์น เกรตซ์กี",
+      "desc_en": "Axel does not wait for permission. He has already started, and it often turns out better than planned. An ESTP is not very afraid of mistakes, but is far more afraid of standing still doing nothing. Beneath all that daring, Axel reads people very well, reads the room easily, and sees a much bigger picture than many people think."
     },
     "ESFP": {
       "name_en": "The Spotlight",
@@ -222,7 +237,8 @@
       "quote_en": "You only live once, but if you do it right, once is enough.",
       "quote_th": "ชีวิตมีแค่ครั้งเดียว แต่ถ้าใช้ถูกแล้ว ครั้งเดียวก็เกินพอ",
       "author_en": "Mae West",
-      "author_th": "เม เวสต์"
+      "author_th": "เม เวสต์",
+      "desc_en": "Every room Hanni walks into suddenly feels like it has a spotlight on it. An ESFP naturally shares their happiness with everyone around. What others do not know is that an ESFP secretly wonders: if my light ever fades, will people look at me less?"
     }
   },
   "houses": {
@@ -255,7 +271,9 @@
           "char": "Felix"
         }
       ],
-      "desc": "เพราะมองโลกเป็นระบบ และคิดคำนวณทะลุทะลวงถึงแก่น ชาว Lavenders ที่มีความคิดในหัวแล่นอยู่ตลอดเวลา อาจจะทำให้คนที่นั่งข้างๆ รู้สึกตามไม่ทันอยู่นิดนึง (เขาไม่ได้ตั้งใจหรอกนะ)\n\nภายนอกอาจจะดูเย็นชา แต่จริงๆ แล้วเค้าแค่กำลังโฟกัสสุดๆ เท่านั้นแหละ ชาว Lavenders ไม่ได้ไม่แคร์ แค่แคร์ในแบบของตัวเอง"
+      "desc": "เพราะมองโลกเป็นระบบ และคิดคำนวณทะลุทะลวงถึงแก่น ชาว Lavenders ที่มีความคิดในหัวแล่นอยู่ตลอดเวลา อาจจะทำให้คนที่นั่งข้างๆ รู้สึกตามไม่ทันอยู่นิดนึง (เขาไม่ได้ตั้งใจหรอกนะ)\n\nภายนอกอาจจะดูเย็นชา แต่จริงๆ แล้วเค้าแค่กำลังโฟกัสสุดๆ เท่านั้นแหละ ชาว Lavenders ไม่ได้ไม่แคร์ แค่แคร์ในแบบของตัวเอง",
+      "latin_en": "Aedifica Dum Fluit: build while time flows by",
+      "desc_en": "Because they see the world as a system and think things through to the core, Lavenders, whose minds are always racing, can leave the person beside them a little behind (they don't mean to).\n\nThey may look cold on the outside, but really they are just deeply focused. Lavenders do care, just in their own way."
     },
     "Clovers": {
       "slug": "clovers",
@@ -286,7 +304,9 @@
           "char": "Penny"
         }
       ],
-      "desc": "โอบกอดทุกคนโดยไม่มีเงื่อนไข ไม่ต้องอธิบายอะไร แค่อยู่ด้วยกันก็โอเคแล้ว บ้าน Clovers ทำให้คุณรู้สึกได้ทันทีว่าเป็นที่ต้อนรับ\n\nเสาหลักเดียวกันของบ้านเขียว คือความรู้สึกเป็นสิ่งสำคัญ แต่ข้างในของชาว Clovers ก็เหนื่อยได้เหมือนกัน เพราะคนที่รู้สึกเยอะ ก็แบกรับอะไรเยอะตามไปด้วย และอาจจะแบกอยู่คนเดียวโดยไม่ทันได้บอกใคร"
+      "desc": "โอบกอดทุกคนโดยไม่มีเงื่อนไข ไม่ต้องอธิบายอะไร แค่อยู่ด้วยกันก็โอเคแล้ว บ้าน Clovers ทำให้คุณรู้สึกได้ทันทีว่าเป็นที่ต้อนรับ\n\nเสาหลักเดียวกันของบ้านเขียว คือความรู้สึกเป็นสิ่งสำคัญ แต่ข้างในของชาว Clovers ก็เหนื่อยได้เหมือนกัน เพราะคนที่รู้สึกเยอะ ก็แบกรับอะไรเยอะตามไปด้วย และอาจจะแบกอยู่คนเดียวโดยไม่ทันได้บอกใคร",
+      "latin_en": "Sentio Ergo Sum: I feel, therefore I am",
+      "desc_en": "They embrace everyone without conditions. No need to explain anything: just being together is enough. The Clover house makes you feel welcome straight away.\n\nThe pillar the green house shares is that feelings matter. But inside, Clovers get tired too, because those who feel a lot also carry a lot, and may carry it alone without telling anyone."
     },
     "Forget-me-nots": {
       "slug": "forget-me-nots",
@@ -317,7 +337,9 @@
           "char": "Julian"
         }
       ],
-      "desc": "เพราะเตรียมพร้อมอยู่ตลอดเวลา และพึ่งพาได้เสมอ ชาว Forget-me-nots จึงเป็นเบื้องหลังของความสำเร็จของทุกสิ่งอยู่แบบเงียบๆ\n\nทั้งสี่คนมีสิ่งหนึ่งที่เหมือนกัน คือพวกเขาทำสิ่งที่พูดไว้จริงๆ ในโลกที่ทุกคนดีแต่พูด ชาว Forget-me-nots คือคนที่ทำ \"ทุกครั้ง\" โดยไม่ต้องรอแรงบันดาลใจ เขาทำมันลงไปอย่างเป็นธรรมชาติ\n\nสิ่งที่คนส่วนใหญ่มักมองข้ามคือชาว Forget-me-nots ก็ต้องการคนมาดูแลเขาบ้างเหมือนกัน แม้จะไม่เคยออกปากขอก็ตาม"
+      "desc": "เพราะเตรียมพร้อมอยู่ตลอดเวลา และพึ่งพาได้เสมอ ชาว Forget-me-nots จึงเป็นเบื้องหลังของความสำเร็จของทุกสิ่งอยู่แบบเงียบๆ\n\nทั้งสี่คนมีสิ่งหนึ่งที่เหมือนกัน คือพวกเขาทำสิ่งที่พูดไว้จริงๆ ในโลกที่ทุกคนดีแต่พูด ชาว Forget-me-nots คือคนที่ทำ \"ทุกครั้ง\" โดยไม่ต้องรอแรงบันดาลใจ เขาทำมันลงไปอย่างเป็นธรรมชาติ\n\nสิ่งที่คนส่วนใหญ่มักมองข้ามคือชาว Forget-me-nots ก็ต้องการคนมาดูแลเขาบ้างเหมือนกัน แม้จะไม่เคยออกปากขอก็ตาม",
+      "latin_en": "Lucet Dum Ardet: it shines while it burns",
+      "desc_en": "Always prepared and always dependable, Forget-me-nots are quietly behind the success of everything.\n\nAll four share one thing: they really do what they say. In a world full of talk, Forget-me-nots are the ones who do it \"every time\" without waiting for inspiration. It comes to them naturally.\n\nWhat most people overlook is that Forget-me-nots need someone to look after them too, even if they never ask."
     },
     "Dandelions": {
       "slug": "dandelions",
@@ -348,7 +370,9 @@
           "char": "Hanni"
         }
       ],
-      "desc": "ข้อจำกัดคืออะไร? ชาว Dandelions ไม่รู้จัก เพราะเต็มไปด้วยพลังใจที่ล้นเหลือ และอยู่กับปัจจุบันได้เก่งที่สุดในบรรดาทั้งสี่บ้าน ชาวบ้านเหลืองเลยสามารถใช้ชีวิตในแบบที่คนอื่นมองเข้ามาแล้วก็อยากจะเอาอย่างบ้าง แต่ก็ไม่สามารถเลียนแบบได้\n\nพวกเขาไม่ได้ประมาท แค่ไม่คิดว่าชีวิตจำเป็นต้องรอให้ทุกอย่างพร้อมก่อน แต่สิ่งที่คนในบ้านนี้ยังเรียนรู้กันอยู่คือบางทีการชะลอสักนิดนึงแล้วมองข้างหลังก็ไม่ใช่เรื่องเสียหาย"
+      "desc": "ข้อจำกัดคืออะไร? ชาว Dandelions ไม่รู้จัก เพราะเต็มไปด้วยพลังใจที่ล้นเหลือ และอยู่กับปัจจุบันได้เก่งที่สุดในบรรดาทั้งสี่บ้าน ชาวบ้านเหลืองเลยสามารถใช้ชีวิตในแบบที่คนอื่นมองเข้ามาแล้วก็อยากจะเอาอย่างบ้าง แต่ก็ไม่สามารถเลียนแบบได้\n\nพวกเขาไม่ได้ประมาท แค่ไม่คิดว่าชีวิตจำเป็นต้องรอให้ทุกอย่างพร้อมก่อน แต่สิ่งที่คนในบ้านนี้ยังเรียนรู้กันอยู่คือบางทีการชะลอสักนิดนึงแล้วมองข้างหลังก็ไม่ใช่เรื่องเสียหาย",
+      "latin_en": "Quo Fert Ventus Volamus: where the wind carries us, we fly",
+      "desc_en": "Limits? Dandelions have never heard of them. Overflowing with heart and the best of all four houses at living in the moment, the yellow house lives a life others look at and want to copy, but cannot.\n\nThey are not careless; they just do not believe life has to wait until everything is ready. What this house is still learning is that slowing down a little and looking back is not a bad thing."
     }
   }
 }

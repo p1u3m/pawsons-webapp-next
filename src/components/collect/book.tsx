@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, LockIcon, XIcon } from "@phosphor-icons/react";
@@ -26,10 +27,10 @@ import {
 
 export const SLOTS_PER_BOOK = 12;
 
-const stateLabel: Record<SlotState, string> = {
-  earned: "ได้แล้ว",
-  locked: "ยังไม่ได้",
-  soon: "เร็ว ๆ นี้",
+const stateLabel: Record<SlotState, { th: string; en: string }> = {
+  earned: { th: "ได้แล้ว", en: "Earned" },
+  locked: { th: "ยังไม่ได้", en: "Not yet" },
+  soon: { th: "เร็ว ๆ นี้", en: "Coming soon" },
 };
 
 /** Rules that are earned by reading, so the details can point to the character's posts. */
@@ -45,6 +46,7 @@ export function CollectionBook({ type, slots }: { type: string; slots?: Slot[] }
   const character = getCharacter(type);
   const headingId = useId();
   const [open, setOpen] = useState<Slot | null>(null);
+  const { tr } = useT();
   if (!character) return null;
   const shown = slots ?? [];
   const placeholders = slots ? 0 : SLOTS_PER_BOOK;
@@ -62,7 +64,8 @@ export function CollectionBook({ type, slots }: { type: string; slots?: Slot[] }
       </span>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id={headingId} className="text-title font-bold text-ink">
-          สมุดของ <span lang="en">{character.name}</span>
+          {tr("สมุดของ", "")} <span lang="en">{character.name}</span>
+          {tr("", "'s book")}
         </h2>
         <span className={counterPill}>
           {slots ? countEarned(slots) : 0}/{SLOTS_PER_BOOK}
@@ -87,14 +90,15 @@ export function CollectionBook({ type, slots }: { type: string; slots?: Slot[] }
 
 /** A square in the book. Earned: house tint and colour. Locked: a silhouette. Soon: a lock. */
 export function SlotTile({ slot, onOpen }: { slot: Slot; onOpen: () => void }) {
-  const title = slotTitle(slot);
+  const { lang } = useT();
+  const title = slotTitle(slot, lang);
   const share = slot.target > 1 ? Math.min(slot.current / slot.target, 1) : 0;
 
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${title} ${stateLabel[slot.state]}`}
+      aria-label={`${title} ${stateLabel[slot.state][lang]}`}
       aria-haspopup="dialog"
       className={cn(tileClass[slot.state], tilePress)}
     >
@@ -125,7 +129,8 @@ export function SlotDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const title = slotTitle(slot);
+  const { lang, tr } = useT();
+  const title = slotTitle(slot, lang);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -146,7 +151,7 @@ export function SlotDialog({
       <div className="grid justify-items-center gap-3 p-6 text-center">
         <button
           type="button"
-          aria-label="ปิด"
+          aria-label={tr("ปิด", "Close")}
           onClick={() => ref.current?.close()}
           className={cn("justify-self-end rounded-full p-2 text-ink", tilePress)}
         >
@@ -163,7 +168,9 @@ export function SlotDialog({
             />
           )}
         </span>
-        <span className="text-caption font-bold text-ink-muted">{stateLabel[slot.state]}</span>
+        <span className="text-caption font-bold text-ink-muted">
+          {stateLabel[slot.state][lang]}
+        </span>
         <h2 id={titleId} className="text-title font-bold">
           {title}
         </h2>
@@ -171,7 +178,7 @@ export function SlotDialog({
           <p className="text-body text-ink-soft">{slot.item.description}</p>
         ) : null}
         {slot.state !== "soon" ? (
-          <p className="text-body-sm text-ink-muted">{slotHint(slot, name)}</p>
+          <p className="text-body-sm text-ink-muted">{slotHint(slot, name, lang)}</p>
         ) : null}
         {slot.state === "locked" && slot.target > 1 ? (
           <p className="text-body-sm font-bold text-ink">
@@ -183,7 +190,7 @@ export function SlotDialog({
             href={characterHref({ type: slot.item.character_type })}
             className={cn(finchButton("accent"), "mt-1")}
           >
-            ไปอ่านเรื่องของ <span lang="en">{name}</span>
+            {tr("ไปอ่านเรื่องของ", "Read stories about")} <span lang="en">{name}</span>
             <ArrowRightIcon aria-hidden="true" weight="bold" className="size-4" />
           </Link>
         ) : null}
@@ -194,15 +201,21 @@ export function SlotDialog({
 
 /** What a visitor sees in place of a book: one line on what collecting is, and a way in. */
 export function SignInCard({ next, type = "INFP" }: { next: string; type?: string }) {
+  const { tr } = useT();
   return (
     <FinchCard className="grid justify-items-center gap-3 text-center">
       <Chibi type={type.toUpperCase()} size={120} />
-      <h2 className="text-lead font-bold">เข้าสู่ระบบเพื่อเริ่มสะสม</h2>
+      <h2 className="text-lead font-bold">
+        {tr("เข้าสู่ระบบเพื่อเริ่มสะสม", "Sign in to start collecting")}
+      </h2>
       <p className="max-w-[36ch] text-body-sm text-ink/70">
-        อ่านเรื่องและทำควิซเพื่อเก็บของสะสมของเพื่อนทั้ง 16 ตัว ครบ 12 ชิ้นต่อเล่ม
+        {tr(
+          "อ่านเรื่องและทำควิซเพื่อเก็บของสะสมของเพื่อนทั้ง 16 ตัว ครบ 12 ชิ้นต่อเล่ม",
+          "Read stories and take the quiz to collect gifts from all 16 friends, 12 in each book.",
+        )}
       </p>
       <a href={`/auth/google?next=${encodeURIComponent(next)}`} className={finchButton("accent")}>
-        เข้าสู่ระบบ
+        {tr("เข้าสู่ระบบ", "Sign in")}
       </a>
     </FinchCard>
   );
@@ -210,12 +223,17 @@ export function SignInCard({ next, type = "INFP" }: { next: string; type?: strin
 
 /** Shown when the collection could not be read. */
 export function BookError({ onRetry }: { onRetry: () => void }) {
+  const { tr } = useT();
   return (
     <FinchCard className="grid justify-items-center gap-3 text-center">
-      <h2 className="text-lead font-bold">เปิดสมุดไม่ได้ตอนนี้</h2>
-      <p className="text-body-sm text-ink/70">ลองใหม่อีกครั้งในอีกสักครู่</p>
+      <h2 className="text-lead font-bold">
+        {tr("เปิดสมุดไม่ได้ตอนนี้", "The book cannot open right now")}
+      </h2>
+      <p className="text-body-sm text-ink/70">
+        {tr("ลองใหม่อีกครั้งในอีกสักครู่", "Please try again in a moment.")}
+      </p>
       <button type="button" onClick={onRetry} className={finchButton("white")}>
-        ลองอีกครั้ง
+        {tr("ลองอีกครั้ง", "Try again")}
       </button>
     </FinchCard>
   );

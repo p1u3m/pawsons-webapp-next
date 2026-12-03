@@ -5,16 +5,20 @@ import { SectionTitle } from "@/components/paper-ui";
 import { houseVars } from "@/components/tiles";
 import { relationLabels, relations, type RelationKind } from "@/lib/character-relations";
 import { getCharacter } from "@/lib/data";
+import { getT } from "@/lib/i18n/server";
 
 const kinds: RelationKind[] = ["pair", "enemy", "blindspot"];
 
 /** Friends from the other houses: the best pair, the playful opposite and the blind-spot friend. */
-export function CharacterRelations({ name, type }: { name: string; type: string }) {
+export async function CharacterRelations({ name, type }: { name: string; type: string }) {
   const entry = relations[type];
   if (!entry) return null;
+  const { tr } = await getT();
   return (
     <section aria-labelledby="relations-title" className="grid gap-6 pb-12 md:gap-8 md:pb-16">
-      <SectionTitle id="relations-title">{name} กับเพื่อนต่างบ้าน</SectionTitle>
+      <SectionTitle id="relations-title">
+        {tr(`${name} กับเพื่อนต่างบ้าน`, `${name} and friends from other houses`)}
+      </SectionTitle>
       <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
         {kinds.map((kind) => {
           const other = getCharacter(entry[kind].type);
@@ -28,7 +32,7 @@ export function CharacterRelations({ name, type }: { name: string; type: string 
                 className="grid h-full grid-cols-[96px_1fr] content-start gap-3 rounded-card-sm bg-cream p-3 text-ink press-card [--depth:3px] md:grid-cols-1"
               >
                 <strong className="col-span-full px-1 pt-0.5 text-title text-(--house-ink)">
-                  {label.title}
+                  {tr(label.title, label.titleEn)}
                 </strong>
                 <span className="relative block aspect-square overflow-hidden rounded-tile bg-(--band) md:aspect-[4/3]">
                   <Image
@@ -46,7 +50,9 @@ export function CharacterRelations({ name, type }: { name: string; type: string 
                       {other.type}
                     </span>
                   </span>
-                  <span className="text-body-sm text-ink-soft">{entry[kind].why}</span>
+                  <span className="text-body-sm text-ink-soft">
+                    {tr(entry[kind].why, entry[kind].whyEn)}
+                  </span>
                 </span>
               </Link>
             </li>

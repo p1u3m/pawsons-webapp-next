@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { houseVars } from "@/components/tiles";
 import type { Character } from "@/lib/data";
+import { T } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 export const characterHref = (c: { type: string }) => `/characters/${c.type.toLowerCase()}`;
@@ -30,7 +31,9 @@ export function CharacterTile({ character: c }: { character: Character }) {
             {c.type}
           </span>
         </span>
-        <span className="line-clamp-2 text-body-sm text-ink-muted">{c.tagline}</span>
+        <span className="line-clamp-2 text-body-sm text-ink-muted">
+          <T th={c.tagline} en={c.taglineEn} />
+        </span>
       </span>
     </Link>
   );

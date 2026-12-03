@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CheckIcon } from "@phosphor-icons/react/ssr";
+import { T } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 /** One placeholder shape: flat, faint, one corner radius, laid out like the page. */
@@ -16,9 +17,11 @@ export function LoadingStatus({
   children: ReactNode;
 }) {
   return (
-    <div role="status" aria-label="กำลังโหลด" className={className}>
+    <div role="status" className={className}>
       {children}
-      <span className="sr-only">กำลังโหลด…</span>
+      <span className="sr-only">
+        <T th="กำลังโหลด…" en="Loading…" />
+      </span>
     </div>
   );
 }

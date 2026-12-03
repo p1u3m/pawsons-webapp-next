@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { matchesQuery } from "../src/lib/shop/search";
 import type { ProductRow } from "../src/lib/shop/types";
 import { loadSupabaseEnv } from "./helpers/env";
+import { pick } from "./helpers/pick";
 import { skipWhenSamplesPresent } from "./helpers/samples";
 
 function p(over: Partial<ProductRow> = {}): ProductRow {
@@ -9,6 +10,8 @@ function p(over: Partial<ProductRow> = {}): ProductRow {
     slug: "infp-sticker",
     title: "INFP · Sticker",
     description: "สติกเกอร์เพื่อนตัวน้อย",
+    title_en: null,
+    description_en: null,
     kind: "sticker",
     character_type: "INFP",
     price_satang: 5900,
@@ -43,7 +46,7 @@ const { url, key } = loadSupabaseEnv();
 test.describe("shop search box", () => {
   test.skip(!url || !key, "needs .env.local with the Supabase URL and publishable key");
 
-  test("typing filters the list, works with the chips, and can be cleared", async ({ page }) => {
+  test("typing filters the list, works with the category, and can be cleared", async ({ page }) => {
     await skipWhenSamplesPresent();
     await page.goto("/shop");
     const cards = page.locator("main ul a[href^='/shop/']");
@@ -55,7 +58,7 @@ test.describe("shop search box", () => {
     await expect(count).toHaveText("4 รายการ");
     await box.fill("");
     await expect(cards).toHaveCount(12);
-    await page.getByRole("button", { name: "ตุ๊กตา", exact: true }).click();
+    await pick(page, "หมวด", "ตุ๊กตา");
     await box.fill("แก้วมัค");
     await expect(cards).toHaveCount(0);
     await expect(page.getByText("ไม่พบสินค้าที่ค้นหา")).toBeVisible();

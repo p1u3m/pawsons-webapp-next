@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { QUIZ_QUESTIONS, scoreQuiz } from "@/lib/quiz-config";
+import { saveQuizResult } from "@/lib/quiz-result";
 import { useCollect } from "@/components/collect/collect-provider";
 import { QuizProgress } from "./quiz-progress";
 import { QuizQuestionView } from "./quiz-question";
@@ -39,6 +40,7 @@ export default function Quiz() {
     const full = Array.from({ length: total }, (_, i) => answers[i] ?? 0);
     setLeaving(true);
     const type = scoreQuiz(full);
+    saveQuizResult(type);
     await record("quiz_result", { characterType: type });
     router.push(`/results/${type.toLowerCase()}`);
   }

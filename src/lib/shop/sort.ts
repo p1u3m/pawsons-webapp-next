@@ -1,11 +1,12 @@
+import type { Translate } from "@/lib/i18n/lang";
 import type { ProductRow } from "./types";
 
 export type SortKey = "shelf" | "price-asc" | "price-desc";
 
-export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-  { key: "shelf", label: "แนะนำ" },
-  { key: "price-asc", label: "ราคาต่ำไปสูง" },
-  { key: "price-desc", label: "ราคาสูงไปต่ำ" },
+export const sortOptions = (tr: Translate): { key: SortKey; label: string }[] => [
+  { key: "shelf", label: tr("แนะนำ", "Featured") },
+  { key: "price-asc", label: tr("ราคาต่ำไปสูง", "Price: low to high") },
+  { key: "price-desc", label: tr("ราคาสูงไปต่ำ", "Price: high to low") },
 ];
 
 /** Sorts a copy of the list. "shelf" keeps the order it arrived in (the shelf order from the database); equal prices keep that order too. */

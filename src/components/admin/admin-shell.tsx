@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePagePath } from "@/lib/i18n/client";
 import {
   ArrowSquareOutIcon,
   ChartBarIcon,
@@ -49,7 +49,7 @@ function isActive(pathname: string, href: string) {
  * (four tabs and "เพิ่มเติม"), like the site's own bottom nav, so every screen is one thumb away.
  */
 export function AdminShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePagePath();
   const current = ALL.find((item) => isActive(pathname, item.href));
 
   return (

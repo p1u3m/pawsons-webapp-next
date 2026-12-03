@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n/client";
 import { statusLabel } from "@/lib/shop/orders";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +28,7 @@ export function OrderStatusPill({
         className,
       )}
     >
-      {statusLabel(status, fulfillment)}
+      <T th={statusLabel(status, fulfillment)} en={statusLabel(status, fulfillment, "en")} />
     </span>
   );
 }

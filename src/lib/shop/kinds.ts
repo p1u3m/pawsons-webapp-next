@@ -13,9 +13,24 @@ const LABELS: Record<string, string> = {
   home: "ของใช้ในบ้าน",
 };
 
-/** The Thai name of a product kind; an unknown kind shows as its code. */
-export function kindLabel(kind: string): string {
-  return LABELS[kind] ?? kind;
+const LABELS_EN: Record<string, string> = {
+  sticker: "Stickers",
+  postcard: "Postcards",
+  plush: "Plush",
+  mug: "Mugs",
+  bottle: "Bottles",
+  stationery: "Stationery",
+  phone: "Phone accessories",
+  keychain: "Keychains and collectibles",
+  bag: "Bags and umbrellas",
+  apparel: "Clothes and wearables",
+  desk: "Desk things",
+  home: "Home things",
+};
+
+/** The name of a product kind in Thai or English; an unknown kind shows as its code. */
+export function kindLabel(kind: string, lang: "th" | "en" = "th"): string {
+  return (lang === "en" ? LABELS_EN[kind] : undefined) ?? LABELS[kind] ?? kind;
 }
 
 /** Every product kind with its Thai name, in menu order (for the admin form). */

@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { sortProducts } from "../src/lib/shop/sort";
 import type { ProductRow } from "../src/lib/shop/types";
 import { loadSupabaseEnv } from "./helpers/env";
+import { pick, pill } from "./helpers/pick";
 import { skipWhenSamplesPresent } from "./helpers/samples";
 
 function p(slug: string, price_satang: number): ProductRow {
@@ -9,6 +10,8 @@ function p(slug: string, price_satang: number): ProductRow {
     slug,
     title: slug,
     description: "",
+    title_en: null,
+    description_en: null,
     kind: "sticker",
     character_type: null,
     price_satang,
@@ -41,21 +44,20 @@ test.describe("shop sort", () => {
     await skipWhenSamplesPresent();
     await page.goto("/shop");
     const prices = page.locator("main ul a[href^='/shop/']");
-    const sort = page.getByLabel("เรียงตาม");
     const read = async () =>
       (await prices.allInnerTexts()).map((t) =>
         Number(/฿([\d,]+)/.exec(t)?.[1].replace(",", "") ?? NaN),
       );
-    await sort.selectOption("price-asc");
+    await pick(page, "เรียงตาม", "ราคาต่ำไปสูง");
     const asc = await read();
     expect(asc).toHaveLength(12);
     expect(asc).toEqual([...asc].sort((a, b) => a - b));
-    await sort.selectOption("price-desc");
+    await pick(page, "เรียงตาม", "ราคาสูงไปต่ำ");
     const desc = await read();
     expect(desc).toEqual([...desc].sort((a, b) => b - a));
     await page.getByRole("searchbox", { name: "ค้นหาสินค้า" }).fill("ถุงเท้า");
     await expect(prices).toHaveCount(1);
-    await sort.selectOption("shelf");
+    await pick(page, "เรียงตาม", "แนะนำ");
     await expect(prices).toHaveCount(1);
   });
 
@@ -65,6 +67,6 @@ test.describe("shop sort", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       360,
     );
-    await expect(page.getByLabel("เรียงตาม")).toBeVisible();
+    await expect(pill(page, "เรียงตาม")).toBeVisible();
   });
 });

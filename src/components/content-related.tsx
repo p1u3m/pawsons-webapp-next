@@ -1,4 +1,5 @@
 import { ContentCarousel } from "@/components/content-carousel";
+import { getT } from "@/lib/i18n/server";
 import type { ContentRow } from "@/lib/posts";
 
 /**
@@ -8,7 +9,7 @@ import type { ContentRow } from "@/lib/posts";
  * twice. Each row is a strip to swipe through, in a new order on every load. A row with nothing in
  * it is left out; with nothing at all the whole section is.
  */
-export function ContentRelated({
+export async function ContentRelated({
   characterName,
   houseName,
   houseTypes,
@@ -31,28 +32,37 @@ export function ContentRelated({
   const character = sameCharacter.filter((post) => !shown.has(post.id));
 
   if (sameTopic.length === 0 && character.length === 0) return null;
+  const { tr } = await getT();
   return (
     <section aria-labelledby="related-title" className="mt-14 grid gap-8 md:mt-16 md:gap-10">
-      <h2 id="related-title" className="text-title md:text-heading">
-        เรื่องเล็ก ๆ ที่น่าอ่านต่อ
+      <h2 id="related-title" className="text-title text-balance md:text-heading">
+        {tr("เรื่องเล็ก ๆ ที่น่าอ่านต่อ", "More stories to read")}
       </h2>
       {topicInHouse.length > 0 ? (
         <ContentCarousel
           title={
             houseName
-              ? `${topicLabel} จากเพื่อนในบ้าน ${houseName}`
-              : `${topicLabel} จากเพื่อนในบ้านเดียวกัน`
+              ? tr(
+                  `${topicLabel} จากเพื่อนในบ้าน ${houseName}`,
+                  `${topicLabel} from the ${houseName} house`,
+                )
+              : tr(`${topicLabel} จากเพื่อนในบ้านเดียวกัน`, `${topicLabel} from the same house`)
           }
           posts={topicInHouse}
         />
       ) : null}
       {topicElsewhere.length > 0 ? (
-        <ContentCarousel title={`${topicLabel} จากเพื่อนต่างบ้าน`} posts={topicElsewhere} />
+        <ContentCarousel
+          title={tr(`${topicLabel} จากเพื่อนต่างบ้าน`, `${topicLabel} from other houses`)}
+          posts={topicElsewhere}
+        />
       ) : null}
       {character.length > 0 ? (
         <ContentCarousel
           title={
-            characterName ? `เรื่องอื่น ๆ ของ ${characterName}` : "เรื่องอื่น ๆ ของเพื่อนคนนี้"
+            characterName
+              ? tr(`เรื่องอื่น ๆ ของ ${characterName}`, `More from ${characterName}`)
+              : tr("เรื่องอื่น ๆ ของเพื่อนคนนี้", "More from this friend")
           }
           posts={character}
         />

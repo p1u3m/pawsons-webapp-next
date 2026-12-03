@@ -1,6 +1,6 @@
 "use client";
 
-import { setRole } from "@/app/admin/members/actions";
+import { setRole } from "@/app/[lang]/admin/members/actions";
 import { AdminSelect, adminButton } from "./admin-ui";
 import { useAdminForm } from "./use-admin-form";
 
