@@ -5,7 +5,7 @@ import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { characterHref, FriendFace } from "@/components/character-ui";
 import { pageTitle } from "@/components/layout/page-layout";
 import { HOUSE_THEMES } from "@/components/finch/finch-shared";
-import { kitButton } from "@/components/kit/kit";
+import { BannerCard, kitButton, themeVars } from "@/components/kit/kit";
 import { HouseTile, houseVars } from "@/components/tiles";
 import { characters, houses, houseEmblemSrc, houseSigilSrc, houseText } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
@@ -23,54 +23,38 @@ export default async function Page() {
             {tr("บ้านไหนที่เป็นคุณ", "Which house is you?")}
           </h1>
           <p className="max-w-[48ch] text-body text-ink-muted">
-            {tr(
-              "สี่บ้าน สี่แบบของความสบายใจ แตะที่บ้านเพื่อเลื่อนไปรู้จักกัน",
-              "Four houses, four kinds of comfort. Tap a house to scroll to it.",
-            )}
+            {tr("สี่บ้าน สี่แบบของความสบายใจ", "Four houses, four kinds of comfort.")}
           </p>
         </header>
-        <nav
-          aria-label={tr("เลือกบ้าน", "Pick a house")}
-          className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4"
-        >
-          {houses.map((house) => {
-            const t = HOUSE_THEMES[house.id];
-            return (
-              <Link
-                key={house.id}
-                href={`#${house.id}`}
-                data-house-card
-                className="finch-press grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] overflow-hidden rounded-(--finch-r-tile) bg-white text-ink shadow-(--finch-ledge-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              >
-                {/* Like the friend cards: the sigil on the house's soft colour, the words on white. */}
-                <span
-                  style={{ backgroundColor: t.soft }}
-                  className="grid aspect-[5/4] place-items-center"
-                >
+        {/* One banner per house on its own pattern, its sigil in the corner. */}
+        <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
+          {houses.map((house) => (
+            <li key={house.id} style={themeVars(house.id)}>
+              <BannerCard
+                pattern={house}
+                eyebrow={house.name}
+                title={houseText(house, lang).title}
+                titleId={`banner-${house.id}`}
+                action={
+                  <Link href={`/houses/${house.id}`} className={kitButton({ size: "sm" })}>
+                    {tr("รู้จักบ้าน", "Meet")} <span lang="en">{house.name}</span>
+                  </Link>
+                }
+                art={
                   <Image
                     src={houseSigilSrc(house)}
                     alt=""
-                    width={96}
-                    height={96}
-                    className="size-[65%]"
+                    width={176}
+                    height={176}
+                    // Larger than its corner: the banner's right and bottom edges cut it a little.
+                    className="h-auto w-full -translate-x-[12%] -translate-y-[18%] scale-150"
                   />
-                </span>
-                <span className="grid content-start gap-1 p-3">
-                  <span
-                    lang="en"
-                    style={{ color: t.bar }}
-                    className="truncate text-body leading-tight font-bold xs:text-lead"
-                  >
-                    {house.name}
-                  </span>
-                  <span className="text-caption text-ink-muted">
-                    {houseText(house, lang).title}
-                  </span>
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
+                }
+                className="h-full"
+              />
+            </li>
+          ))}
+        </ul>
       </section>
 
       {houses.map((house) => {

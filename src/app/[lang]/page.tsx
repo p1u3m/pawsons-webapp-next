@@ -3,12 +3,12 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { ContentCard } from "@/components/content-card";
 import { Chibi } from "@/components/finch/finch-ui";
-import { HOUSE_THEMES, type HouseId } from "@/components/finch/finch-shared";
+import { HOUSE_THEMES } from "@/components/finch/finch-shared";
 import { HomeView } from "@/components/home/home-view";
-import { BannerCard, ChibiStill, kitButton, themeVars } from "@/components/kit/kit";
+import { BannerCard, ChibiStill, kitButton } from "@/components/kit/kit";
 import { PageSection, sectionLink } from "@/components/layout/page-layout";
 import { getCategories, getContents } from "@/lib/contents";
-import { characters, getCharacter, houses, houseText } from "@/lib/data";
+import { characters, getCharacter, houses } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
 import { layoutOf, type ContentRow } from "@/lib/posts";
 import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
@@ -142,54 +142,6 @@ async function QuizHero() {
   );
 }
 
-/** One friend who stands for each house on its banner. */
-const HOUSE_FACE: Record<HouseId, string> = {
-  lavender: "INTJ",
-  clover: "INFP",
-  "forget-me-not": "ISFJ",
-  dandelion: "ESFP",
-};
-
-/** The four houses as banners on their own pattern, a friend from the house peeking in. */
-async function Houses() {
-  const { lang, tr } = await getT();
-  return (
-    <PageSection
-      titleId="home-houses"
-      title={tr("สี่บ้าน สี่แบบของความสบายใจ", "Four houses, four kinds of comfort")}
-      action={
-        <Link href="/houses" className={sectionLink}>
-          {tr("ดูทุกบ้าน", "See all houses")} <ArrowRightIcon size={16} weight="bold" aria-hidden />
-        </Link>
-      }
-    >
-      <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
-        {houses.map((house) => (
-          <li key={house.id} style={themeVars(house.id)}>
-            <BannerCard
-              pattern={house}
-              eyebrow={house.name}
-              title={houseText(house, lang).title}
-              titleId={`home-house-${house.id}`}
-              text={tr(
-                `เพื่อน ${characters.filter((c) => c.house.id === house.id).length} ตัวในบ้านนี้`,
-                `${characters.filter((c) => c.house.id === house.id).length} friends live here`,
-              )}
-              action={
-                <Link href={`/houses/${house.id}`} className={kitButton({ size: "sm" })}>
-                  {tr("รู้จักบ้าน", "Meet")} <span lang="en">{house.name}</span>
-                </Link>
-              }
-              art={<ChibiStill type={HOUSE_FACE[house.id]} size={176} />}
-              className="h-full"
-            />
-          </li>
-        ))}
-      </ul>
-    </PageSection>
-  );
-}
-
 /** The newest stories, four of them. */
 async function Latest({ posts }: { posts: ContentRow[] }) {
   if (posts.length === 0) return null;
@@ -261,7 +213,6 @@ function Landing({ latest }: { latest: ContentRow[] }) {
   return (
     <div className="wrap page-top grid grid-cols-1 gap-14 pb-[calc(110px+env(safe-area-inset-bottom))] md:gap-20 md:pb-24">
       <QuizHero />
-      <Houses />
       <Latest posts={latest} />
       <MoreToDo />
     </div>
