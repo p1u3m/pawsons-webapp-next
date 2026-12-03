@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { FinchNav, type FinchAccount, type FinchTabId } from "@/components/finch/finch-nav";
 import type { MenuItem } from "@/components/finch/finch-menu";
 import { resolveFinchTheme } from "@/components/finch/finch-theme";
@@ -10,6 +10,7 @@ import { usePagePath, useT } from "@/lib/i18n/client";
 import type { Translate } from "@/lib/i18n/lang";
 import { LangSwitch } from "@/components/lang-switch";
 import { floatingSpot } from "@/components/finch/finch-shared";
+import { readQuizResult } from "@/lib/quiz-result";
 import { isAdminPath } from "./hide-on-admin";
 
 /**
@@ -29,13 +30,19 @@ const HREFS: Record<FinchTabId, string> = {
   account: "/account",
 };
 
-/** The member's own places, as an even 2 x 2 (the quiz has its own banner in the menu). */
+/** The member's own places as tiles (the quiz has its own banner in the menu). */
 const tiles = (tr: Translate): MenuItem[] => [
   {
     label: tr("สมุดสะสม", "Collection book"),
     hint: tr("ของจากเพื่อนทุกตัว", "Gifts from every friend"),
     href: "/collectibles",
     emoji: "books",
+  },
+  {
+    label: tr("บุ๊กมาร์ก", "Bookmarks"),
+    hint: tr("เรื่องที่บันทึกไว้", "Stories you saved"),
+    href: "/bookmarks",
+    emoji: "bookmark",
   },
   {
     label: tr("ออเดอร์ของฉัน", "My orders"),
@@ -57,10 +64,23 @@ const tiles = (tr: Translate): MenuItem[] => [
   },
 ];
 
-const more = (tr: Translate, isAdmin: boolean): MenuItem[] => [
-  { label: tr("ดูผลตัวอย่าง", "See a sample result"), href: "/results/infp", emoji: "envelope" },
-  ...(isAdmin
-    ? [{ label: tr("จัดการเว็บ", "Manage site"), href: "/admin", emoji: "gear" as const }]
+/** The shop, and the share card once the visitor has a quiz result. Admin stays on the account page. */
+const more = (tr: Translate, resultType: string | null): MenuItem[] => [
+  {
+    label: tr("ร้านค้า", "Shop"),
+    hint: tr("ของจากเพื่อน ๆ", "Things from the friends"),
+    href: "/shop",
+    emoji: "wrapped_gift",
+  },
+  ...(resultType
+    ? [
+        {
+          label: tr("แชร์เพื่อนของคุณ", "Share your friend"),
+          hint: tr("การ์ดไว้แชร์ให้เพื่อนดู", "A card to show your friends"),
+          href: `/share/${resultType.toLowerCase()}`,
+          emoji: "megaphone" as const,
+        },
+      ]
     : []),
 ];
 
@@ -75,6 +95,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePagePath();
   const auth = useAuth();
   const { lang, tr } = useT();
+  // The quiz result lives in this browser: read after the first paint (the server has none),
+  // and again on each page, so finishing the quiz shows the share card in the menu.
+  const [resultType, setResultType] = useState<string | null>(null);
+  useEffect(() => {
+    setResultType(readQuizResult()?.type ?? null);
+  }, [pathname]);
   if (isAdminPath(pathname)) return <>{children}</>;
 
   const t = resolveFinchTheme(pathname);
@@ -110,7 +136,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         account={account}
         theme={{ bar: t.bar, page: t.page }}
         hrefs={HREFS}
-        menu={{ tiles: tiles(tr), more: more(tr, auth.isAdmin) }}
+        menu={{ tiles: tiles(tr), more: more(tr, resultType) }}
       />
     </div>
   );

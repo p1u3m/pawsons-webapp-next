@@ -202,16 +202,6 @@ export function AccountView() {
 
       <ul className="divide-y divide-black/8 overflow-hidden rounded-(--finch-r-card) bg-(--finch-card) shadow-(--finch-ledge)">
         <li>
-          <Row emoji="open_book" label={tr("สมุดสะสม", "Collection book")} href="/collectibles" />
-        </li>
-        <li>
-          <Row
-            emoji="bookmark"
-            label={tr("เรื่องที่บันทึกไว้", "Saved stories")}
-            href="/account/saved"
-          />
-        </li>
-        <li>
           <Row emoji="package" label={tr("ออเดอร์ของฉัน", "My orders")} href="/shop/orders" />
         </li>
         {auth.isAdmin ? (

@@ -26,13 +26,20 @@ test("a visitor sees the like count, bookmark and share on a post", async ({ pag
   await expect(page.getByRole("button", { name: "แชร์" })).toBeVisible();
 });
 
-test("a visitor on the saved page is asked to sign in, then comes back to it", async ({ page }) => {
-  await page.goto("/account/saved");
-  await expect(page.getByRole("heading", { level: 1, name: "เรื่องที่บันทึกไว้" })).toBeVisible();
+test("a visitor on the bookmarks page is asked to sign in, then comes back to it", async ({
+  page,
+}) => {
+  await page.goto("/bookmarks");
+  await expect(page.getByRole("heading", { level: 1, name: "บุ๊กมาร์ก" })).toBeVisible();
   await expect(page.getByRole("link", { name: "เข้าสู่ระบบด้วย Google" })).toHaveAttribute(
     "href",
-    "/auth/google?next=%2Faccount%2Fsaved",
+    "/auth/google?next=%2Fbookmarks",
   );
+});
+
+test("the old saved address leads to the bookmarks", async ({ page }) => {
+  await page.goto("/account/saved");
+  await expect(page).toHaveURL(/\/bookmarks$/);
 });
 
 test.describe("a member", () => {
@@ -84,11 +91,11 @@ test.describe("a member", () => {
       "true",
     );
 
-    // The account menu leads to the saved list.
-    await page.goto("/account");
-    await page.getByRole("link", { name: "เรื่องที่บันทึกไว้" }).click();
-    await expect(page).toHaveURL(/\/account\/saved$/);
-    await expect(page.getByRole("heading", { level: 1, name: "เรื่องที่บันทึกไว้" })).toBeVisible();
+    // The menu leads to the bookmarks.
+    await page.getByRole("button", { name: "เปิดเมนู" }).click();
+    await page.getByRole("link", { name: /บุ๊กมาร์ก/ }).click();
+    await expect(page).toHaveURL(/\/bookmarks$/);
+    await expect(page.getByRole("heading", { level: 1, name: "บุ๊กมาร์ก" })).toBeVisible();
     await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(1);
 
     await page.goto(href);
@@ -97,7 +104,7 @@ test.describe("a member", () => {
       "aria-pressed",
       "false",
     );
-    await page.goto("/account/saved");
-    await expect(page.getByText(/ยังไม่มีเรื่องที่บันทึกไว้/)).toBeVisible();
+    await page.goto("/bookmarks");
+    await expect(page.getByText(/ยังไม่มีบุ๊กมาร์ก/)).toBeVisible();
   });
 });

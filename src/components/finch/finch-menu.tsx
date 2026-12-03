@@ -230,7 +230,8 @@ export function FinchMenu({
         {tiles.length ? <GroupLabel>{tr("ของฉัน", "Mine")}</GroupLabel> : null}
         <ul className="grid grid-cols-2 gap-3">
           {tiles.map((item) => (
-            <li key={item.label}>
+            // An odd last tile spans the row, so the grid stays even.
+            <li key={item.label} className="last:odd:col-span-2">
               <Row
                 item={item}
                 onSelect={onSelect}

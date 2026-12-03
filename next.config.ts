@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // The root layout lives in app/[lang], so unknown addresses need app/global-not-found.tsx.
   experimental: { globalNotFound: true },
+  // Bookmarks moved from the account page to the menu.
+  async redirects() {
+    return [{ source: "/account/saved", destination: "/bookmarks", permanent: true }];
+  },
   images: {
     // Cover and product pictures live in public buckets of the project.
     remotePatterns: supabaseUrl
