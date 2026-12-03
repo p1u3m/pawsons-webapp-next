@@ -45,8 +45,6 @@ export default async function OrdersPage({
   return (
     <Page width="narrow" className="md:gap-8">
       <PageHeader
-        eyebrow={tr("ร้านค้า", "Shop")}
-        emoji="package"
         title={tr("ออเดอร์ของฉัน", "My orders")}
         lead={tr(
           "ของที่สั่งทั้งหมด แตะที่ออเดอร์เพื่อดูสถานะและที่อยู่จัดส่ง",
