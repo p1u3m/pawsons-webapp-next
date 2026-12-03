@@ -12,6 +12,14 @@ import { LangSwitch } from "@/components/lang-switch";
 import { floatingSpot } from "@/components/finch/finch-shared";
 import { isAdminPath } from "./hide-on-admin";
 
+/**
+ * Paying and following an order: switching language reloads the page, so these pages keep the
+ * language they opened in, and their corner stays for the cart and orders.
+ */
+export function hidesLangSwitch(pathname: string): boolean {
+  return /^\/shop\/(cart|orders|order-result)(\/|$)/.test(pathname);
+}
+
 const HREFS: Record<FinchTabId, string> = {
   home: "/",
   characters: "/characters",
@@ -87,14 +95,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
       ? { state: "in", name: displayName(auth.user, lang), picture: avatarUrl(auth.user) }
       : { state: "out" };
 
+  const showLang = !hidesLangSwitch(pathname);
   return (
     <div
       style={vars}
-      className="finch-site min-h-dvh bg-(--finch-page) pt-16 transition-colors duration-300 motion-reduce:transition-none md:pt-24"
+      data-no-lang={showLang ? undefined : ""}
+      className="group/site finch-site min-h-dvh bg-(--finch-page) pt-16 transition-colors duration-300 motion-reduce:transition-none md:pt-24"
     >
       {children}
-      {/* The language switch floats in the top right corner of every public page. */}
-      <LangSwitch className={floatingSpot.lang} />
+      {/* The language switch floats in the top right corner of the public pages. */}
+      {showLang ? <LangSwitch className={floatingSpot.lang} /> : null}
       <FinchNav
         active={t.tab}
         account={account}
