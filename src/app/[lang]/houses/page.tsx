@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { ArrowDownIcon, ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { characterHref, FriendFace } from "@/components/character-ui";
 import { pageTitle } from "@/components/layout/page-layout";
 import { HOUSE_THEMES } from "@/components/finch/finch-shared";
@@ -36,9 +36,14 @@ export default async function Page() {
                 title={houseText(house, lang).title}
                 titleId={`banner-${house.id}`}
                 action={
-                  <Link href={`/houses/${house.id}`} className={kitButton({ size: "sm" })}>
-                    {tr("รู้จักบ้าน", "Meet")} <span lang="en">{house.name}</span>
-                  </Link>
+                  // Just an arrow: down to this house's section on the page.
+                  <a
+                    href={`#${house.id}`}
+                    aria-label={tr(`เลื่อนไปที่บ้าน ${house.name}`, `Scroll to ${house.name}`)}
+                    className={cn(kitButton({ size: "sm" }), "size-11 px-0")}
+                  >
+                    <ArrowDownIcon size={20} weight="bold" aria-hidden />
+                  </a>
                 }
                 art={
                   <Image

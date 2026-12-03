@@ -12,7 +12,7 @@ test("/houses shows four houses with their four members", async ({ page }) => {
   await expect(page.locator(".pattern-tile")).toHaveCount(4);
 });
 
-test("/houses opens on one banner per house, each with its sigil and a way in", async ({
+test("/houses opens on one banner per house, each with its sigil and an arrow to its section", async ({
   page,
 }) => {
   await page.goto("/houses");
@@ -20,13 +20,16 @@ test("/houses opens on one banner per house, each with its sigil and a way in", 
     const banner = page.locator(`section[aria-labelledby="banner-${id}"]`);
     await expect(banner).toBeVisible();
     await expect(banner.locator(`img[src*="sigils"]`)).toHaveCount(1);
-    await expect(banner.getByRole("link", { name: /รู้จักบ้าน/ })).toHaveAttribute(
-      "href",
-      `/houses/${id}`,
-    );
+    await expect(banner.getByRole("link")).toHaveAttribute("href", `#${id}`);
     // No line under the title any more ("เพื่อน 4 ตัวในบ้านนี้").
     await expect(banner.getByText(/ตัวในบ้านนี้/)).toHaveCount(0);
   }
+  await page
+    .locator('section[aria-labelledby="banner-dandelion"]')
+    .getByRole("link", { name: "เลื่อนไปที่บ้าน Dandelion" })
+    .click();
+  await expect(page).toHaveURL(/#dandelion$/);
+  await expect(page.locator("main section#dandelion")).toBeInViewport();
 });
 
 test("house profile: name, members, one pattern tile, link to the quiz", async ({ page }) => {
