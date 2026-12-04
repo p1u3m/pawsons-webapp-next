@@ -169,8 +169,12 @@ export function LiftLobby() {
           transition: `transform ${ENTER_MS}ms cubic-bezier(0.5, 0, 0.2, 1), opacity ${ENTER_MS}ms ease-in`,
         }}
       >
-        {/* The rest of the lobby and the phone bar take about 430px: the lift gets what is left. */}
-        <Lift open={moving} className="h-[clamp(220px,calc(100dvh-430px),560px)] w-auto" />
+        {/* The rest of the lobby (and the phone bar) take about 400px, 380px from md: the lift
+            gets what is left. */}
+        <Lift
+          open={moving}
+          className="h-[clamp(240px,calc(100dvh-400px),600px)] w-auto md:h-[clamp(340px,calc(100dvh-380px),680px)]"
+        />
       </div>
 
       {/* The floor the lift stands on, fading into the page. */}
@@ -185,7 +189,7 @@ export function LiftLobby() {
           onClick={ride}
           className={cn(
             kitButton({ tone: "quiz", size: "lg" }),
-            "max-w-sm font-extrabold md:min-h-21 md:w-auto md:max-w-none md:min-w-100 md:px-16 md:text-[28px]",
+            "max-w-sm font-extrabold md:min-h-16 md:w-auto md:max-w-none md:min-w-72 md:px-12 md:text-title",
           )}
         >
           {tr("เริ่มทำควิซ", "Take the quiz")}
