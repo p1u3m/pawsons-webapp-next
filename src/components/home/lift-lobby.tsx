@@ -1,21 +1,21 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HOUSE_THEMES } from "@/components/finch/finch-shared";
 import { kitButton } from "@/components/kit/kit";
-import { characters, houses } from "@/lib/data";
+import { houseSigilSrc, houses } from "@/lib/data";
 import { useT } from "@/lib/i18n/client";
-import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
 import { cn } from "@/lib/utils";
 import { startQuizByLift } from "@/components/quiz/lift-arrival";
 
-/** Lobby wall, the lift and the floor it stands on. */
-const BAR = "#4a3b2a";
-const BAR_DEEP = "#2c2319";
-const AMBER = "#e0a52b";
-const SKY = "#9fd6f5";
+/** The lift's frame, doors, brass and the dial window behind the house badges. */
+const FRAME = "#2c2319";
+const DOOR = "#4a3b2a";
+const BRASS = "#e0a52b";
+const DIAL = "#e8f8ff";
 const CABIN = "#faf3e3";
 
 /** How long the doors take to open, then how long the walk into the lift takes (ms). */
@@ -24,117 +24,100 @@ const ENTER_MS = 650;
 
 type Phase = "idle" | "opening" | "entering";
 
-/** One floor per question, G first, spread over the dial from 160 to 20 degrees. */
-function dialFloors(total: number) {
-  return Array.from({ length: total + 1 }, (_, i) => {
-    const deg = 160 - (i * 140) / total;
-    const rad = (deg * Math.PI) / 180;
-    return {
-      label: i === 0 ? "G" : String(i),
-      x: 120 + 94 * Math.cos(rad),
-      y: 120 - 94 * Math.sin(rad),
-    };
-  });
-}
+/** The four house badges sit on one arc around the dial's centre (200, 200), mirrored left to right. */
+const BADGES = [144, 108, 72, 36].map((deg, i) => {
+  const rad = (deg * Math.PI) / 180;
+  return { house: houses[i], x: 200 + 118 * Math.cos(rad), y: 200 - 118 * Math.sin(rad) };
+});
 
 /**
- * The lift: a semicircle floor dial is its arch, a teardrop needle points at G, and two doors
- * slide into the walls when `open`. Drawn in one SVG so the dial, the line above the doors and
- * the door seam meet exactly.
+ * The lift: a frame of even thickness around an arched opening. The top half of the opening is the
+ * dial (the four house sigils and a needle on a half-round hub), a brass line runs across where the
+ * arch begins, and two doors below slide into the walls when `open`.
  */
 function Lift({ open, className }: { open: boolean; className?: string }) {
-  const clip = useId();
-  const floors = dialFloors(QUIZ_QUESTIONS.length);
+  const id = useId();
   const slide = (x: number) => ({
     transform: open ? `translateX(${x}px)` : "none",
     transition: `transform ${OPEN_MS}ms cubic-bezier(0.6, 0, 0.2, 1)`,
   });
   return (
-    <svg viewBox="0 0 240 376" aria-hidden="true" className={cn("overflow-visible", className)}>
+    <svg viewBox="0 0 400 636" aria-hidden="true" className={cn("overflow-visible", className)}>
       <defs>
-        <clipPath id={clip}>
-          <rect x="0" y="120" width="240" height="252" />
+        <clipPath id={`${id}-doors`}>
+          <rect x="32" y="204" width="336" height="388" />
         </clipPath>
+        {BADGES.map((b) => (
+          <clipPath key={b.house.id} id={`${id}-${b.house.id}`}>
+            <circle cx={b.x} cy={b.y} r="24" />
+          </clipPath>
+        ))}
       </defs>
-      <path d="M0 376 V124 A120 120 0 0 1 240 124 V376 Z" fill="rgb(0 0 0 / 0.1)" />
-      <path d="M0 372 V120 A120 120 0 0 1 240 120 V372 Z" fill={BAR} />
+
+      <path
+        d="M0 624 V212 A200 200 0 0 1 400 212 V624 A12 12 0 0 1 388 636 H12 A12 12 0 0 1 0 624 Z"
+        fill="rgb(0 0 0 / 0.12)"
+      />
+      <path
+        d="M0 612 V200 A200 200 0 0 1 400 200 V612 A12 12 0 0 1 388 624 H12 A12 12 0 0 1 0 612 Z"
+        fill={FRAME}
+      />
+      <path d="M32 200 A168 168 0 0 1 368 200 Z" fill={DIAL} />
+
+      {BADGES.map((b) => (
+        <g key={b.house.id}>
+          <circle cx={b.x} cy={b.y} r="24" fill={HOUSE_THEMES[b.house.id].soft} />
+          <image
+            href={houseSigilSrc(b.house)}
+            x={b.x - 35}
+            y={b.y - 35}
+            width="70"
+            height="70"
+            clipPath={`url(#${id}-${b.house.id})`}
+          />
+        </g>
+      ))}
+
+      <rect
+        x="200"
+        y="193"
+        width="74"
+        height="6"
+        rx="3"
+        fill={BRASS}
+        transform="rotate(-126 200 196)"
+      />
+      <path d="M180 196 A20 20 0 0 1 220 196 Z" fill={BRASS} />
+      <rect x="0" y="196" width="400" height="8" fill={BRASS} />
 
       {/* Inside the cabin: a warm wall and a brass handrail, seen when the doors open. */}
-      <rect x="0" y="120" width="240" height="252" fill={CABIN} />
-      <rect x="0" y="240" width="240" height="8" fill={AMBER} />
-      <rect x="0" y="340" width="240" height="32" fill="#f2efe7" />
-
-      <g clipPath={`url(#${clip})`}>
-        <g style={slide(-120)}>
-          <rect x="0" y="120" width="120" height="252" fill={BAR} />
-          <rect
-            x="16"
-            y="150"
-            width="92"
-            height="202"
-            rx="12"
-            fill="none"
-            stroke="rgb(255 255 255 / 0.1)"
-            strokeWidth="2"
-          />
-          <rect x="119" y="120" width="1" height="252" fill={BAR_DEEP} />
-          <rect x="108" y="232" width="4" height="44" rx="2" fill={AMBER} />
+      <rect x="32" y="204" width="336" height="388" fill={CABIN} />
+      <rect x="32" y="396" width="336" height="8" fill={BRASS} />
+      <g clipPath={`url(#${id}-doors)`}>
+        <g style={slide(-168)}>
+          <rect x="32" y="204" width="168" height="388" fill={DOOR} />
+          <rect x="198" y="204" width="2" height="388" fill={FRAME} />
         </g>
-        <g style={slide(120)}>
-          <rect x="120" y="120" width="120" height="252" fill={BAR} />
-          <rect
-            x="132"
-            y="150"
-            width="92"
-            height="202"
-            rx="12"
-            fill="none"
-            stroke="rgb(255 255 255 / 0.1)"
-            strokeWidth="2"
-          />
-          <rect x="120" y="120" width="1" height="252" fill={BAR_DEEP} />
-          <rect x="128" y="232" width="4" height="44" rx="2" fill={AMBER} />
+        <g style={slide(168)}>
+          <rect x="200" y="204" width="168" height="388" fill={DOOR} />
+          <rect x="200" y="204" width="2" height="388" fill={FRAME} />
         </g>
       </g>
-
-      <path d="M1.5 120 A118.5 118.5 0 0 1 238.5 120" fill="none" stroke={AMBER} strokeWidth="3" />
-      <path
-        d="M52 120 A68 68 0 0 1 188 120 Z"
-        fill={SKY}
-        stroke={AMBER}
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <g fontSize="17" fontWeight="800" textAnchor="middle" dominantBaseline="central">
-        {floors.map((f, i) => (
-          <text key={f.label} x={f.x} y={f.y} fill={i === 0 ? "#ffffff" : AMBER}>
-            {f.label}
-          </text>
-        ))}
-      </g>
-      <rect x="0" y="117" width="240" height="6" fill={AMBER} />
-      <path
-        d="M120 112 A5 5 0 0 1 120 122 C104 122 80 120 66 119.5 A2.5 2.5 0 0 1 66 114.5 C80 114 104 112 120 112 Z"
-        fill={AMBER}
-        transform="rotate(20 120 117)"
-      />
-      <path d="M106 117 A14 14 0 0 1 134 117 Z" fill={AMBER} />
-      <path d="M114.5 117 A5.5 5.5 0 0 1 125.5 117 Z" fill={BAR} />
     </svg>
   );
 }
 
 /**
- * The home page before the quiz: a lobby with a lift. "Take the quiz" opens the doors, walks into
- * the lift and arrives on the first question. It stays a plain link to /quiz, so a new tab, a
- * modified click or reduced motion simply goes there.
+ * The home page before the quiz: the logo, one line, a lift and the quiz button on the floor in
+ * front of it. "Take the quiz" opens the doors, walks into the lift and arrives on the first
+ * question. It stays a plain link to /quiz, so a new tab, a modified click or reduced motion simply
+ * goes there.
  */
 export function LiftLobby() {
   const { tr } = useT();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("idle");
   const timers = useRef<number[]>([]);
-  const total = QUIZ_QUESTIONS.length;
 
   useEffect(() => {
     router.prefetch("/quiz");
@@ -159,24 +142,26 @@ export function LiftLobby() {
   const fade = cn("transition-opacity duration-300", moving && "opacity-0");
 
   return (
-    <section aria-labelledby="home-title" className="mx-auto grid w-full max-w-xl overflow-x-clip">
-      <div className={cn("grid justify-items-center gap-1 px-2 text-center", fade)}>
+    <section aria-labelledby="home-title" className="grid w-full overflow-x-clip">
+      <div className={cn("wrap grid justify-items-center gap-3 text-center md:gap-4", fade)}>
+        <Image
+          src="/logos/Logo_main.svg"
+          alt="Pawsons"
+          width={1036}
+          height={215}
+          priority
+          className="h-8 w-auto md:h-11"
+        />
         <h1
           id="home-title"
-          className="text-[clamp(30px,5vw,44px)] leading-tight font-bold tracking-tight text-balance"
+          className="text-[clamp(30px,4.4vw,52px)] leading-tight font-bold tracking-tight text-balance"
         >
-          {tr("ห้องของคุณอยู่ชั้นไหน?", "Which floor is your room on?")}
+          {tr("เพื่อนของคุณกำลังรออยู่", "Your friend is waiting")}
         </h1>
-        <p className="max-w-[34ch] text-body text-balance text-ink-muted md:text-lead">
-          {tr(
-            `ตอบ ${total} ข้อสั้น ๆ แล้วลิฟต์จะพาไปส่งถึงห้องของเพื่อนที่เป็นแบบเดียวกับคุณ`,
-            `Answer ${total} short questions and the lift takes you to the room of the friend most like you.`,
-          )}
-        </p>
       </div>
 
       <div
-        className="relative z-10 mt-5 flex justify-center"
+        className="relative z-10 mt-5 flex justify-center md:mt-8"
         style={{
           transformOrigin: "50% 70%",
           transform: phase === "entering" ? "scale(4.5)" : "none",
@@ -184,43 +169,27 @@ export function LiftLobby() {
           transition: `transform ${ENTER_MS}ms cubic-bezier(0.5, 0, 0.2, 1), opacity ${ENTER_MS}ms ease-in`,
         }}
       >
-        {/* The rest of the lobby and the phone bar take about 490px: the lift gets what is left. */}
-        <Lift open={moving} className="h-[clamp(200px,calc(100dvh-490px),376px)] w-auto" />
+        {/* The rest of the lobby and the phone bar take about 430px: the lift gets what is left. */}
+        <Lift open={moving} className="h-[clamp(220px,calc(100dvh-430px),560px)] w-auto" />
       </div>
 
+      {/* The floor the lift stands on, fading into the page. */}
       <div
         className={cn(
-          "-mt-1 grid gap-1 rounded-(--finch-r-card) border-t-2 border-line bg-paper-soft px-6 pt-6 pb-4",
+          "-mt-3 grid justify-items-center bg-linear-to-b from-[#ecdcbc] via-[#ecdcbc]/45 to-transparent px-5 pt-7 pb-4 md:pt-10 md:pb-12",
           fade,
         )}
       >
-        <Link href="/quiz" onClick={ride} className={kitButton({ size: "lg" })}>
+        <Link
+          href="/quiz"
+          onClick={ride}
+          className={cn(
+            kitButton({ tone: "quiz", size: "lg" }),
+            "max-w-sm font-extrabold md:min-h-21 md:w-auto md:max-w-none md:min-w-100 md:px-16 md:text-[28px]",
+          )}
+        >
           {tr("เริ่มทำควิซ", "Take the quiz")}
         </Link>
-        <Link
-          href="/account"
-          className="grid min-h-11 place-items-center text-body-sm font-bold text-ink"
-        >
-          {tr("มีบัญชีอยู่แล้ว? ล็อกอิน", "Have an account? Log in")}
-        </Link>
-        <p className="flex items-center justify-center gap-2.5 text-body-sm font-bold text-ink-muted">
-          <span aria-hidden="true" className="flex">
-            {houses.map((h, i) => (
-              <span
-                key={h.id}
-                style={{ backgroundColor: HOUSE_THEMES[h.id].bar }}
-                className={cn(
-                  "size-3.5 rounded-full border-2 border-paper-soft",
-                  i > 0 && "-ml-1.5",
-                )}
-              />
-            ))}
-          </span>
-          {tr(
-            `${characters.length} ห้องใน ${houses.length} บ้าน รอคุณอยู่`,
-            `${characters.length} rooms in ${houses.length} houses`,
-          )}
-        </p>
       </div>
     </section>
   );

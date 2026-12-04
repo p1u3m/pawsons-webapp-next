@@ -13,25 +13,41 @@ async function withResult(page: Page, type: string) {
   );
 }
 
-test("home before the quiz: the lift lobby, one button to the quiz, no footer", async ({
-  page,
-}) => {
+const LOBBY = "เพื่อนของคุณกำลังรออยู่";
+
+/** The quiz button on the lobby floor (the closing banner has one too). */
+const liftButton = (page: Page) =>
+  page.getByRole("region", { name: LOBBY }).getByRole("link", { name: "เริ่มทำควิซ" });
+
+test("home before the quiz: the lift lobby, the houses, the steps, no footer", async ({ page }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { level: 1, name: "ห้องของคุณอยู่ชั้นไหน?" }),
-  ).toBeVisible();
-  const quiz = page.locator("main").getByRole("link", { name: "เริ่มทำควิซ" });
-  await expect(quiz).toHaveCount(1);
-  await expect(quiz).toHaveAttribute("href", "/quiz");
-  await expect(page.locator("main")).toContainText("16 ห้องใน 4 บ้าน");
+  await expect(page.getByRole("heading", { level: 1, name: LOBBY })).toBeVisible();
+  await expect(liftButton(page)).toHaveCount(1);
+  await expect(liftButton(page)).toHaveAttribute("href", "/quiz");
   await expect(page.locator("h1")).toHaveCount(1);
+  // The four houses with their sixteen friends, each leading to its page.
+  const friends = page.getByRole("region", { name: "สี่บ้าน สิบหกเพื่อน" });
+  for (const house of ["Lavender", "Clover", "Forget-me-not", "Dandelion"]) {
+    await expect(friends.getByRole("heading", { level: 3, name: house })).toBeVisible();
+  }
+  await expect(friends.getByRole("link")).toHaveCount(16);
+  await expect(friends.getByRole("link", { name: /^Luna/ })).toHaveAttribute(
+    "href",
+    "/characters/infj",
+  );
+  await expect(page.getByRole("region", { name: "ขึ้นลิฟต์ยังไง" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "ยังไม่รู้ว่าเป็นตัวไหน?" }).getByRole("link", {
+      name: "เริ่มทำควิซ",
+    }),
+  ).toHaveAttribute("href", "/quiz");
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });
 
 test("home: the lift opens and takes you straight to the first question", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.locator("main").getByRole("link", { name: "เริ่มทำควิซ" }).click();
+  await liftButton(page).click();
   await expect(page).toHaveURL(/\/quiz$/);
   await expect(page.getByText("คำถามที่ 1 / 7")).toBeVisible();
   await expect(page.getByRole("button", { name: "เริ่มทำแบบทดสอบ" })).toHaveCount(0);
@@ -42,7 +58,7 @@ test("home: with reduced motion the lift button goes to the first question at on
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.locator("main").getByRole("link", { name: "เริ่มทำควิซ" }).click();
+  await liftButton(page).click();
   await expect(page).toHaveURL(/\/quiz$/);
   await expect(page.getByText("คำถามที่ 1 / 7")).toBeVisible();
 });
@@ -57,16 +73,14 @@ test("home fits a phone: the lobby fills the first screen, the room fills the fi
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(sideways, "lobby sideways").toBeLessThanOrEqual(0);
-  // The latest stories and more to do follow below; the whole lobby sits above the phone bar
+  // The houses and the steps follow below; the whole lobby sits above the phone bar
   // on the first screen, on a small phone and a common one.
   for (const size of [
     { width: 320, height: 720 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(size);
-    const lobby = (await page
-      .getByRole("region", { name: "ห้องของคุณอยู่ชั้นไหน?" })
-      .boundingBox())!;
+    const lobby = (await page.getByRole("region", { name: LOBBY }).boundingBox())!;
     const bar = (await page
       .getByRole("navigation", { name: "Mobile Bottom Navigation" })
       .boundingBox())!;
@@ -93,7 +107,7 @@ test("home after the quiz: the character greets you and leads on", async ({ page
   await withResult(page, "INTJ");
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: /Caine/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "ห้องของคุณอยู่ชั้นไหน?" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "เพื่อนของคุณกำลังรออยู่" })).toBeHidden();
   const main = page.locator("main");
   // One of Caine's three lines, whatever the hour.
   await expect(
@@ -136,7 +150,7 @@ test("home: a saved value that is not a character shows the hero", async ({ page
   await withResult(page, "XXXX");
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "ห้องของคุณอยู่ชั้นไหน?" }),
+    page.getByRole("heading", { level: 1, name: "เพื่อนของคุณกำลังรออยู่" }),
   ).toBeVisible();
 });
 

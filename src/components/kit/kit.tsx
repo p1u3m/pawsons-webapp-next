@@ -52,6 +52,8 @@ const buttonTones = {
     "press border-2 border-line-strong bg-white text-(--finch-bar) [--depth:4px] [--ledge:var(--color-line-strong)]",
   /** Text only (login, skip). */
   ghost: "text-ink-muted hover:text-ink",
+  /** The quiz button of the home page: Dandelion yellow with its dark ink, on a deeper ledge. */
+  quiz: "press bg-[#ffe066] text-[#493a0e] [--depth:6px] [--ledge:#c9a224]",
 };
 
 export type KitButtonTone = keyof typeof buttonTones;
