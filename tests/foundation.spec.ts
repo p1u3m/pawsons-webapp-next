@@ -47,7 +47,7 @@ test("links to pages that do not exist yet land on a working not-found page", as
   await page.getByRole("link", { name: "กลับหน้าแรก" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "ห้องของคุณอยู่ชั้นไหน?" }),
+    page.getByRole("heading", { level: 1, name: "เพื่อนของคุณกำลังรออยู่" }),
   ).toBeVisible();
 });
 
