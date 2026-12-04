@@ -2,6 +2,7 @@
 do $$
 declare
   a uuid := gen_random_uuid();
+  n int;
 begin
   insert into auth.users (id, aud, role, email, raw_user_meta_data)
     values (a, 'authenticated', 'authenticated', 'c@example.test', '{}');
@@ -31,11 +32,14 @@ begin
     raise exception 'FAIL: member inserted a post';
   exception when insufficient_privilege then null;
   end;
-  begin
-    update public.contents set title = 'x';
-    raise exception 'FAIL: member updated posts';
-  exception when insufficient_privilege then null;
-  end;
+  -- admins edit and delete posts through a column grant, so a member's update or delete is not
+  -- refused outright: RLS lets it reach no row
+  update public.contents set title = 'x';
+  get diagnostics n = row_count;
+  assert n = 0, 'member updated posts';
+  delete from public.contents;
+  get diagnostics n = row_count;
+  assert n = 0, 'member deleted posts';
   begin
     delete from public.content_categories;
     raise exception 'FAIL: member deleted categories';
