@@ -3,8 +3,9 @@ do $$
 begin
   -- every post says which language it is written in
   assert (select count(*) from public.contents where language is null) = 0, 'no post without a language';
-  assert (select bool_and(language = 'th') from public.contents where category = 'situation'),
-    'situations are Thai';
+  -- situations are written in Thai and in English; quotes only in English
+  assert (select bool_and(language in ('th', 'en')) from public.contents where category = 'situation'),
+    'situations are Thai or English';
   assert (select bool_and(language = 'en') from public.contents where category = 'quote'),
     'quotes are English';
 
