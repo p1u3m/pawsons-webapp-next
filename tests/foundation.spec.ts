@@ -46,7 +46,9 @@ test("links to pages that do not exist yet land on a working not-found page", as
   await expect(page.getByRole("heading", { name: "ดูเหมือนเราจะหลงทางนิดหน่อย" })).toBeVisible();
   await page.getByRole("link", { name: "กลับหน้าแรก" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: /คุณคือตัวละคร/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "ห้องของคุณอยู่ชั้นไหน?" }),
+  ).toBeVisible();
 });
 
 test("touch targets are at least 44px tall", async ({ page }) => {
@@ -68,8 +70,8 @@ test("button labels stay on one line at 360px", async ({ page }) => {
     expect(count, path).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
       const box = await buttons.nth(i).boundingBox();
-      // One line of 16px text in a 48px pill is 48px; two lines would be taller.
-      expect(box?.height, `${path} button ${i}`).toBeLessThanOrEqual(52);
+      // One line of text in the 56px lift button is 56px; two lines would be taller.
+      expect(box?.height, `${path} button ${i}`).toBeLessThanOrEqual(60);
     }
   }
 });

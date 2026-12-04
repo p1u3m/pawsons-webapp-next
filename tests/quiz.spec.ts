@@ -53,7 +53,7 @@ test("all second options lead to Kumo (INFP)", async ({ page }) => {
   await startQuiz(page);
   for (let i = 0; i < TOTAL; i++) await answer(page, i, 1);
   await expect(page).toHaveURL(/\/results\/infp$/);
-  await expect(page.getByRole("heading", { name: "You feel like Kumo." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "คุณคือ Kumo" })).toBeVisible();
 });
 
 test("all first options lead to ESTJ", async ({ page }) => {

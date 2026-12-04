@@ -4,14 +4,19 @@ import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 import { adminButton, adminInput, focus } from "./base";
 
-/** A list on wide screens. Phones get `MobileRows` instead: wrap the table in `wideOnly`. */
+/** A list on wide screens. Phones get `MobileRows` instead: wrap the table in `tableCard`. */
 export const adminTable = cn(
-  "w-full border-collapse text-left text-body-sm tabular-nums",
-  "[&_th]:px-3 [&_th]:pb-2 [&_th]:text-caption [&_th]:font-semibold [&_th]:text-ink-muted",
-  "[&_td]:px-3 [&_td]:py-3 [&_td]:align-middle [&_tbody_tr]:border-t [&_tbody_tr]:border-line",
+  "w-full caption-bottom border-collapse text-left text-sm tabular-nums",
+  "[&_thead_tr]:border-b [&_thead]:bg-muted/50",
+  "[&_th]:h-10 [&_th]:px-3 [&_th]:text-left [&_th]:align-middle [&_th]:font-medium [&_th]:whitespace-nowrap [&_th]:text-muted-foreground",
+  "[&_td]:px-3 [&_td]:py-2.5 [&_td]:align-middle",
+  "[&_tbody_tr]:border-b [&_tbody_tr:last-child]:border-0 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40",
 );
 
 export const wideOnly = "max-md:hidden";
+
+/** The frame around an `adminTable`: a bordered card the table fills edge to edge, wide screens only. */
+export const tableCard = cn("overflow-hidden rounded-xl border bg-card shadow-xs", wideOnly);
 
 /**
  * The phone version of a list: one compact row per item (title, a muted line of details, and
@@ -19,7 +24,7 @@ export const wideOnly = "max-md:hidden";
  */
 export function MobileRows({ children }: { children: ReactNode }) {
   return (
-    <ul className="divide-y divide-line rounded-tile border border-line bg-cream md:hidden">
+    <ul className="divide-y divide-border rounded-lg border border-border bg-card md:hidden">
       {children}
     </ul>
   );
@@ -46,16 +51,14 @@ export function MobileRow({
     <>
       {media}
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className="truncate text-body-sm font-semibold text-ink">{title}</span>
-        {details ? <span className="truncate text-caption text-ink-muted">{details}</span> : null}
+        <span className="truncate text-sm font-semibold text-foreground">{title}</span>
+        {details ? <span className="truncate text-xs text-muted-foreground">{details}</span> : null}
       </span>
       {aside ? (
-        <span className="grid shrink-0 justify-items-end gap-1 text-body-sm tabular-nums">
-          {aside}
-        </span>
+        <span className="grid shrink-0 justify-items-end gap-1 text-sm tabular-nums">{aside}</span>
       ) : null}
       {href ? (
-        <CaretRightIcon aria-hidden="true" className="size-4 shrink-0 text-ink-faint" />
+        <CaretRightIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground/70" />
       ) : null}
     </>
   );
@@ -68,7 +71,7 @@ export function MobileRow({
           href={href}
           className={cn(
             row,
-            "hover:bg-paper-soft active:bg-paper-soft",
+            "hover:bg-muted active:bg-muted",
             focus,
             "focus-visible:-outline-offset-2",
           )}
@@ -92,10 +95,10 @@ export function Thumb({ src, size = "md" }: { src: string | null; size?: "sm" | 
       src={src}
       alt=""
       loading="lazy"
-      className={cn(box, "shrink-0 rounded-tile bg-paper-soft object-cover")}
+      className={cn(box, "shrink-0 rounded-lg bg-muted object-cover")}
     />
   ) : (
-    <span aria-hidden="true" className={cn(box, "shrink-0 rounded-tile bg-paper-soft")} />
+    <span aria-hidden="true" className={cn(box, "shrink-0 rounded-lg bg-muted")} />
   );
 }
 
@@ -116,13 +119,13 @@ export function AdminPager({
   if (pages <= 1) return null;
   const link = cn(adminButton("secondary"), "px-3");
   return (
-    <nav aria-label="หน้า" className="flex items-center justify-center gap-3 text-body-sm">
+    <nav aria-label="หน้า" className="flex items-center justify-center gap-3 text-sm">
       {page > 1 ? (
         <Link href={href(page - 1)} className={link}>
           <CaretLeftIcon aria-hidden="true" /> ก่อนหน้า
         </Link>
       ) : null}
-      <span className="text-ink-muted">
+      <span className="text-muted-foreground">
         หน้า {page} จาก {pages}
       </span>
       {page < pages ? (
@@ -157,17 +160,17 @@ export function FilterTabs({
 }) {
   return (
     <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="inline-flex max-w-full flex-wrap gap-0.5 rounded-lg bg-muted p-[3px]">
         {items.map((item) => (
           <li key={item.value} className="shrink-0">
             <Link
               href={item.href}
               aria-current={item.value === current ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-full px-4 text-body-sm font-semibold",
+                "inline-flex h-8 items-center rounded-md px-3 text-sm font-medium",
                 item.value === current
-                  ? "bg-ink text-cream"
-                  : "border border-line-strong bg-cream text-ink-soft hover:bg-paper-soft",
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
                 focus,
               )}
             >
@@ -175,14 +178,7 @@ export function FilterTabs({
               {item.count !== undefined ? (
                 <>
                   {" "}
-                  <span
-                    className={cn(
-                      "ml-1.5 tabular-nums",
-                      item.value === current ? "text-cream/70" : "text-ink-muted",
-                    )}
-                  >
-                    {item.count}
-                  </span>
+                  <span className="ml-1.5 text-muted-foreground tabular-nums">{item.count}</span>
                 </>
               ) : null}
             </Link>
@@ -226,7 +222,7 @@ export function SearchBox({
         <Link
           href={clearHref}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-tile px-2 text-body-sm text-ink-muted underline-offset-2 hover:text-ink hover:underline",
+            "inline-flex h-9 items-center rounded-lg px-2 text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline",
             focus,
           )}
         >

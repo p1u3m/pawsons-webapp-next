@@ -5,14 +5,14 @@ import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
 
 // Progress lives in this tab only (sessionStorage), so a back gesture or a
 // look at another page does not lose the answers. Nothing leaves the browser.
-const KEY = "pawsons-quiz";
+export const QUIZ_PROGRESS_KEY = "pawsons-quiz";
 
 export type Answers = (number | undefined)[];
 type Saved = { started: boolean; step: number; answers: Answers };
 
 function readSaved(): Saved | null {
   try {
-    const raw = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+    const raw = JSON.parse(sessionStorage.getItem(QUIZ_PROGRESS_KEY) ?? "null");
     if (!raw || typeof raw !== "object") return null;
     const total = QUIZ_QUESTIONS.length;
     const step = Number.isInteger(raw.step) && raw.step >= 0 && raw.step < total ? raw.step : 0;
@@ -48,11 +48,13 @@ export function useQuizProgress() {
   useEffect(() => {
     if (!restored) return;
     try {
-      sessionStorage.setItem(KEY, JSON.stringify({ started, step, answers }));
+      sessionStorage.setItem(QUIZ_PROGRESS_KEY, JSON.stringify({ started, step, answers }));
     } catch {}
   }, [restored, started, step, answers]);
 
   return {
+    /** False until this tab's saved progress has been read. */
+    restored,
     started,
     step,
     answers,

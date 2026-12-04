@@ -90,11 +90,11 @@ export function ConfirmAction({
           role="group"
           aria-label={question}
           className={cn(
-            "absolute top-full z-20 mt-2 grid w-[min(320px,calc(100vw-32px))] gap-3 rounded-tile border border-danger/30 bg-cream p-3 text-left shadow-card",
+            "absolute top-full z-20 mt-2 grid w-[min(320px,calc(100vw-32px))] gap-3 rounded-lg border border-destructive/30 bg-card p-3 text-left shadow-lg",
           )}
           style={{ left }}
         >
-          <div className="grid gap-2 text-body-sm text-danger-ink">{children}</div>
+          <div className="grid gap-2 text-sm text-destructive">{children}</div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -121,7 +121,7 @@ export function ConfirmAction({
             </button>
           </div>
           {error ? (
-            <p role="alert" className="text-caption text-danger-ink">
+            <p role="alert" className="text-xs text-destructive">
               {error}
             </p>
           ) : null}

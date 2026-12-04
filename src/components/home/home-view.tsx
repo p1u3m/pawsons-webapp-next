@@ -88,7 +88,14 @@ export function HomeView({
       </>
     );
   }
-  if (!character) return <>{hero}</>;
+  // Same wrapper as above, so the hero is not remounted once the browser is read (a tap on the
+  // lift's button in that moment would lose its ride).
+  if (!character)
+    return (
+      <>
+        <div className="home-hero">{hero}</div>
+      </>
+    );
   return <Room character={character} quotes={quotes} stories={stories} />;
 }
 

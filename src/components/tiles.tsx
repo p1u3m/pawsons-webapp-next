@@ -1,15 +1,6 @@
-import Link from "next/link";
 import type { ComponentProps, CSSProperties } from "react";
 import type { House } from "@/lib/data";
 import { cn } from "@/lib/utils";
-
-/** The flat tint class of each house (the same colours as `color` in data.ts). */
-export const houseTint = {
-  lavender: "bg-lavender",
-  clover: "bg-clover",
-  "forget-me-not": "bg-forget",
-  dandelion: "bg-dandelion",
-} as const satisfies Record<House["id"], string>;
 
 /** Colour, pattern and accents of one house, as CSS variables for HouseTile and PatternTile. */
 export function houseVars(house: House) {
@@ -42,19 +33,6 @@ export function TextTile({ className, ...props }: ComponentProps<"section">) {
     <section
       className={cn(
         "grid content-center justify-items-start gap-4 rounded-card bg-cream p-6 shadow-ledge md:p-12",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-/** A destination tile: flat tint (bg-lavender, bg-clover...), rises on hover like every card. */
-export function LinkTile({ className, ...props }: ComponentProps<typeof Link>) {
-  return (
-    <Link
-      className={cn(
-        "group flex flex-col items-center gap-3 rounded-card-sm px-4 pt-[22px] pb-5 text-center text-ink press-card [--depth:3px]",
         className,
       )}
       {...props}

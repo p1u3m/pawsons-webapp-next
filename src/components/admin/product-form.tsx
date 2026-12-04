@@ -90,8 +90,8 @@ export function ProductForm({
           {product ? null : (
             <label className={adminLabel}>
               ชื่อในลิงก์
-              <div className="flex min-w-0 items-center rounded-tile border border-line-strong bg-paper-soft focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
-                <span className="shrink-0 pl-3 text-body-sm font-normal text-ink-muted">
+              <div className="flex min-w-0 items-center rounded-lg border border-input bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+                <span className="shrink-0 pl-3 text-sm font-normal text-muted-foreground">
                   /shop/
                 </span>
                 <input
@@ -100,7 +100,7 @@ export function ProductForm({
                   maxLength={60}
                   pattern="[a-z0-9][a-z0-9\-]{0,59}"
                   placeholder="kumo-mug"
-                  className="min-h-11 w-full min-w-0 rounded-r-tile bg-cream px-2 py-2 text-body-sm text-ink outline-none placeholder:text-ink-faint"
+                  className="h-9 w-full min-w-0 rounded-r-lg bg-card px-2 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/70"
                 />
               </div>
               <span className={adminHint}>a-z, 0-9 และ - เท่านั้น ตั้งแล้วเปลี่ยนไม่ได้</span>
@@ -179,7 +179,7 @@ export function ProductForm({
           <h2 id="product-sale" className={sectionTitle}>
             การขาย
           </h2>
-          <label className="flex min-h-11 items-start gap-3 text-body-sm font-semibold">
+          <label className="flex min-h-11 items-start gap-3 text-sm font-semibold">
             <input
               type="checkbox"
               name="active"

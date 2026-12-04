@@ -28,11 +28,11 @@ export function StockForm({ slug, title, stock }: { slug: string; title: string;
           aria-label={`บันทึกสต็อกของ ${title}`}
           className={`${adminButton("secondary")} px-3`}
         >
-          {state.ok ? <CheckIcon aria-hidden="true" className="text-green-ink" /> : "บันทึก"}
+          {state.ok ? <CheckIcon aria-hidden="true" className="text-emerald-700" /> : "บันทึก"}
         </button>
       </div>
       {state.error ? (
-        <span role="alert" className="text-caption text-danger-ink">
+        <span role="alert" className="text-xs text-destructive">
           {state.error}
         </span>
       ) : null}

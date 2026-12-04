@@ -3,9 +3,9 @@ import { test, expect } from "@playwright/test";
 
 test("result page: name, type, house link, share and retry links", async ({ page }) => {
   await page.goto("/results/infp");
-  await expect(page.getByRole("heading", { level: 1, name: "You feel like Kumo." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "คุณคือ Kumo" })).toBeVisible();
   await expect(page.getByText("INFP", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Clover House/ })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /บ้าน Clover/ })).toHaveAttribute(
     "href",
     "/houses/clover",
   );

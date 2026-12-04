@@ -208,10 +208,10 @@ test.describe("members", () => {
     await expect(page.getByTestId("coin-balance")).toHaveText("2");
     await expect(page.getByRole("listitem", { name: /เช็กอินแล้ว/ })).toHaveCount(1);
 
-    // The room has no coin badge; the card leads to the bag in the shop.
+    // The room has no coin badge; the card's goal (the cheapest item, 2 coins) leads to the shop.
     const room = page.locator("section[aria-labelledby=room-title]");
     await expect(room.getByRole("link", { name: /เหรียญ/ })).toHaveCount(0);
-    await page.getByRole("link", { name: "เอาเหรียญไปแลกของ" }).click();
+    await page.getByRole("link", { name: "แลกต้นกล้าได้แล้ว!" }).click();
     await expect(page).toHaveURL(/\/shop\/coins$/);
     await expect(page.getByTestId("menu-coins")).toHaveText("2");
 

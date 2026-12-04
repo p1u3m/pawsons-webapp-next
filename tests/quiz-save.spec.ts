@@ -42,7 +42,7 @@ test("a guest who just took the quiz is invited to take the character as a roomm
 
 test("someone who opens a shared result without taking the quiz is not asked", async ({ page }) => {
   await page.goto("/results/infp");
-  await expect(page.getByRole("heading", { level: 1, name: "You feel like Kumo." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "คุณคือ Kumo" })).toBeVisible();
   await expect(page.getByRole("region", { name: /มาเป็นรูมเมทของคุณ/ })).toHaveCount(0);
 });
 

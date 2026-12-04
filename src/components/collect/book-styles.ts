@@ -10,15 +10,15 @@ export const bookCard = "relative bg-cream pt-9";
 export const bookRings = "absolute inset-x-8 -top-3 flex justify-between";
 export const bookRing = "block h-7 w-3.5 rounded-full border-3 border-(--house-ink) bg-cream";
 
-/** Three columns on phones, the same three a little wider on desktop. */
-export const bookGrid = "grid grid-cols-3 gap-2.5 md:gap-4";
+/** Three columns on phones, four from md (three rows of four, like a sticker sheet). */
+export const bookGrid = "grid grid-cols-3 gap-2.5 md:grid-cols-4 md:gap-3.5";
 
-/** A square with the picture only; the words live in the slot dialog. */
+/** A tile: the picture on top, its name underneath; the details live in the slot dialog. */
 const tileBase =
-  "relative grid aspect-square w-full place-items-center rounded-tile p-2 text-center";
+  "relative grid aspect-[5/6] w-full grid-rows-[minmax(0,1fr)_auto] justify-items-center gap-1 rounded-tile px-1.5 pt-3 pb-2.5 text-center";
 
 export const tileClass: Record<SlotState | "loading", string> = {
-  earned: cn(tileBase, "bg-(--band) text-(--house-ink)"),
+  earned: cn(tileBase, "bg-(--band) text-(--house-ink) ring-2 ring-(--house)/40 ring-inset"),
   locked: cn(tileBase, "bg-paper-soft text-ink-muted"),
   soon: cn(tileBase, "border-2 border-dashed border-line-strong text-ink-faint"),
   loading: cn(tileBase, "bg-paper-soft"),
@@ -28,12 +28,14 @@ export const tilePress =
   "finch-press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--house-ink)";
 
 /** The icon in a tile: large enough that a silhouette reads as a shape. */
-export const tileIcon = "size-12 md:size-16";
+export const tileIcon = "size-11 self-center md:size-14";
 
-/** A thin bar along the bottom of a locked tile that counts towards its goal. */
-export const progressTrack =
-  "absolute inset-x-3 bottom-2.5 block h-1 overflow-hidden rounded-full bg-ink/10 md:inset-x-5 md:bottom-4";
-export const progressFill = "block h-full rounded-full bg-(--house-ink)";
+/** The name under a tile's picture. */
+export const tileName = "line-clamp-2 text-caption leading-tight font-bold";
+
+/** A thin bar that counts a locked tile towards its goal. */
+export const progressTrack = "block h-1.5 w-full overflow-hidden rounded-full bg-ink/10";
+export const progressFill = "block h-full rounded-full bg-(--house)";
 
 /** The n/12 counter beside the heading. */
 export const counterPill =

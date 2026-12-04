@@ -26,7 +26,7 @@ export function NewDiscountForm() {
   const [kind, setKind] = useState("percent");
   return (
     <form {...form} className={`${adminCard} grid gap-4`}>
-      <h2 className="text-lead font-bold">สร้างโค้ดใหม่</h2>
+      <h2 className="text-base font-semibold">สร้างโค้ดใหม่</h2>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <label className={`${adminLabel} col-span-2 lg:col-span-1`}>
           โค้ด
@@ -105,8 +105,8 @@ export function DiscountTableRow(view: DiscountView) {
   const [editing, setEditing] = useState(false);
   return (
     <>
-      <tr>
-        <td className="font-bold tracking-wide">{view.code}</td>
+      <tr className={editing ? "border-b-0!" : undefined}>
+        <td className="font-semibold tracking-wide">{view.code}</td>
         <td>{view.discountLabel}</td>
         <td>{view.usageLabel}</td>
         <td>{view.expiresLabel}</td>
@@ -116,9 +116,10 @@ export function DiscountTableRow(view: DiscountView) {
         </td>
       </tr>
       {editing ? (
-        <tr className="border-t-0!">
+        <tr>
           <td colSpan={6} className="pt-0!">
-            <div className="rounded-tile bg-paper-soft p-4">
+            {/* w-0 min-w-full: the panel takes the row's width but adds nothing to the columns'. */}
+            <div className="w-0 min-w-full rounded-lg bg-muted p-4">
               <DiscountLimitsForm view={view} onDone={() => setEditing(false)} />
             </div>
           </td>
@@ -135,7 +136,7 @@ export function DiscountStack(view: DiscountView) {
     <div className="grid gap-2">
       <DiscountActions view={view} editing={editing} onEdit={() => setEditing(!editing)} />
       {editing ? (
-        <div className="rounded-tile bg-paper-soft p-3">
+        <div className="rounded-lg bg-muted p-3">
           <DiscountLimitsForm view={view} onDone={() => setEditing(false)} />
         </div>
       ) : null}
@@ -171,7 +172,7 @@ function DiscountActions({
         <button
           type="button"
           aria-expanded={editing}
-          className={cn(adminButton("secondary"), editing && "border-ink")}
+          className={cn(adminButton("secondary"), editing && "border-primary")}
           onClick={onEdit}
         >
           แก้
@@ -211,7 +212,7 @@ function DiscountActions({
         )}
       </div>
       {error ? (
-        <span role="alert" className="text-caption text-danger-ink">
+        <span role="alert" className="text-xs text-destructive">
           {error}
         </span>
       ) : null}

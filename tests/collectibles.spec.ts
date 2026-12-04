@@ -48,6 +48,16 @@ test("a member sees all 12 slots of a book, the welcome gift earned, and a slot'
   await expect(book(page).getByRole("button", { name: /ได้แล้ว/ })).toHaveCount(1);
   await expect(book(page).getByRole("button", { name: /เร็ว ๆ นี้/ })).toHaveCount(3);
   await expect(book(page).getByText("1/12")).toBeVisible();
+  // Every slot is named, and the next steps lead to the stories.
+  await expect(book(page).getByRole("button", { name: "ของขวัญต้อนรับ ได้แล้ว" })).toBeVisible();
+  const next = page.getByRole("region", { name: "เก็บต่อได้เลย" });
+  // A new member has not taken the quiz: the quiz gift first, then the first stories.
+  await expect(next.getByRole("link")).toHaveCount(3);
+  await expect(next.getByRole("link", { name: "ทำควิซ" })).toHaveAttribute("href", "/quiz");
+  await expect(next.getByRole("link", { name: "ไปอ่าน" })).toHaveCount(2);
+  await expect(
+    page.getByRole("navigation", { name: "สมุดเล่มอื่น" }).getByRole("link"),
+  ).toHaveCount(2);
 
   await slots.nth(1).click();
   const dialog = page.getByRole("dialog");
@@ -63,8 +73,21 @@ test("a member sees all 12 slots of a book, the welcome gift earned, and a slot'
 
 test("a member sees the whole collection with the 16 welcome gifts", async ({ page }) => {
   await page.goto("/collectibles");
-  await expect(page.locator("main").getByText("16/192")).toBeVisible();
-  await expect(page.locator("main a[href^='/collectibles/']")).toHaveCount(16);
+  const main = page.locator("main");
+  await expect(main.getByText("192", { exact: false }).first()).toBeVisible();
+  await expect(main.getByRole("progressbar", { name: "ของสะสมทั้งหมด" })).toHaveAttribute(
+    "aria-valuenow",
+    "16",
+  );
+  // Four houses of four books.
+  for (const house of ["Lavender", "Clover", "Forget-me-not", "Dandelion"]) {
+    const books = main.getByRole("region", { name: `บ้าน ${house}` });
+    await expect(books.locator("a[href^='/collectibles/']")).toHaveCount(4);
+    await expect(books.getByText("4/48")).toBeVisible();
+  }
+  // The welcome gift is the newest, and the first stories are the next steps.
+  await expect(main.getByText("ของขวัญต้อนรับ").first()).toBeVisible();
+  await expect(main.getByRole("heading", { name: "เริ่มเก็บจากตรงนี้" })).toBeVisible();
 });
 
 test("an unknown book is a real 404", async ({ request }) => {
