@@ -4,10 +4,30 @@ import { HOUSE_THEMES } from "@/components/finch/finch-shared";
 import { FluentEmoji, type FluentEmojiName } from "@/components/finch/fluent-emoji";
 import { BannerCard, ChibiStill, kitButton } from "@/components/kit/kit";
 import { PageSection } from "@/components/layout/page-layout";
-import { characters, characterText, houses, houseText } from "@/lib/data";
+import { characters, houses, houseText } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
 import { QUIZ_QUESTIONS } from "@/lib/quiz-config";
 import { cn } from "@/lib/utils";
+
+/** A two or three word line for each friend on the home cards, short enough for one line. */
+const SHORT: Record<string, [th: string, en: string]> = {
+  INTJ: ["นักวางแผน", "The planner"],
+  INTP: ["ช่างสงสัย", "The curious one"],
+  ENTJ: ["ผู้นำทาง", "The leader"],
+  ENTP: ["นักคิดนอกกรอบ", "The idea maker"],
+  INFJ: ["ผู้ฟังที่เข้าใจ", "The listener"],
+  INFP: ["นักฝันใจนุ่ม", "The dreamer"],
+  ENFJ: ["คนให้กำลังใจ", "The cheerleader"],
+  ENFP: ["ประกายสดใส", "The spark"],
+  ISTJ: ["คนที่ไว้ใจได้", "The steady one"],
+  ISFJ: ["ผู้ดูแลใจดี", "The carer"],
+  ESTJ: ["คนเก่งพึ่งได้", "The capable one"],
+  ESFJ: ["เจ้าบ้านอบอุ่น", "The warm host"],
+  ISTP: ["นักลงมือทำ", "The tinkerer"],
+  ISFP: ["ศิลปินตัวน้อย", "The artist"],
+  ESTP: ["นักผจญภัย", "The adventurer"],
+  ESFP: ["รอยยิ้มของแก๊ง", "The smile"],
+};
 
 /**
  * The four houses, each a card in its colours with its four friends. On a phone the cards are a
@@ -35,11 +55,13 @@ export async function HouseFriends() {
               style={{ backgroundColor: theme.page }}
               className="w-[82%] shrink-0 snap-start overflow-hidden rounded-(--finch-r-card) shadow-(--finch-ledge) md:w-auto"
             >
-              <div style={{ backgroundColor: theme.bar }} className="px-5 py-4 text-white">
-                <h3 lang="en" className="text-[22px] leading-tight font-bold">
+              <div style={{ backgroundColor: theme.bar }} className="px-5 py-4">
+                <h3 lang="en" className="text-[22px] leading-tight font-bold text-white">
                   {house.name}
                 </h3>
-                <p className="truncate text-body-sm">{houseText(house, lang).title}</p>
+                <p className="truncate text-body-sm font-bold text-white/90">
+                  {houseText(house, lang).title}
+                </p>
               </div>
               <ul className="grid gap-2 p-3">
                 {characters
@@ -53,10 +75,10 @@ export async function HouseFriends() {
                         <Image
                           src={`/characters/faces/${c.type}.png`}
                           alt=""
-                          width={44}
-                          height={44}
-                          style={{ backgroundColor: theme.soft }}
-                          className="size-11 shrink-0 rounded-2xl object-contain"
+                          width={162}
+                          height={124}
+                          sizes="60px"
+                          className="h-12 w-[63px] shrink-0 rounded-xl object-cover"
                         />
                         <span className="grid min-w-0">
                           <span className="flex items-center gap-2">
@@ -72,7 +94,7 @@ export async function HouseFriends() {
                             </span>
                           </span>
                           <span className="truncate text-[13px] leading-snug text-ink-muted">
-                            {characterText(c, lang).tagline}
+                            {tr(...SHORT[c.type])}
                           </span>
                         </span>
                       </Link>
