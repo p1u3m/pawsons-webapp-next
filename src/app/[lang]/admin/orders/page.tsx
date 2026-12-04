@@ -10,18 +10,16 @@ import {
   SearchBox,
   StatusBadge,
   adminButton,
-  adminCard,
   adminTable,
   listHref,
   pageParam,
   textParam,
-  wideOnly,
+  tableCard,
   NoMatches,
 } from "@/components/admin/admin-ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { ORDER_FILTERS, orderBadge, orderConditions, parseOrderFilter } from "@/lib/admin/orders";
 import { formatBaht } from "@/lib/shop/money";
-import { cn } from "@/lib/utils";
 import { ORDERS_PER_PAGE, formatDateTime, shortOrderId } from "@/lib/shop/orders";
 
 export const metadata = { title: "ออเดอร์" };
@@ -100,7 +98,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
       </div>
       {orders && orders.length > 0 ? (
         <>
-          <div className={cn(adminCard, wideOnly)}>
+          <div className={tableCard}>
             <table className={adminTable}>
               <thead>
                 <tr>
@@ -119,7 +117,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Sear
                       <td>
                         <Link
                           href={`/admin/orders/${order.id}`}
-                          className="font-semibold text-ink underline-offset-2 hover:underline"
+                          className="font-semibold text-foreground underline-offset-2 hover:underline"
                         >
                           #{shortOrderId(order.id)}
                         </Link>

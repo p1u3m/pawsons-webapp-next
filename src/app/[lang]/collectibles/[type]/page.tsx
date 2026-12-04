@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
   const { tr } = await getT();
 
   return (
-    <FinchPage style={houseVars(c.house)} className="md:max-w-xl">
+    <FinchPage style={houseVars(c.house)} className="gap-5 md:max-w-3xl md:gap-6">
       <BackButton
         href="/collectibles"
         label={tr("กลับไปสมุดสะสมทั้งหมด", "Back to the whole collection")}
@@ -36,7 +36,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
           `${c.name}'s 12 gifts. Tap a slot to see how to collect it.`,
         )}
       >
-        {tr("สมุดสะสม", "Collection book")}
+        {tr(`สมุดสะสมของ ${c.name}`, `${c.name}'s collection book`)}
       </FinchTitle>
       <CharacterCollection type={c.type} />
     </FinchPage>

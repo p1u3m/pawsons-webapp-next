@@ -83,16 +83,16 @@ export function ImageUpload({
 
   return (
     <div className="grid content-start gap-1.5">
-      <span className="text-caption font-semibold text-ink-soft">{label}</span>
+      <span className="text-xs font-semibold text-foreground">{label}</span>
       {/* The whole tile is the file button: tap it to add or change the picture. */}
       <label
         className={cn(
-          "group relative grid w-full cursor-pointer place-items-center overflow-hidden rounded-tile border bg-paper-soft",
+          "group relative grid w-full cursor-pointer place-items-center overflow-hidden rounded-lg border bg-muted",
           shape === "portrait" ? "aspect-[4/5]" : "aspect-square",
           preview
-            ? "border-line"
-            : "border-dashed border-line-strong text-ink-muted hover:border-ink/40 hover:text-ink",
-          "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
+            ? "border-border"
+            : "border-dashed border-input text-muted-foreground hover:border-ring hover:text-foreground",
+          "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
           busy && "pointer-events-none",
         )}
       >
@@ -107,18 +107,18 @@ export function ImageUpload({
             className="object-cover"
           />
         ) : (
-          <span className="grid justify-items-center gap-1 text-caption font-semibold">
+          <span className="grid justify-items-center gap-1 text-xs font-semibold">
             <PlusIcon aria-hidden="true" className="size-5" />
             เพิ่มรูป
           </span>
         )}
         {preview && !busy ? (
-          <span className="absolute inset-x-1.5 bottom-1.5 rounded-full bg-cream/95 py-1 text-center text-caption font-semibold text-ink opacity-0 shadow-soft group-hover:opacity-100 group-has-focus-visible:opacity-100 max-md:opacity-100">
+          <span className="absolute inset-x-1.5 bottom-1.5 rounded-full bg-background/95 py-1 text-center text-xs font-semibold text-foreground opacity-0 shadow-soft group-hover:opacity-100 group-has-focus-visible:opacity-100 max-md:opacity-100">
             เปลี่ยนรูป
           </span>
         ) : null}
         {busy ? (
-          <span className="absolute inset-0 grid place-items-center bg-cream/80 text-caption font-semibold text-ink">
+          <span className="absolute inset-0 grid place-items-center bg-background/80 text-xs font-semibold text-foreground">
             กำลังอัปโหลด…
           </span>
         ) : null}
@@ -138,7 +138,7 @@ export function ImageUpload({
       {preview && !busy ? (
         <button
           type="button"
-          className="flex min-h-9 w-fit items-center gap-1 rounded-tile text-caption text-ink-muted hover:text-danger-ink focus-visible:outline-2 focus-visible:outline-ink"
+          className="flex min-h-9 w-fit items-center gap-1 rounded-lg text-xs text-muted-foreground hover:text-destructive focus-visible:outline-2 focus-visible:outline-ring"
           onClick={() => {
             setValue("");
             onChange?.();
@@ -149,7 +149,7 @@ export function ImageUpload({
       ) : null}
       <input type="hidden" name={name} value={value} />
       {error ? (
-        <p role="alert" className="text-caption text-danger-ink">
+        <p role="alert" className="text-xs text-destructive">
           {error}
         </p>
       ) : null}

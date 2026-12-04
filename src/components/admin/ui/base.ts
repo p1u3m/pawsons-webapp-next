@@ -1,36 +1,37 @@
 import { cn } from "@/lib/utils";
 
 // Class strings every admin piece shares: the focus ring, the card, fields, labels, buttons.
+// The look follows Pawstools (shadcn's neutral style); the colours come from globals.css.
 
 export const focus =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:border-ring";
 
-export const adminCard = "rounded-tile border border-line bg-cream p-4 md:p-5";
+export const adminCard = "rounded-xl border bg-card p-4 text-card-foreground shadow-xs md:p-5";
 
 export const adminInput = cn(
-  "min-h-11 w-full min-w-0 rounded-tile border border-line-strong bg-cream px-3 py-2 text-body-sm text-ink",
-  "placeholder:text-ink-faint disabled:opacity-60",
+  "h-9 w-full min-w-0 rounded-lg border border-input bg-transparent px-3 py-1 text-sm text-foreground shadow-xs",
+  "placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
   focus,
 );
 
-export const adminLabel = "grid content-start gap-1.5 text-body-sm font-semibold text-ink-soft";
+export const adminLabel = "grid content-start gap-1.5 text-sm font-medium text-foreground";
 
-export const adminHint = "text-caption font-normal text-ink-muted";
+export const adminHint = "text-xs font-normal text-muted-foreground";
 
 const buttonTones = {
-  primary: "bg-ink text-cream hover:bg-ink-soft",
-  secondary: "border border-line-strong bg-cream text-ink hover:bg-paper-soft",
-  danger: "bg-danger-tint text-danger-ink hover:bg-danger hover:text-cream",
+  primary: "bg-primary text-primary-foreground hover:bg-primary/90",
+  secondary: "border bg-background text-foreground shadow-xs hover:bg-accent",
+  danger: "bg-destructive/10 text-destructive hover:bg-destructive/20",
   /** Rare and destructive, kept out of the way: text until hovered. */
-  quiet: "px-3 text-danger-ink hover:bg-danger-tint",
+  quiet: "px-3 text-destructive hover:bg-destructive/10",
   /** The final "yes" of a confirm panel. */
-  dangerSolid: "bg-danger text-cream hover:bg-danger-ink",
+  dangerSolid: "bg-destructive text-white hover:bg-destructive/90",
 };
 
 export function adminButton(tone: keyof typeof buttonTones = "primary") {
   return cn(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-body-sm font-semibold whitespace-nowrap",
-    "disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap",
+    "disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
     focus,
     buttonTones[tone],
   );

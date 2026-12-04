@@ -2,12 +2,11 @@ import {
   AdminHeader,
   EmptyRows,
   StatusBadge,
-  adminCard,
   adminTable,
   type BadgeTone,
   MobileRow,
   MobileRows,
-  wideOnly,
+  tableCard,
 } from "@/components/admin/admin-ui";
 import {
   DiscountStack,
@@ -15,7 +14,6 @@ import {
   NewDiscountForm,
   type DiscountView,
 } from "@/components/admin/discount-controls";
-import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatBaht } from "@/lib/shop/money";
 
@@ -75,7 +73,7 @@ export default async function AdminDiscounts() {
       <NewDiscountForm />
       {codes && codes.length > 0 ? (
         <>
-          <div className={cn(adminCard, wideOnly)}>
+          <div className={tableCard}>
             <table className={adminTable}>
               <thead>
                 <tr>
@@ -100,7 +98,7 @@ export default async function AdminDiscounts() {
               return (
                 <MobileRow
                   key={code.id}
-                  title={<span className="font-bold tracking-wide">{code.code}</span>}
+                  title={<span className="font-semibold tracking-wide">{code.code}</span>}
                   meta={[
                     v.discountLabel,
                     v.usageLabel,

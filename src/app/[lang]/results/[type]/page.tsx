@@ -2,13 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { characterHref } from "@/components/character-ui";
-import { ArrowRightIcon, ArrowUpRightIcon, ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr";
-import { kitButton } from "@/components/kit/kit";
-import { textLink } from "@/components/pill-button";
+import { ArrowRightIcon, ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr";
+import { FinchPage } from "@/components/finch/finch-ui";
+import { FluentEmoji } from "@/components/finch/fluent-emoji";
+import { MenuCard, kitButton } from "@/components/kit/kit";
 import { SaveResultPrompt } from "@/components/quiz/save-result-prompt";
-import { PatternTile, TextTile, houseVars } from "@/components/tiles";
+import { houseVars } from "@/components/tiles";
 import { characterText, characters, getCharacter } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
+import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
   return characters.map((c) => ({ type: c.type.toLowerCase() }));
@@ -27,69 +29,104 @@ export default async function Page({ params }: { params: Promise<{ type: string 
   if (!c) notFound();
   const { lang, tr } = await getT();
   const text = characterText(c, lang);
+  const mates = characters.filter((m) => m.house.id === c.house.id && m !== c).map((m) => m.name);
+  const matesList = `${mates.slice(0, -1).join(", ")} ${tr("และ", "and")} ${mates.at(-1)}`;
 
   return (
-    <div className="wrap max-w-[720px] pt-6 pb-16 md:pt-10">
-      <TextTile className="justify-items-center text-center">
-        <h1 lang="en" className="text-[clamp(32px,5vw,48px)]">
-          You feel like {c.name}.
-        </h1>
-        <p className="text-lead">{text.tagline}</p>
-        <PatternTile
-          style={houseVars(c.house)}
-          className="relative grid aspect-square w-full max-w-[360px] place-items-center"
+    // The shell wears the character's house colours on this page (resolveFinchTheme).
+    <FinchPage className="max-w-xl md:max-w-4xl">
+      {/* The cheer: the friend, who they are, and the two things to do next. */}
+      <section
+        aria-labelledby="result-title"
+        style={houseVars(c.house)}
+        className="pattern-tile grid justify-items-center gap-1 overflow-hidden rounded-(--finch-r-card) px-5 pt-7 pb-6 text-center shadow-(--finch-ledge) md:gap-2 md:px-16 md:pt-12 md:pb-14"
+      >
+        <p
+          lang="en"
+          className="text-caption font-bold tracking-[0.16em] text-(--house-ink) uppercase"
         >
+          {c.house.name} House
+        </p>
+        <div className="relative grid size-62 place-items-center md:size-80">
+          <div aria-hidden className="absolute inset-5 rounded-full bg-white/80 md:inset-6" />
           <Image
             src={c.image}
             alt={`${c.name} · ${c.type}`}
             width={480}
             height={480}
             preload
-            className="size-[80%] object-contain"
+            className="relative size-[94%] object-contain"
           />
-          <span className="absolute right-3 bottom-3 rounded-full bg-cream px-4 py-1.5 text-lead font-semibold text-(--house-ink) shadow-soft">
+          <span
+            lang="en"
+            className="absolute right-1 bottom-4 rounded-full border-3 border-white bg-(--finch-bar) px-3.5 py-0.5 text-body font-bold text-white shadow-(--finch-ledge-color) md:right-2 md:bottom-6 md:px-4 md:py-1 md:text-lead"
+          >
             {c.type}
           </span>
-        </PatternTile>
-        <p className="max-w-[44ch] text-body text-ink-soft">{text.description}</p>
-        <Link
-          href={`/houses/${c.house.id}`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-paper-soft px-4 text-body-sm font-bold text-ink hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        </div>
+        <h1
+          id="result-title"
+          className="mt-1 text-[36px] leading-tight font-bold tracking-[-0.8px] text-(--house-ink) md:mt-2 md:text-[56px] md:tracking-[-1.4px]"
         >
-          <span lang="en">{c.house.name} House</span>
-          <ArrowUpRightIcon size={14} weight="bold" aria-hidden />
-        </Link>
+          {tr("คุณคือ", "You are")} <span lang="en">{c.name}</span>
+        </h1>
+        <p className="text-lead font-bold text-ink md:text-title">{text.tagline}</p>
+        <p className="max-w-[44ch] text-body text-ink-muted md:text-lead">{text.description}</p>
         {/* The main action fills the row on a phone; the two sit side by side on a wide screen. */}
-        <div
-          style={houseVars(c.house)}
-          className="grid w-full max-w-md gap-3 [--finch-bar:var(--house-ink)] sm:flex sm:justify-center"
-        >
-          <Link href={`/share/${c.type.toLowerCase()}`} className={kitButton()}>
+        <div className="mt-4 grid w-full gap-3 sm:flex sm:w-auto sm:justify-center md:mt-5">
+          <Link
+            href={`/share/${c.type.toLowerCase()}`}
+            className={cn(kitButton({ size: "lg" }), "sm:w-auto")}
+          >
             <ShareNetworkIcon size={20} weight="bold" aria-hidden />
             {tr("แชร์เพื่อนของคุณ", "Share your friend")}
           </Link>
-          <Link href={characterHref(c)} className={kitButton({ tone: "outline" })}>
+          <Link
+            href={characterHref(c)}
+            className={cn(kitButton({ size: "lg", tone: "white" }), "text-(--finch-bar) sm:w-auto")}
+          >
             {tr(`รู้จัก ${c.name} ให้มากขึ้น`, `Get to know ${c.name}`)}
             <ArrowRightIcon size={18} weight="bold" aria-hidden />
           </Link>
         </div>
-        <SaveResultPrompt
-          character={c}
-          next={`/results/${c.type.toLowerCase()}`}
-          onlyAfterQuiz
-          className="max-w-md"
+      </section>
+
+      <SaveResultPrompt
+        character={c}
+        next={`/results/${c.type.toLowerCase()}`}
+        onlyAfterQuiz
+        solid
+      />
+
+      <nav aria-label={tr("ไปต่อ", "Next")} className="grid gap-3 md:grid-cols-2">
+        <MenuCard
+          href={`/houses/${c.house.id}`}
+          icon={
+            <span className="grid size-13 place-items-center rounded-2xl bg-(--finch-soft)">
+              <FluentEmoji name="school" size={30} outline={false} />
+            </span>
+          }
+          title={tr(`บ้าน ${c.house.name}`, `${c.house.name} House`)}
+          hint={tr(`พบ ${matesList}`, `Meet ${matesList}`)}
         />
-        <Link href="/quiz" className={textLink}>
-          {tr("ลองทำอีกครั้ง", "Take it again")}
-          <span aria-hidden="true">↺</span>
-        </Link>
-        <p className="text-caption text-balance text-ink-muted">
-          {tr(
-            "ผลจากแบบทดสอบเพื่อความสนุก คุณเป็นได้มากกว่าบุคลิกเพียงแบบเดียวเสมอ",
-            "A result from a quiz for fun. You are always more than one personality.",
-          )}
-        </p>
-      </TextTile>
-    </div>
+        <MenuCard
+          href="/quiz"
+          icon={
+            <span className="grid size-13 place-items-center rounded-2xl bg-paper-soft">
+              <FluentEmoji name="crystal_ball" size={30} outline={false} />
+            </span>
+          }
+          title={tr("ลองทำอีกครั้ง", "Take it again")}
+          hint={tr("ตอบใหม่แล้วดูว่าเจอใคร", "Answer again and see who you meet")}
+        />
+      </nav>
+
+      <p className="px-2 text-center text-caption text-balance text-ink">
+        {tr(
+          "ผลจากแบบทดสอบเพื่อความสนุก คุณเป็นได้มากกว่าบุคลิกเพียงแบบเดียวเสมอ",
+          "A result from a quiz for fun. You are always more than one personality.",
+        )}
+      </p>
+    </FinchPage>
   );
 }

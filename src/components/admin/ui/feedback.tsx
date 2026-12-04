@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 import { adminButton, adminCard } from "./base";
 
 const badgeTones = {
-  neutral: "bg-paper-soft text-ink-soft",
-  green: "bg-clover text-green-ink",
-  amber: "bg-dandelion text-amber-ink",
-  blue: "bg-forget text-blue-ink",
-  danger: "bg-danger-tint text-danger-ink",
+  neutral: "bg-muted text-foreground",
+  green: "bg-emerald-50 text-emerald-700",
+  amber: "bg-amber-50 text-amber-700",
+  blue: "bg-sky-50 text-sky-700",
+  danger: "bg-destructive/10 text-destructive",
 };
 export type BadgeTone = keyof typeof badgeTones;
 
@@ -16,7 +16,7 @@ export function StatusBadge({ tone, children }: { tone: BadgeTone; children: Rea
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-caption font-semibold whitespace-nowrap",
+        "inline-flex h-5 items-center rounded-full px-2 text-xs font-medium whitespace-nowrap",
         badgeTones[tone],
       )}
     >
@@ -31,8 +31,8 @@ export function Notice({ tone, children }: { tone: "ok" | "error"; children: Rea
     <p
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "rounded-tile px-3 py-2 text-body-sm",
-        tone === "ok" ? "bg-clover text-green-ink" : "bg-danger-tint text-danger-ink",
+        "rounded-lg px-3 py-2 text-sm",
+        tone === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-destructive/10 text-destructive",
       )}
     >
       {children}
@@ -54,7 +54,7 @@ export function FormNotice({
 export function EmptyRows({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className={cn(adminCard, "grid justify-items-center gap-2 py-8 text-center")}>
-      <p className="text-body-sm text-ink-muted">{children}</p>
+      <p className="text-sm text-muted-foreground">{children}</p>
       {action}
     </div>
   );
@@ -65,7 +65,7 @@ export function NoMatches({ what, q, clearHref }: { what: string; q: string; cle
   return (
     <EmptyRows
       action={
-        <Link href={clearHref} className={cn(adminButton("secondary"), "min-h-10")}>
+        <Link href={clearHref} className={adminButton("secondary")}>
           ล้างการค้นหา
         </Link>
       }

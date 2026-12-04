@@ -13,7 +13,7 @@ import {
   MobileRows,
   adminCard,
   adminTable,
-  wideOnly,
+  tableCard,
 } from "@/components/admin/admin-ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatBaht } from "@/lib/shop/money";
@@ -104,7 +104,7 @@ export default async function AdminOverview() {
       <AdminHeader title="ภาพรวม" description="สิ่งที่รอคุณอยู่ และตัวเลขของร้านใน 30 วัน" />
 
       <section aria-labelledby="tasks" className="grid gap-3">
-        <h2 id="tasks" className="text-lead font-bold">
+        <h2 id="tasks" className="text-base font-semibold">
           ต้องทำ
         </h2>
         <ul className="grid gap-2 md:grid-cols-2">
@@ -117,34 +117,34 @@ export default async function AdminOverview() {
                   href={task.href}
                   data-testid={`stat-${task.key}`}
                   className={cn(
-                    "flex min-h-18 items-center gap-3 rounded-tile border p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                    "flex min-h-18 items-center gap-3 rounded-lg border p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                     waiting
-                      ? "border-amber/60 bg-dandelion hover:border-amber"
-                      : "border-line bg-cream hover:border-line-strong",
+                      ? "border-amber-300 bg-amber-50 hover:border-amber-400"
+                      : "border-border bg-card hover:border-input",
                   )}
                 >
                   <span
                     className={cn(
                       "grid size-10 shrink-0 place-items-center rounded-full",
-                      waiting ? "bg-cream text-amber-ink" : "bg-paper-soft text-ink-muted",
+                      waiting ? "bg-card text-amber-700" : "bg-muted text-muted-foreground",
                     )}
                   >
                     {waiting ? (
                       <Icon aria-hidden="true" className="size-5" weight="bold" />
                     ) : (
-                      <CheckCircleIcon aria-hidden="true" className="size-5 text-green-ink" />
+                      <CheckCircleIcon aria-hidden="true" className="size-5 text-emerald-700" />
                     )}
                   </span>
                   <span className="grid min-w-0 flex-1">
-                    <span className="text-body-sm font-semibold text-ink">{task.label}</span>
-                    <span className="text-caption text-ink-muted">
+                    <span className="text-sm font-semibold text-foreground">{task.label}</span>
+                    <span className="text-xs text-muted-foreground">
                       {waiting ? (task.note ?? "แตะเพื่อดูรายการ") : "เรียบร้อย ไม่มีค้าง"}
                     </span>
                   </span>
                   <span
                     className={cn(
-                      "text-title font-bold tabular-nums",
-                      waiting ? "text-amber-ink" : "text-ink-faint",
+                      "text-2xl font-semibold tracking-tight tabular-nums",
+                      waiting ? "text-amber-700" : "text-muted-foreground/70",
                     )}
                   >
                     {number.format(task.count)}
@@ -157,7 +157,7 @@ export default async function AdminOverview() {
       </section>
 
       <section aria-labelledby="figures" className="grid gap-3">
-        <h2 id="figures" className="text-lead font-bold">
+        <h2 id="figures" className="text-base font-semibold">
           ตัวเลขร้าน
         </h2>
         <dl className="grid grid-cols-2 gap-2">
@@ -167,9 +167,9 @@ export default async function AdminOverview() {
               data-testid={`stat-${figure.key}`}
               className={cn(adminCard, "grid gap-1")}
             >
-              <dt className="text-body-sm text-ink-muted">{figure.label}</dt>
-              <dd className="text-title font-bold tabular-nums">{figure.value}</dd>
-              <dd className="text-caption text-ink-muted">{figure.note}</dd>
+              <dt className="text-sm text-muted-foreground">{figure.label}</dt>
+              <dd className="text-2xl font-semibold tracking-tight tabular-nums">{figure.value}</dd>
+              <dd className="text-xs text-muted-foreground">{figure.note}</dd>
             </div>
           ))}
         </dl>
@@ -177,19 +177,19 @@ export default async function AdminOverview() {
 
       <section className="grid gap-3" aria-labelledby="to-ship">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="to-ship" className="text-lead font-bold">
+          <h2 id="to-ship" className="text-base font-semibold">
             ส่งก่อน (รอนานที่สุด)
           </h2>
           <Link
             href="/admin/orders?status=to_ship"
-            className="flex min-h-11 items-center gap-1 text-body-sm text-ink-muted hover:text-ink"
+            className="flex h-9 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             ดูทั้งหมด <ArrowRightIcon aria-hidden="true" />
           </Link>
         </div>
         {toShip && toShip.length > 0 ? (
           <>
-            <div className={cn(adminCard, wideOnly)}>
+            <div className={tableCard}>
               <table className={adminTable}>
                 <thead>
                   <tr>
@@ -205,7 +205,7 @@ export default async function AdminOverview() {
                       <td>
                         <Link
                           href={`/admin/orders/${order.id}`}
-                          className="font-semibold text-ink underline-offset-2 hover:underline"
+                          className="font-semibold text-foreground underline-offset-2 hover:underline"
                         >
                           #{shortOrderId(order.id)}
                         </Link>
@@ -234,8 +234,8 @@ export default async function AdminOverview() {
             </MobileRows>
           </>
         ) : (
-          <p className={cn(adminCard, "flex items-center gap-2 text-body-sm text-ink-muted")}>
-            <CheckCircleIcon aria-hidden="true" className="size-5 text-green-ink" />
+          <p className={cn(adminCard, "flex items-center gap-2 text-sm text-muted-foreground")}>
+            <CheckCircleIcon aria-hidden="true" className="size-5 text-emerald-700" />
             ส่งครบทุกออเดอร์แล้ว
           </p>
         )}

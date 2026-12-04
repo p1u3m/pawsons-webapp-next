@@ -361,13 +361,50 @@ export function CheckinCard() {
           {message.text}
         </Notice>
       ) : null}
-      <Link
-        href="/shop/coins"
-        className="justify-self-center text-body-sm font-bold text-(--finch-bar) underline underline-offset-4"
-      >
-        {tr("เอาเหรียญไปแลกของ", "Trade your coins")}
-      </Link>
+      <CoinGoal />
     </div>
+  );
+}
+
+/**
+ * The next room decoration within reach: the cheapest one the member does not own yet, with how
+ * many coins are left to go, or a nudge to trade once they have enough. Leads to the coin shop.
+ */
+function CoinGoal() {
+  const { status, items, owned } = useCoins();
+  const { tr } = useT();
+  if (!status) return null;
+  const next = items.filter((i) => !owned.has(i.id)).sort((a, b) => a.price - b.price)[0];
+  const linkClass = cn(
+    "flex min-h-14 items-center gap-3 rounded-(--finch-r-tile) bg-paper-soft p-3 text-ink",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+  );
+  if (!next) {
+    return (
+      <Link href="/shop/coins" className={cn(linkClass, "justify-center text-body-sm font-bold")}>
+        {tr("ดูของแต่งห้องของคุณ", "See your room decorations")}
+      </Link>
+    );
+  }
+  const left = Math.max(0, next.price - status.balance);
+  const pct = Math.min(100, (status.balance / Math.max(1, next.price)) * 100);
+  return (
+    <Link href="/shop/coins" className={linkClass}>
+      <FluentEmoji name={emojiName(next.icon)} size={40} className="shrink-0" />
+      <span className="grid min-w-0 flex-1 gap-1.5">
+        <span className="text-body-sm font-bold">
+          {left === 0
+            ? tr(`แลก${next.name}ได้แล้ว!`, `You can get the ${next.name} now!`)
+            : tr(
+                `อีก ${left} เหรียญ แลก${next.name}ได้`,
+                `${left} more ${left === 1 ? "coin" : "coins"} for the ${next.name}`,
+              )}
+        </span>
+        <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-white">
+          <span className="block h-full rounded-full bg-amber-500" style={{ width: `${pct}%` }} />
+        </span>
+      </span>
+    </Link>
   );
 }
 

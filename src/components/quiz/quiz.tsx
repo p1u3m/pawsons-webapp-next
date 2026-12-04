@@ -8,6 +8,8 @@ import { useCollect } from "@/components/collect/collect-provider";
 import { QuizProgress } from "./quiz-progress";
 import { QuizQuestionView } from "./quiz-question";
 import { QuizStart } from "./quiz-start";
+import { cn } from "@/lib/utils";
+import { takeLiftArrival } from "./lift-arrival";
 import { panel } from "./quiz-ui";
 import { useQuizProgress } from "./use-quiz-progress";
 
@@ -18,6 +20,12 @@ export default function Quiz() {
   const progress = useQuizProgress();
   const { started, step, answers } = progress;
   const [leaving, setLeaving] = useState(false);
+  // Came up in the home page's lift: the first question steps out of it.
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => {
+    // Only ever switch it on: the note is read once, and a second run finds it gone.
+    if (takeLiftArrival()) setArrived(true);
+  }, []);
   const heading = useRef<HTMLHeadingElement>(null);
   const startHeading = useRef<HTMLHeadingElement>(null);
   const wasStarted = useRef(false);
@@ -50,10 +58,18 @@ export default function Quiz() {
     else progress.leave();
   }
 
+  // Until this tab's progress is read, keep the start screen's place without showing it, so a
+  // visitor the lift brought here (or who comes back mid-quiz) does not see it flash.
+  if (!progress.restored)
+    return (
+      <div className="invisible">
+        <QuizStart ref={startHeading} onStart={progress.begin} />
+      </div>
+    );
   if (!started) return <QuizStart ref={startHeading} onStart={progress.begin} />;
 
   return (
-    <section className={panel}>
+    <section className={cn(panel, arrived && "lift-arrive")}>
       <QuizProgress step={step} total={total} onBack={back} />
       <QuizQuestionView
         ref={heading}

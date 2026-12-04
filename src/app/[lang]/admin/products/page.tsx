@@ -9,7 +9,6 @@ import {
   SearchBox,
   StatusBadge,
   adminButton,
-  adminCard,
   adminTable,
   listHref,
   pageParam,
@@ -18,10 +17,9 @@ import {
   Notice,
   MobileRows,
   Thumb,
-  wideOnly,
+  tableCard,
   NoMatches,
 } from "@/components/admin/admin-ui";
-import { cn } from "@/lib/utils";
 import { StockForm } from "@/components/admin/stock-form";
 import { requireAdmin } from "@/lib/admin/auth";
 import { productImageUrl } from "@/lib/shop/images";
@@ -98,7 +96,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
       </div>
       {products && products.length > 0 ? (
         <>
-          <div className={cn(adminCard, wideOnly)}>
+          <div className={tableCard}>
             <table className={adminTable}>
               <thead>
                 <tr>
@@ -117,7 +115,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
                       <td>
                         <Link
                           href={`/admin/products/${p.slug}`}
-                          className="flex items-center gap-3 font-semibold text-ink underline-offset-2 hover:underline"
+                          className="flex items-center gap-3 font-semibold text-foreground underline-offset-2 hover:underline"
                         >
                           {src ? (
                             <Image
@@ -125,10 +123,10 @@ export default async function AdminProducts({ searchParams }: { searchParams: Se
                               alt=""
                               width={40}
                               height={40}
-                              className="size-10 shrink-0 rounded-tile object-cover"
+                              className="size-10 shrink-0 rounded-lg object-cover"
                             />
                           ) : (
-                            <span className="size-10 shrink-0 rounded-tile bg-paper-soft" />
+                            <span className="size-10 shrink-0 rounded-lg bg-muted" />
                           )}
                           {p.title}
                         </Link>

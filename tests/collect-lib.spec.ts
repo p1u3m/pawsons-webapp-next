@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { buildSlots, type Collectible } from "../src/lib/collect/types";
-import { slotHint, slotTitle } from "../src/lib/collect/hints";
+import { slotAction, slotHint, slotTitle } from "../src/lib/collect/hints";
 
 const rules = [
   "quiz_result",
@@ -80,9 +80,21 @@ test("slotHint covers the other rules and the earned date", () => {
   expect(slotHint(slots[9], "Kumo", "en")).toBe("Coming soon");
 });
 
-test("slotTitle falls back to the slot number", () => {
+test("slotTitle gives a nameless slot the name of its kind, and a database name wins", () => {
   const slots = buildSlots(catalog, []).get("INFP")!;
-  expect(slotTitle(slots[3], "th")).toBe("ของสะสมชิ้นที่ 4");
+  // Slot 4 is read_count 3 without a name.
+  expect(slotTitle(slots[3], "th")).toBe("กองหนังสือ");
+  expect(slotTitle(slots[3], "en")).toBe("Book stack");
   expect(slotTitle(slots[0], "th")).toBe("Item 1");
-  expect(slotTitle(slots[3], "en")).toBe("Collectible no. 4");
+  const unknown = { ...slots[3], item: { ...slots[3].item, rule: "something_new" } };
+  expect(slotTitle(unknown, "th")).toBe("ของสะสมชิ้นที่ 4");
+  expect(slotTitle(unknown, "en")).toBe("Collectible no. 4");
+});
+
+test("slotAction points a locked slot to the quiz or to reading", () => {
+  const slots = buildSlots(catalog, []).get("INFP")!;
+  expect(slotAction(slots[0])).toBe("quiz");
+  expect(slotAction(slots[1])).toBe("read");
+  expect(slotAction(slots[8])).toBeNull();
+  expect(slotAction(slots[9])).toBeNull();
 });

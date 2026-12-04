@@ -1,8 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { HOUSE_THEMES, type HouseId } from "./finch-shared";
 
 /**
  * Pieces of the Finch-style lab. Colours come from the CSS variables the shell sets:
@@ -27,11 +25,6 @@ export const finchCard = cn("rounded-(--finch-r-card) bg-(--finch-card) text-ink
 
 export function FinchCard({ className, ...props }: ComponentProps<"section">) {
   return <section className={cn(finchCard, "p-5", className)} {...props} />;
-}
-
-/** A whole card that is a link; it sinks a little when pressed. */
-export function FinchLinkCard({ className, ...props }: ComponentProps<typeof Link>) {
-  return <Link className={cn(finchCard, "finch-press block", focus, className)} {...props} />;
 }
 
 export function FinchTitle({ children, hint }: { children: ReactNode; hint?: string }) {
@@ -97,18 +90,6 @@ export function FinchChip({
   );
 }
 
-/** A small pill in the house accent (type codes, tags). */
-export function HousePill({ house, children }: { house: HouseId; children: ReactNode }) {
-  return (
-    <span
-      style={{ backgroundColor: HOUSE_THEMES[house].bar }}
-      className="inline-flex min-h-7 items-center rounded-full px-3 text-caption font-bold text-white"
-    >
-      {children}
-    </span>
-  );
-}
-
 /** The animated chibi of a character, on its own. */
 export function Chibi({
   type,
@@ -133,9 +114,4 @@ export function Chibi({
       className={cn("object-contain", className)}
     />
   );
-}
-
-/** Small honest note on pages that show sample data. */
-export function SampleNote() {
-  return <p className="px-1 text-caption text-ink/60">ข้อมูลในหน้านี้เป็นตัวอย่างสำหรับออกแบบ</p>;
 }

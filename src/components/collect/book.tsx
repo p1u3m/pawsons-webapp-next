@@ -3,11 +3,11 @@
 import { useT } from "@/lib/i18n/client";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRightIcon, LockIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CheckIcon, LockIcon, XIcon } from "@phosphor-icons/react";
 import { Chibi, FinchCard, finchButton } from "@/components/finch/finch-ui";
 import { characterHref } from "@/components/character-ui";
 import { getCharacter } from "@/lib/data";
-import { slotHint, slotTitle } from "@/lib/collect/hints";
+import { slotAction, slotHint, slotShare, slotTitle } from "@/lib/collect/hints";
 import type { Slot, SlotState } from "@/lib/collect/types";
 import { cn } from "@/lib/utils";
 import { CollectIcon } from "./collect-icon";
@@ -22,6 +22,7 @@ import {
   progressTrack,
   tileClass,
   tileIcon,
+  tileName,
   tilePress,
 } from "./book-styles";
 
@@ -32,9 +33,6 @@ const stateLabel: Record<SlotState, { th: string; en: string }> = {
   locked: { th: "ยังไม่ได้", en: "Not yet" },
   soon: { th: "เร็ว ๆ นี้", en: "Coming soon" },
 };
-
-/** Rules that are earned by reading, so the details can point to the character's posts. */
-const READ_RULES = new Set(["read_count", "read_quote", "read_all", "visit_days"]);
 
 export const countEarned = (slots: Slot[]) => slots.filter((s) => s.state === "earned").length;
 
@@ -80,6 +78,7 @@ export function CollectionBook({ type, slots }: { type: string; slots?: Slot[] }
         {Array.from({ length: placeholders }, (_, i) => (
           <li key={i} aria-hidden="true" className={tileClass.loading}>
             <CollectIcon name="star" earned={false} className={cn(tileIcon, "opacity-40")} />
+            <span className="h-3 w-3/5 rounded-full bg-ink/5" />
           </li>
         ))}
       </ul>
@@ -88,11 +87,14 @@ export function CollectionBook({ type, slots }: { type: string; slots?: Slot[] }
   );
 }
 
-/** A square in the book. Earned: house tint and colour. Locked: a silhouette. Soon: a lock. */
+/**
+ * A tile in the book with its picture and name. Earned: house tint, colour and a check. Locked: a
+ * silhouette, with a small bar when it counts towards a goal. Soon: a dashed outline and a lock.
+ */
 export function SlotTile({ slot, onOpen }: { slot: Slot; onOpen: () => void }) {
   const { lang } = useT();
   const title = slotTitle(slot, lang);
-  const share = slot.target > 1 ? Math.min(slot.current / slot.target, 1) : 0;
+  const counts = slot.state === "locked" && slot.target > 1;
 
   return (
     <button
@@ -102,15 +104,30 @@ export function SlotTile({ slot, onOpen }: { slot: Slot; onOpen: () => void }) {
       aria-haspopup="dialog"
       className={cn(tileClass[slot.state], tilePress)}
     >
-      {/* Picture only: the name and how to earn it are in the dialog. */}
       {slot.state === "soon" ? (
-        <LockIcon aria-hidden="true" weight="bold" className="size-8 md:size-11" />
+        <LockIcon aria-hidden="true" weight="bold" className="size-8 self-center md:size-10" />
       ) : (
         <CollectIcon name={slot.item.icon} earned={slot.state === "earned"} className={tileIcon} />
       )}
-      {slot.state === "locked" && slot.target > 1 ? (
-        <span aria-hidden="true" className={progressTrack}>
-          <span className={progressFill} style={{ width: `${share * 100}%` }} />
+      <span aria-hidden="true" className="grid w-full justify-items-center gap-1">
+        <span className={tileName}>{title}</span>
+        {counts ? (
+          <span className="flex w-full items-center gap-1.5 px-1">
+            <span className={progressTrack}>
+              <span className={progressFill} style={{ width: `${slotShare(slot) * 100}%` }} />
+            </span>
+            <span className="text-caption leading-none font-bold">
+              {Math.min(slot.current, slot.target)}/{slot.target}
+            </span>
+          </span>
+        ) : null}
+      </span>
+      {slot.state === "earned" ? (
+        <span
+          aria-hidden="true"
+          className="absolute top-1.5 right-1.5 grid size-5 place-items-center rounded-full bg-(--house) text-white"
+        >
+          <CheckIcon weight="bold" className="size-3" />
         </span>
       ) : null}
     </button>
@@ -137,7 +154,7 @@ export function SlotDialog({
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
-  const showLink = slot.state === "locked" && READ_RULES.has(slot.item.rule);
+  const action = slotAction(slot);
   return (
     <dialog
       ref={ref}
@@ -157,7 +174,12 @@ export function SlotDialog({
         >
           <XIcon aria-hidden="true" weight="bold" className="size-5" />
         </button>
-        <span className={cn(tileClass[slot.state], "aspect-square w-28 md:min-h-0")}>
+        <span
+          className={cn(
+            tileClass[slot.state],
+            "aspect-square w-28 grid-rows-1 place-items-center p-0 md:min-h-0",
+          )}
+        >
           {slot.state === "soon" ? (
             <LockIcon aria-hidden="true" weight="bold" className="size-12" />
           ) : (
@@ -185,12 +207,17 @@ export function SlotDialog({
             {Math.min(slot.current, slot.target)}/{slot.target}
           </p>
         ) : null}
-        {showLink ? (
+        {action === "read" ? (
           <Link
             href={characterHref({ type: slot.item.character_type })}
             className={cn(finchButton("accent"), "mt-1")}
           >
             {tr("ไปอ่านเรื่องของ", "Read stories about")} <span lang="en">{name}</span>
+            <ArrowRightIcon aria-hidden="true" weight="bold" className="size-4" />
+          </Link>
+        ) : action === "quiz" ? (
+          <Link href="/quiz" className={cn(finchButton("accent"), "mt-1")}>
+            {tr("ไปทำควิซ", "Take the quiz")}
             <ArrowRightIcon aria-hidden="true" weight="bold" className="size-4" />
           </Link>
         ) : null}

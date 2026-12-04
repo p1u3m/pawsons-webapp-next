@@ -102,7 +102,7 @@ export function RefundButton({
         คืนเงิน <strong className="tabular-nums">{amountLabel}</strong> เต็มจำนวนให้ลูกค้าผ่าน
         Stripe ทำแล้วย้อนกลับไม่ได้
       </p>
-      <label className="flex min-h-11 items-start gap-3 font-semibold text-ink">
+      <label className="flex min-h-11 items-start gap-3 font-semibold text-foreground">
         <input
           type="checkbox"
           checked={restock}
@@ -111,7 +111,7 @@ export function RefundButton({
         />
         <span className="grid gap-0.5">
           คืนสต็อก
-          <span className="text-caption font-normal text-ink-muted">
+          <span className="text-xs font-normal text-muted-foreground">
             {shipped ? "ส่งของไปแล้ว ติ๊กเมื่อได้ของคืนมา" : "ยังไม่ได้ส่งของ ของกลับเข้าสต็อก"}
           </span>
         </span>

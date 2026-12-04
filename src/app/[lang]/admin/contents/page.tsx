@@ -10,7 +10,6 @@ import {
   SearchBox,
   StatusBadge,
   adminButton,
-  adminCard,
   adminTable,
   listHref,
   pageParam,
@@ -18,10 +17,9 @@ import {
   MobileRow,
   MobileRows,
   Thumb,
-  wideOnly,
+  tableCard,
   NoMatches,
 } from "@/components/admin/admin-ui";
-import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatDateTime } from "@/lib/shop/orders";
 
@@ -104,7 +102,7 @@ export default async function AdminContents({ searchParams }: { searchParams: Se
       </div>
       {posts && posts.length > 0 ? (
         <>
-          <div className={cn(adminCard, wideOnly)}>
+          <div className={tableCard}>
             <table className={adminTable}>
               <thead>
                 <tr>
@@ -120,7 +118,7 @@ export default async function AdminContents({ searchParams }: { searchParams: Se
                     <td>
                       <Link
                         href={`/admin/contents/${post.id}`}
-                        className="flex items-center gap-3 font-semibold text-ink underline-offset-2 hover:underline"
+                        className="flex items-center gap-3 font-semibold text-foreground underline-offset-2 hover:underline"
                       >
                         {post.cover_image_url ? (
                           <Image
@@ -128,10 +126,10 @@ export default async function AdminContents({ searchParams }: { searchParams: Se
                             alt=""
                             width={40}
                             height={40}
-                            className="size-10 shrink-0 rounded-tile object-cover"
+                            className="size-10 shrink-0 rounded-lg object-cover"
                           />
                         ) : (
-                          <span className="size-10 shrink-0 rounded-tile bg-paper-soft" />
+                          <span className="size-10 shrink-0 rounded-lg bg-muted" />
                         )}
                         <span className="line-clamp-2">{post.title}</span>
                       </Link>

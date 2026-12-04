@@ -28,12 +28,12 @@ export function RoleForm({ userId, email, role }: { userId: string; email: strin
         </button>
       </div>
       {state.error ? (
-        <span role="alert" className="text-caption text-danger-ink">
+        <span role="alert" className="text-xs text-destructive">
           {state.error}
         </span>
       ) : null}
       {state.ok ? (
-        <span role="status" className="text-caption text-green-ink">
+        <span role="status" className="text-xs text-emerald-700">
           {state.message}
         </span>
       ) : null}

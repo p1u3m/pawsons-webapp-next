@@ -9,9 +9,13 @@ test("uppercase character links move to the lowercase page", async ({ page }) =>
   }
 });
 
-test("the house link on the result page reads as its name, without the arrow", async ({ page }) => {
+test("the house card on the result page names the house and its other friends", async ({
+  page,
+}) => {
   await page.goto("/results/infp");
-  await expect(page.getByRole("link", { name: "Clover House", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "บ้าน Clover พบ Luna, Alfred และ Penny" }),
+  ).toBeVisible();
 });
 
 test("the share page starts with its h1, the card preview has no heading", async ({ page }) => {

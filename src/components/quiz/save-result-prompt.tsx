@@ -19,8 +19,11 @@ export function SaveResultPrompt({
   character: c,
   next,
   onlyAfterQuiz = false,
+  solid = false,
   className,
 }: {
+  /** The solid house colour with a white button, for a page that already shows the house pattern. */
+  solid?: boolean;
   character: Character;
   /** Where sign-in returns to. */
   next: string;
@@ -40,7 +43,7 @@ export function SaveResultPrompt({
   return (
     <div style={themeVars(c.house.id)} className={cn("w-full text-left", className)}>
       <BannerCard
-        pattern={c.house}
+        pattern={solid ? undefined : c.house}
         titleId="save-result-title"
         eyebrow={tr("รูมเมท", "Roommate")}
         title={tr(`ชวน ${c.name} มาเป็นรูมเมทของคุณ`, `Invite ${c.name} to be your roommate`)}
@@ -52,7 +55,7 @@ export function SaveResultPrompt({
         action={
           <Link
             href={`/auth/google?next=${encodeURIComponent(next)}`}
-            className={kitButton({ size: "sm" })}
+            className={kitButton({ size: "sm", tone: solid ? "white" : "primary" })}
           >
             {tr("เข้าสู่ระบบด้วย Google", "Sign in with Google")}
           </Link>

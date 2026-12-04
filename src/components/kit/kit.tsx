@@ -269,40 +269,6 @@ export const iconBubble = "grid size-12 shrink-0 place-items-center rounded-2xl 
 
 /* Progress, badges, labels ------------------------------------------------------------------- */
 
-/** Progress towards a goal, with the count written on the bar ("3 / 15"). */
-export function ProgressBar({
-  value,
-  max,
-  label,
-  className,
-}: {
-  value: number;
-  max: number;
-  /** What is being counted, for screen readers. */
-  label: string;
-  className?: string;
-}) {
-  const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={max}
-      aria-valuenow={value}
-      className={cn("relative h-8 overflow-hidden rounded-full bg-white", className)}
-    >
-      <span
-        className="block h-full rounded-full bg-amber"
-        style={{ width: `max(2rem, ${pct}%)` }}
-      />
-      <span className="absolute inset-0 grid place-items-center text-body-sm font-bold text-ink">
-        {value} / {max}
-      </span>
-    </div>
-  );
-}
-
 /** A red count on the corner of an icon or a tab (new items, unread). */
 export function WithBadge({ count, children }: { count: number; children: ReactNode }) {
   return (

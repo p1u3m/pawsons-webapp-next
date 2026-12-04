@@ -31,6 +31,9 @@ export function resolveFinchTheme(pathname: string, base = ""): FinchPageTheme {
     // The books belong to the account; one character's book wears that character's house.
     tab = "account";
     house = (id && getCharacter(id)?.house.id) || null;
+  } else if (section === "results") {
+    // A quiz result wears the house of the character it found.
+    house = (id && getCharacter(id)?.house.id) || null;
   } else if (section === "contents" || section === "shop" || section === "account") {
     tab = section;
   }
