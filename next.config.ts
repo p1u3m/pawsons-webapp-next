@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
     return [{ source: "/account/saved", destination: "/bookmarks", permanent: true }];
   },
   images: {
+    // Every optimized picture is fetched once per width from Storage, and that is the
+    // project's cached egress. Uploads get a new name each time (ImageUpload), so a long
+    // TTL never shows a stale picture: a changed picture needs a new file name.
+    minimumCacheTTL: 2678400, // 31 days
+    // Originals are about 1080px wide and nothing shows wider than 560 CSS px, so the
+    // default 750, 2048 and 3840 widths only cost extra fetches of the same file.
+    deviceSizes: [640, 828, 1080, 1200, 1920],
     // Cover and product pictures live in public buckets of the project.
     remotePatterns: supabaseUrl
       ? ["content-images", "shop-product-images"].map((bucket) => ({
