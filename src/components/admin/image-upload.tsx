@@ -74,7 +74,8 @@ export function ImageUpload({
     const path = `${dir}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const { error: uploadError } = await supabase.storage
       .from(bucket)
-      .upload(path, file, { contentType: file.type, upsert: false });
+      // The name is new every time, so the file never changes: let caches keep it a year.
+      .upload(path, file, { contentType: file.type, upsert: false, cacheControl: "31536000" });
     setBusy(false);
     if (uploadError) return setError("อัปโหลดไม่สำเร็จ ลองอีกครั้ง");
     setValue(store === "url" ? publicUrl(bucket, path) : path);

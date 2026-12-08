@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
@@ -89,12 +90,14 @@ export function MobileRow({
 /** A square thumbnail for list rows, or a quiet blank tile. */
 export function Thumb({ src, size = "md" }: { src: string | null; size?: "sm" | "md" }) {
   const box = size === "sm" ? "size-10" : "size-12";
+  // next/image: a plain img would download the full original (about 450 kB) from Storage
+  // for a 48px tile on every visit.
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       src={src}
       alt=""
-      loading="lazy"
+      width={48}
+      height={48}
       className={cn(box, "shrink-0 rounded-lg bg-muted object-cover")}
     />
   ) : (
