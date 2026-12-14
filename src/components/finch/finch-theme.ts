@@ -21,11 +21,16 @@ export function resolveFinchTheme(pathname: string, base = ""): FinchPageTheme {
 
   let tab: FinchTabId = "home";
   let house: HouseId | null = null;
-  if (section === "characters") {
-    tab = "characters";
+  if (section === "map") {
+    tab = "map";
+  } else if (section === "together") {
+    tab = "together";
+  } else if (section === "characters") {
+    // Characters and houses are reached from the map.
+    tab = "map";
     house = (id && getCharacter(id)?.house.id) || null;
   } else if (section === "houses") {
-    tab = "houses";
+    tab = "map";
     house = houses.find((h) => h.id === id)?.id ?? null;
   } else if (section === "collectibles") {
     // The books belong to the account; one character's book wears that character's house.

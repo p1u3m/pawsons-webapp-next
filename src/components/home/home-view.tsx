@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/client";
 import { CharacterRoom } from "./character-room";
 import { CoinsProvider, RoomItems } from "@/components/coins/coins";
 import { Today } from "./today";
+import { FEATURES } from "@/lib/features";
 
 /** Keeps <html data-room> in step with what the home page shows (see ROOM_BOOT_SCRIPT). */
 function markRoom(type: string | null) {
@@ -138,7 +139,11 @@ function Room({
 
   return (
     <CoinsProvider>
-      <CharacterRoom character={c} greeting={today.greeting} decor={<RoomItems />} />
+      <CharacterRoom
+        character={c}
+        greeting={today.greeting}
+        decor={FEATURES.coins ? <RoomItems /> : null}
+      />
       <Today character={c} quote={today.quote} stories={today.stories} date={today.date} />
     </CoinsProvider>
   );

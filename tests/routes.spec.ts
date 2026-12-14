@@ -2,19 +2,15 @@ import { test, expect } from "@playwright/test";
 
 const routes = [
   "/",
-  "/characters",
+  "/map",
+  "/together",
   "/characters/infp",
   "/characters/intj",
-  "/houses",
   "/houses/clover",
   "/quiz",
   "/results/infp",
   "/results/esfp",
   "/share/infp",
-  "/collectibles",
-  "/collectibles/infp",
-  "/shop/coins",
-  "/shop/coins/room",
 ];
 
 test("every public route renders at four widths with one h1 and no sideways scroll", async ({
@@ -41,26 +37,41 @@ test("every public route renders at four widths with one h1 and no sideways scro
 });
 
 test("not-found pages keep the navigation and a way home", async ({ page }) => {
-  for (const route of [
-    "/nope",
-    "/characters/nope",
-    "/houses/nope",
-    "/results/nope",
-    "/collectibles/nope",
-  ]) {
+  for (const route of ["/nope", "/characters/nope", "/houses/nope", "/results/nope"]) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(404);
     await expect(page.getByRole("link", { name: "กลับหน้าแรก" }).first()).toBeVisible();
   }
 });
 
-test("main navigation reaches characters and houses", async ({ page }) => {
+test("main navigation has four tabs and reaches the map and together pages", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main Navigation" });
-  await nav.getByRole("link", { name: "ตัวละคร" }).click();
-  await expect(page).toHaveURL(/\/characters$/);
-  await expect(nav.getByRole("link", { name: "ตัวละคร" })).toHaveAttribute("aria-current", "page");
-  await nav.getByRole("link", { name: "บ้าน", exact: true }).click();
-  await expect(page).toHaveURL(/\/houses$/);
+  await expect(nav.getByRole("link")).toHaveCount(4);
+  await nav.getByRole("link", { name: "แผนที่" }).click();
+  await expect(page).toHaveURL(/\/map$/);
+  await expect(nav.getByRole("link", { name: "แผนที่" })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "กับคนอื่น" }).click();
+  await expect(page).toHaveURL(/\/together$/);
+});
+
+test("the old list pages and hidden systems send visitors on", async ({ page }) => {
+  for (const [from, to] of [
+    ["/characters", /\/map$/],
+    ["/houses", /\/map$/],
+    ["/collectibles", /\/$/],
+    ["/shop/coins", /\/shop$/],
+  ] as const) {
+    await page.goto(from);
+    await expect(page, from).toHaveURL(to);
+  }
+});
+
+test("the profile menu holds the shop and the language", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "เปิดเมนูของฉัน" }).click();
+  const menu = page.getByRole("dialog", { name: "เมนู" });
+  await expect(menu.getByRole("link", { name: /ร้านค้า/ })).toBeVisible();
+  await expect(menu.getByRole("group", { name: "ภาษา" })).toBeVisible();
 });

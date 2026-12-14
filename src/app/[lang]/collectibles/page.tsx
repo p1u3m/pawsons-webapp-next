@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import { Page, PageHeader } from "@/components/layout/page-layout";
 import { getT } from "@/lib/i18n/server";
 import { CollectionOverview } from "./collection-overview";
@@ -7,6 +9,7 @@ export async function generateMetadata() {
 }
 
 export default async function CollectiblesPage() {
+  if (!FEATURES.collectibles) redirect("/");
   const { tr } = await getT();
   return (
     <Page className="md:gap-8">

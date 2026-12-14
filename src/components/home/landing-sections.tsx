@@ -130,7 +130,7 @@ export async function LiftSteps() {
       emoji: "house",
       tint: HOUSE_THEMES.dandelion.soft,
       title: tr("พบเพื่อนที่เป็นคุณ", "Meet the friend who is you"),
-      text: tr("แชร์ผล หรือเก็บไว้ในสมุดสะสม", "Share it or keep it in your book"),
+      text: tr("แชร์ผลให้เพื่อนดู", "Share it with your friends"),
     },
   ];
   return (

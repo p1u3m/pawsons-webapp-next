@@ -2,12 +2,13 @@
 
 import { useEffect, type CSSProperties } from "react";
 import Link from "next/link";
-import { CaretLeftIcon, CaretRightIcon, ListIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, XIcon } from "@phosphor-icons/react";
 import { T, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { FluentEmoji, type FluentEmojiName } from "./fluent-emoji";
 import { BannerCard, ChibiStill, kitButton } from "@/components/kit/kit";
-import type { FinchAccount } from "./finch-nav";
+import { AccountPicture, type FinchAccount } from "./finch-nav";
+import { LangSwitch } from "@/components/lang-switch";
 import { FinchFab, floatingButton, type FinchTabId } from "./finch-shared";
 
 export interface MenuLink {
@@ -38,11 +39,17 @@ export const LAB_MORE: MenuItem[] = [
 const card = "rounded-(--finch-r-card) bg-(--finch-card) shadow-(--finch-ledge)";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
-/** The three-bar button, top left. Same round shape as the other floating buttons. */
+/**
+ * The profile button, top right: the member's picture (or a plain figure when signed out). It
+ * opens the menu with the account, the shop and the language. Same round shape as the other
+ * floating buttons.
+ */
 export function FinchMenuButton({
+  account,
   onClick,
   className,
 }: {
+  account: FinchAccount;
   onClick: () => void;
   className?: string;
 }) {
@@ -50,12 +57,12 @@ export function FinchMenuButton({
   return (
     <button
       type="button"
-      aria-label={tr("เปิดเมนู", "Open menu")}
+      aria-label={tr("เปิดเมนูของฉัน", "Open my menu")}
       aria-haspopup="dialog"
       onClick={onClick}
-      className={cn(floatingButton, className)}
+      className={cn(floatingButton, "overflow-hidden", className)}
     >
-      <ListIcon size={26} weight="bold" aria-hidden="true" />
+      <AccountPicture account={account} size={account.state === "in" ? 40 : 30} />
     </button>
   );
 }
@@ -119,8 +126,8 @@ function AccountCard({
           </h2>
           <p className="text-body-sm text-ink-muted">
             <T
-              th="เก็บของสะสม เหรียญ และออเดอร์ไว้ในบัญชี"
-              en="Keep your collection, coins and orders in your account"
+              th="เก็บผลควิซ บุ๊กมาร์ก และออเดอร์ไว้ในบัญชี"
+              en="Keep your quiz result, bookmarks and orders in your account"
             />
           </p>
         </div>
@@ -219,9 +226,9 @@ export function FinchMenu({
       <FinchFab
         label={tr("ปิดเมนู", "Close menu")}
         onClick={onClose}
-        className="fixed top-4 left-4 z-[61]"
+        className="fixed top-4 right-4 z-[61]"
       >
-        <CaretLeftIcon size={26} weight="bold" aria-hidden="true" className="text-ink" />
+        <XIcon size={26} weight="bold" aria-hidden="true" className="text-ink" />
       </FinchFab>
 
       <div className="mx-auto grid max-w-md gap-3">
@@ -302,6 +309,9 @@ export function FinchMenu({
             </li>
           ))}
         </ul>
+
+        <GroupLabel>{tr("ภาษา", "Language")}</GroupLabel>
+        <LangSwitch className="justify-self-start" />
       </div>
     </div>
   );

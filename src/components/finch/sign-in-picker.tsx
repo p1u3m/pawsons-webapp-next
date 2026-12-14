@@ -61,8 +61,8 @@ export function SignInPanel({ titleId, next }: { titleId: string; next?: string 
       </h1>
       <p className="mt-1 text-body text-ink-muted">
         {tr(
-          "เข้าสู่ระบบเพื่อเก็บของสะสม เหรียญ และออเดอร์ไว้กับคุณ",
-          "Sign in to keep your collection, coins and orders with you.",
+          "เข้าสู่ระบบเพื่อเก็บผลควิซ บุ๊กมาร์ก และออเดอร์ไว้กับคุณ",
+          "Sign in to keep your quiz result, bookmarks and orders with you.",
         )}
       </p>
       <a
@@ -117,8 +117,8 @@ export function SignInSheet({ onClose }: { onClose: () => void }) {
         </h2>
         <p className="text-body-sm text-white/80">
           {tr(
-            "เข้าสู่ระบบเพื่อเก็บของสะสม เหรียญ และออเดอร์ไว้กับคุณ",
-            "Sign in to keep your collection, coins and orders with you.",
+            "เข้าสู่ระบบเพื่อเก็บผลควิซ บุ๊กมาร์ก และออเดอร์ไว้กับคุณ",
+            "Sign in to keep your quiz result, bookmarks and orders with you.",
           )}
         </p>
       </div>

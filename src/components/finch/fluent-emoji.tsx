@@ -38,6 +38,8 @@ export const FLUENT_EMOJI = [
   "trophy",
   "spiral_calendar",
   "tear-off_calendar",
+  "world_map",
+  "two_hearts",
 ] as const;
 
 export type FluentEmojiName = (typeof FLUENT_EMOJI)[number];

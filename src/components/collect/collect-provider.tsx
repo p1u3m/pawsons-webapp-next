@@ -11,6 +11,7 @@ import { readQuizResult } from "@/lib/quiz-result";
 import type { Collectible } from "@/lib/collect/types";
 import { createClient } from "@/lib/supabase/client";
 import { CollectIcon } from "./collect-icon";
+import { FEATURES } from "@/lib/features";
 
 type RecordArgs = { characterType?: string; contentId?: number };
 type CollectApi = {
@@ -100,7 +101,7 @@ export function CollectProvider({ children }: { children: React.ReactNode }) {
     <CollectContext.Provider value={api}>
       {children}
       <div role="status" aria-live="polite">
-        {current && <NewItemToast item={current} onClose={closeCurrent} />}
+        {FEATURES.collectibles && current && <NewItemToast item={current} onClose={closeCurrent} />}
       </div>
     </CollectContext.Provider>
   );

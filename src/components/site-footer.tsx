@@ -26,9 +26,15 @@ export async function SiteFooter() {
           {tr("ค่อย ๆ รู้จักกัน ในจังหวะของคุณ", "Getting to know each other, at your own pace.")}
         </span>
       </div>
-      <small className="ml-auto text-caption text-ink-muted max-md:ml-0">
-        © {new Date().getFullYear()} Pawsons
-      </small>
+      <nav aria-label={tr("ลิงก์อื่น ๆ", "More links")} className="ml-auto max-md:ml-0">
+        <Link
+          href="/shop"
+          className="inline-flex min-h-11 items-center px-2 text-body-sm font-bold text-ink-soft hover:text-ink"
+        >
+          {tr("ร้านค้า", "Shop")}
+        </Link>
+      </nav>
+      <small className="text-caption text-ink-muted">© {new Date().getFullYear()} Pawsons</small>
     </footer>
   );
 }

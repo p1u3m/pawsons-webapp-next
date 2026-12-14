@@ -98,7 +98,17 @@ export default async function Page({ params }: { params: Promise<{ type: string 
         solid
       />
 
-      <nav aria-label={tr("ไปต่อ", "Next")} className="grid gap-3 md:grid-cols-2">
+      <nav aria-label={tr("ไปต่อ", "Next")} className="grid gap-3 md:grid-cols-3">
+        <MenuCard
+          href="/together"
+          icon={
+            <span className="grid size-13 place-items-center rounded-2xl bg-(--finch-soft)">
+              <FluentEmoji name="two_hearts" size={30} outline={false} />
+            </span>
+          }
+          title={tr("เข้ากับใครได้บ้าง", "Who you get along with")}
+          hint={tr(`${c.name} กับเพื่อนอีก 15 ตัว`, `${c.name} and the other 15 friends`)}
+        />
         <MenuCard
           href={`/houses/${c.house.id}`}
           icon={
@@ -120,6 +130,15 @@ export default async function Page({ params }: { params: Promise<{ type: string 
           hint={tr("ตอบใหม่แล้วดูว่าเจอใคร", "Answer again and see who you meet")}
         />
       </nav>
+
+      {/* The shop is not a tab: a quiet way in, where the visitor has just met their friend. */}
+      <Link
+        href="/shop"
+        className="inline-flex min-h-11 items-center gap-1.5 justify-self-center rounded-full px-4 text-body-sm font-bold text-ink-muted hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        {tr(`มีของของ ${c.name} ในร้านด้วยนะ`, `${c.name} has things in the shop too`)}
+        <ArrowRightIcon size={16} weight="bold" aria-hidden />
+      </Link>
 
       <p className="px-2 text-center text-caption text-balance text-ink">
         {tr(

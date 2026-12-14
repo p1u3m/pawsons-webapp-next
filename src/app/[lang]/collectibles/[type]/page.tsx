@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import { notFound } from "next/navigation";
 import { CharacterCollection } from "@/components/collect/character-collection";
 import { FinchPage, FinchTitle } from "@/components/finch/finch-ui";
@@ -20,6 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
 }
 
 export default async function Page({ params }: { params: Promise<{ type: string }> }) {
+  if (!FEATURES.collectibles) redirect("/");
   const c = getCharacter((await params).type);
   if (!c) notFound();
   const { tr } = await getT();

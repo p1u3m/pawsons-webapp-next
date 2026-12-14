@@ -9,10 +9,10 @@ const entryIndex = (page: import("@playwright/test").Page) =>
 
 test("back button opened from outside goes to the page above", async ({ page }) => {
   await page.goto("/characters/infp");
-  const back = page.getByRole("link", { name: "กลับไปหน้าเพื่อนทั้งหมด" });
-  await expect(back).toHaveAttribute("href", "/characters");
+  const back = page.getByRole("link", { name: "กลับไปแผนที่" });
+  await expect(back).toHaveAttribute("href", "/map");
   await back.click();
-  await expect(page).toHaveURL(/\/characters$/);
+  await expect(page).toHaveURL(/\/map$/);
 });
 
 test("back button after a page of the site goes back there, keeping the scroll", async ({

@@ -17,7 +17,7 @@ function choose(lang: Lang) {
   window.location.reload();
 }
 
-/** TH | ENG, floating in the top right corner of every public page (106px wide). */
+/** TH | ENG, in the profile menu. */
 export function LangSwitch({ className }: { className?: string }) {
   const { lang, tr } = useT();
   return (

@@ -92,7 +92,7 @@ test.describe("a member", () => {
     );
 
     // The menu leads to the bookmarks.
-    await page.getByRole("button", { name: "เปิดเมนู" }).click();
+    await page.getByRole("button", { name: "เปิดเมนูของฉัน" }).click();
     await page.getByRole("link", { name: /บุ๊กมาร์ก/ }).click();
     await expect(page).toHaveURL(/\/bookmarks$/);
     await expect(page.getByRole("heading", { level: 1, name: "บุ๊กมาร์ก" })).toBeVisible();

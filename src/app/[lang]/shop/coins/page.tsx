@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import { getT } from "@/lib/i18n/server";
 import { CoinShop } from "@/components/coins/coins-pages";
 
@@ -6,5 +8,6 @@ export async function generateMetadata() {
 }
 
 export default function Page() {
+  if (!FEATURES.coins) redirect("/shop");
   return <CoinShop />;
 }

@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
 import "./finch.css";
 
-export type FinchTabId = "home" | "characters" | "houses" | "contents" | "shop" | "account";
+/** The four tabs, plus the shop and account sections, which are reached from the profile menu. */
+export type FinchTabId = "home" | "together" | "map" | "contents" | "shop" | "account";
 
 /**
  * The main pages (home, characters, houses, contents, shop, account) hold characters of every
@@ -13,8 +14,8 @@ const STATIC = { bar: "#4a3b2a", page: "#faf3e3" } as const;
 
 export const FINCH_THEMES: Record<FinchTabId, { bar: string; page: string }> = {
   home: STATIC,
-  characters: STATIC,
-  houses: STATIC,
+  together: STATIC,
+  map: STATIC,
   contents: STATIC,
   shop: STATIC,
   account: STATIC,
@@ -25,14 +26,13 @@ export const floatingButton =
   "finch-fab grid size-12 place-items-center rounded-full bg-(--finch-card) text-ink shadow-(--finch-ledge-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /**
- * Where they sit: the menu top left, back beside it, the language switch (106px wide) in the top
- * right corner, and the cart or orders just left of it (in the corner where the switch is hidden).
+ * Where they sit: back in the top left corner, the profile button (which opens the menu with the
+ * shop, orders and language) in the top right, and the cart or orders just left of it.
  */
 export const floatingSpot = {
-  menu: "fixed top-4 left-4 z-50",
-  back: "fixed top-4 left-[76px] z-50",
-  lang: "fixed top-4 right-4 z-50",
-  end: "fixed top-4 right-[130px] z-50 group-data-no-lang/site:right-4",
+  menu: "fixed top-4 right-4 z-50",
+  back: "fixed top-4 left-4 z-50",
+  end: "fixed top-4 right-[76px] z-50",
 } as const;
 
 /** Round floating button on the page (close, settings), like Finch's corner buttons. */

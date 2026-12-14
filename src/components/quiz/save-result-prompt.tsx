@@ -48,8 +48,8 @@ export function SaveResultPrompt({
         eyebrow={tr("รูมเมท", "Roommate")}
         title={tr(`ชวน ${c.name} มาเป็นรูมเมทของคุณ`, `Invite ${c.name} to be your roommate`)}
         text={tr(
-          `เข้าสู่ระบบแล้ว ${c.name} จะย้ายมาอยู่ห้องเดียวกับคุณ เปิดจากเครื่องไหนก็เจอกัน แล้วเริ่มเก็บของสะสมไปด้วยกัน`,
-          `Sign in and ${c.name} moves into your room. Find each other on any device and start collecting together.`,
+          `เข้าสู่ระบบแล้ว ${c.name} จะย้ายมาอยู่ห้องเดียวกับคุณ เปิดจากเครื่องไหนก็เจอกัน`,
+          `Sign in and ${c.name} moves into your room. Find each other on any device.`,
         )}
         art={<ChibiStill type={c.type} size={176} className="h-auto w-full" />}
         action={

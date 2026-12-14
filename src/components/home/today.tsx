@@ -15,6 +15,7 @@ import { T, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import { CheckinCard } from "@/components/coins/coins";
 import { CollectionGlance } from "./collection-glance";
+import { FEATURES } from "@/lib/features";
 import { DailyMissions, HubHeading, useMemberHub } from "./hub";
 
 /** One quote a day, picked by one of the friends, as a card that opens the post. */
@@ -158,18 +159,22 @@ export function Today({
       </div>
 
       {/* What to do today. */}
-      <div className={evenPair}>
-        {member ? (
-          <div className={tall}>
-            <HubHeading>{tr("ภารกิจวันนี้", "Today's missions")}</HubHeading>
-            <DailyMissions character={c} hub={hub} quote={quote} stories={stories} />
-          </div>
-        ) : null}
-        <div id="coins" className={cn(tall, "scroll-mt-4")}>
-          <HubHeading>{tr("เช็กอินรายวัน", "Daily check-in")}</HubHeading>
-          <CheckinCard />
+      {FEATURES.missions || FEATURES.coins ? (
+        <div className={evenPair}>
+          {member && FEATURES.missions ? (
+            <div className={tall}>
+              <HubHeading>{tr("ภารกิจวันนี้", "Today's missions")}</HubHeading>
+              <DailyMissions character={c} hub={hub} quote={quote} stories={stories} />
+            </div>
+          ) : null}
+          {FEATURES.coins ? (
+            <div id="coins" className={cn(tall, "scroll-mt-4")}>
+              <HubHeading>{tr("เช็กอินรายวัน", "Daily check-in")}</HubHeading>
+              <CheckinCard />
+            </div>
+          ) : null}
         </div>
-      </div>
+      ) : null}
 
       {/* What to read today. */}
       {quote || stories.length > 0 ? (
@@ -196,13 +201,17 @@ export function Today({
       ) : null}
 
       {/* The member's own things. */}
-      <div className={pair}>
-        <div className="grid gap-3">
-          <HubHeading>{tr("สมุดสะสม", "Collection book")}</HubHeading>
-          <CollectionGlance character={c} />
+      {FEATURES.collectibles ? (
+        <div className={pair}>
+          <div className="grid gap-3">
+            <HubHeading>{tr("สมุดสะสม", "Collection book")}</HubHeading>
+            <CollectionGlance character={c} />
+          </div>
+          <ThreeFriends character={c} />
         </div>
+      ) : (
         <ThreeFriends character={c} />
-      </div>
+      )}
     </section>
   );
 }

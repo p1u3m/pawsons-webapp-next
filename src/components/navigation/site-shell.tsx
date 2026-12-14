@@ -1,54 +1,40 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { FinchNav, type FinchAccount, type FinchTabId } from "@/components/finch/finch-nav";
+import { FinchNav, type FinchAccount } from "@/components/finch/finch-nav";
 import type { MenuItem } from "@/components/finch/finch-menu";
 import { resolveFinchTheme } from "@/components/finch/finch-theme";
 import { avatarUrl, displayName } from "@/lib/auth/display";
 import { useAuth } from "@/lib/auth/use-auth";
 import { usePagePath, useT } from "@/lib/i18n/client";
 import type { Translate } from "@/lib/i18n/lang";
-import { LangSwitch } from "@/components/lang-switch";
-import { floatingSpot } from "@/components/finch/finch-shared";
 import { readQuizResult } from "@/lib/quiz-result";
 import { isAdminPath } from "./hide-on-admin";
+import { FEATURES } from "@/lib/features";
 
 /**
- * Paying and following an order: switching language reloads the page, so these pages keep the
- * language they opened in, and their corner stays for the cart and orders.
+ * The profile menu's tiles: the shop first (it is not a tab, so this is its main door), then the
+ * member's own places. The quiz has its own banner in the menu.
  */
-export function hidesLangSwitch(pathname: string): boolean {
-  return /^\/shop\/(cart|orders|order-result)(\/|$)/.test(pathname);
-}
-
-const HREFS: Record<FinchTabId, string> = {
-  home: "/",
-  characters: "/characters",
-  houses: "/houses",
-  contents: "/contents",
-  shop: "/shop",
-  account: "/account",
-};
-
-/** The member's own places as tiles (the quiz has its own banner in the menu). */
 const tiles = (tr: Translate): MenuItem[] => [
+  ...memberTiles(tr),
+  ...(FEATURES.collectibles ? [collectionTile(tr)] : []),
+  ...(FEATURES.coins ? [decorTile(tr)] : []),
+];
+
+const collectionTile = (tr: Translate): MenuItem => ({
+  label: tr("สมุดสะสม", "Collection book"),
+  hint: tr("ของจากเพื่อนทุกตัว", "Gifts from every friend"),
+  href: "/collectibles",
+  emoji: "books",
+});
+
+const memberTiles = (tr: Translate): MenuItem[] => [
   {
-    label: tr("สมุดสะสม", "Collection book"),
-    hint: tr("ของจากเพื่อนทุกตัว", "Gifts from every friend"),
-    href: "/collectibles",
-    emoji: "books",
-  },
-  {
-    label: tr("บุ๊กมาร์ก", "Bookmarks"),
-    hint: tr("เรื่องที่บันทึกไว้", "Stories you saved"),
-    href: "/bookmarks",
-    emoji: "bookmark",
-  },
-  {
-    label: tr("ออเดอร์ของฉัน", "My orders"),
-    hint: tr("ของที่สั่งไว้", "What you ordered"),
-    href: "/shop/orders",
-    emoji: "package",
+    label: tr("ร้านค้า", "Shop"),
+    hint: tr("ของจากเพื่อน ๆ", "Things from the friends"),
+    href: "/shop",
+    emoji: "wrapped_gift",
   },
   {
     label: tr("ตะกร้า", "Cart"),
@@ -57,21 +43,28 @@ const tiles = (tr: Translate): MenuItem[] => [
     emoji: "shopping_cart",
   },
   {
-    label: tr("ของแต่งห้อง", "Room decor"),
-    hint: tr("แลกด้วยเหรียญ", "Trade for coins"),
-    href: "/shop/coins",
-    emoji: "sparkles",
+    label: tr("ออเดอร์ของฉัน", "My orders"),
+    hint: tr("ของที่สั่งไว้", "What you ordered"),
+    href: "/shop/orders",
+    emoji: "package",
+  },
+  {
+    label: tr("บุ๊กมาร์ก", "Bookmarks"),
+    hint: tr("เรื่องที่บันทึกไว้", "Stories you saved"),
+    href: "/bookmarks",
+    emoji: "bookmark",
   },
 ];
 
-/** The shop, and the share card once the visitor has a quiz result. Admin stays on the account page. */
+const decorTile = (tr: Translate): MenuItem => ({
+  label: tr("ของแต่งห้อง", "Room decor"),
+  hint: tr("แลกด้วยเหรียญ", "Trade for coins"),
+  href: "/shop/coins",
+  emoji: "sparkles",
+});
+
+/** The share card once the visitor has a quiz result. Admin stays on the account page. */
 const more = (tr: Translate, resultType: string | null): MenuItem[] => [
-  {
-    label: tr("ร้านค้า", "Shop"),
-    hint: tr("ของจากเพื่อน ๆ", "Things from the friends"),
-    href: "/shop",
-    emoji: "wrapped_gift",
-  },
   ...(resultType
     ? [
         {
@@ -121,21 +114,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
       ? { state: "in", name: displayName(auth.user, lang), picture: avatarUrl(auth.user) }
       : { state: "out" };
 
-  const showLang = !hidesLangSwitch(pathname);
   return (
     <div
       style={vars}
-      data-no-lang={showLang ? undefined : ""}
       className="group/site finch-site min-h-dvh bg-(--finch-page) pt-16 transition-colors duration-300 motion-reduce:transition-none md:pt-24"
     >
       {children}
-      {/* The language switch floats in the top right corner of the public pages. */}
-      {showLang ? <LangSwitch className={floatingSpot.lang} /> : null}
       <FinchNav
         active={t.tab}
         account={account}
         theme={{ bar: t.bar, page: t.page }}
-        hrefs={HREFS}
         menu={{ tiles: tiles(tr), more: more(tr, resultType) }}
       />
     </div>

@@ -52,10 +52,7 @@ export default async function Page({ params }: { params: Promise<{ type: string 
   return (
     <article style={houseVars(c.house)} className="focus-ink [--focus-ring:var(--house-ink)]">
       <div className="wrap page-top">
-        <BackButton
-          href="/characters"
-          label={tr("กลับไปหน้าเพื่อนทั้งหมด", "Back to all friends")}
-        />
+        <BackButton href="/map" label={tr("กลับไปแผนที่", "Back to the map")} />
         <div className="grid gap-3 md:grid-cols-2 md:gap-4">
           <PatternTile className="grid min-h-[280px] place-items-center p-6 md:min-h-[420px]">
             <Image
